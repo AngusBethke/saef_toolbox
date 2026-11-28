@@ -37,6 +37,26 @@ Names inside code (variables, params) follow the clean-code skill.
 - Per-mission switches go in `description.ext` as `SAEF_FMW_<Context>_<Step> = 0;`; CBA setting
   overrides go in `cba_settings.mission.sqf`.
 
+### What every mission has (Angus, 2026-11-28)
+
+Ported and new missions are built from the SAEF modules, not scripts:
+
+- **System modules** in `mission.sqm`: Game Master (`ModuleCurator_F`, owner `#adminLogged`), three
+  headless clients `HC1`-`HC3` (`HeadlessClient_F`), Respawn (`RS_ModuleRespawn`), View Distance
+  (`SAEF_ModuleViewDistance`) and Virtual Spectator (`VirtualSpectator_F`). OA_01 has a reference set.
+- **View distance** comes from the View Distance module, never `setViewDistance` in scripts.
+- **Respawn** comes from the Respawn module (saef_respawn), never a mission spectator handler.
+- **Enemy spawns** come from `SAEF_ModuleSpawnArea` / `SAEF_ModuleSpawnHunterKiller` modules placed in
+  `mission.sqm`, configured in `initMissionSetup.sqf` in the *SAEF Spawn Area Configuration* format
+  (`SAEF_AreaMarkerTags` plus `<tag>_config`, `_units`, `_side`, vehicle lists; see OA_01). No
+  scripted DynaSpawn loops, and no dynamic simulation: the area framework spawns and despawns units.
+- **Playable slots use vanilla classnames** (`B_Soldier_SL_F`, `B_Soldier_F`, `B_medic_F`, ...) so
+  missions port between modsets. Gear comes from `Loadouts\Core.sqf`, which maps the class to a
+  faction file in `Loadouts\Factions\<Faction>\` written with the `RS_LD_fnc_*` helpers
+  (`RemoveExistingItems`, `AddGearItem`, `StandardItems`, `MedicalInfantry`, `TryAddItems`). Before
+  writing a new faction, look for an existing one in `framework/Loadouts/Factions` or in another
+  mission of the same era.
+
 ## Framework
 
 `framework/` mirrors a mission root: `FMW/`, `Toolbox/`, `Loadouts/Helpers`, `Loadouts/Factions`,

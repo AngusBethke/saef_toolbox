@@ -68,6 +68,10 @@ SAEF missions run on a dedicated server with clients and often a headless client
 
 ### 4. Framework, missions and overrides
 
+- The mission follows "What every mission has" in naming-and-structure: system modules present, view
+  distance, respawn and enemy spawns from modules, vanilla player classes, loadouts in the `RS_LD`
+  helper format. A port that keeps scripted spawns, `setViewDistance`, dynamic simulation or a mission
+  respawn handler is a finding.
 - Per-mission switches (`SAEF_FMW_<Context>_<Step>`) are respected; a new init step gets a switch
   and a guard through `SAEF_FMW_fnc_Enabled`.
 - A mission file at the same path overrides the framework's. A changed framework file: check which
