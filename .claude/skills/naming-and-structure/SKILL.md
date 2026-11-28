@@ -30,7 +30,8 @@ Names inside code (variables, params) follow the clean-code skill.
 - Only missions whose folder starts with `SAEF_` are in scope.
 - The mission folder name is the released name, `SAEF_<Name>.<worldName>`, and never changes.
 - `mission.sqm` is kept as **text**, never binarized, so it diffs and `saef check` can read its
-  trigger code.
+  trigger code. It sets `binarizationWanted=0;` (Eden: Scenario > Attributes > General > untick
+  Binarize the Scenario File) so Eden saves keep it text; `saef check` fails without it.
 - A mission owns only the files it changes. Everything else comes from `framework/` through
   `saef link` (junctions for whole folders, hard links for single files). A mission file at the same
   path wins over the framework's.
