@@ -21,6 +21,7 @@ class CfgFunctions
 		class Insurgency
 		{
 			file = "saef_insurgency\Functions";
+			class Insurgent {};		// [method, params] class; the functions it replaces are kept as aliases
 			class AddWeapons {};
 			class CreateInsurgencyPoint {};
 			class InsurgencyHandler {};

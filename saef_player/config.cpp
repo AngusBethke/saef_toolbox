@@ -21,6 +21,7 @@ class CfgFunctions
 		class PlayerFunctions
 		{
 			file = "saef_player\Functions";
+			class Players {};		// [method, params] class; the functions it replaces are kept as aliases
 			class AddToolsAction
 			{
 				postInit = 1;

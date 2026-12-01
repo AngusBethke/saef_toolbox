@@ -21,6 +21,7 @@ class CfgFunctions
 		class Admin
 		{
 			file = "saef_admin\Functions";
+			class Admin {};		// [method, params] class; the functions it replaces are kept as aliases
 			class Admin_3denHelper {};
 			class Admin_AddActions 
 			{

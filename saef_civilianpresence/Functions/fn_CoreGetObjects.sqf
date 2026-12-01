@@ -1,68 +1,15 @@
 /**
 	@namespace RS_CP
-	@class CivilianPresence
-	@method RS_CP_fnc_CoreGetobjects
-	@file fn_CoreGetobjects.sqf
-	@summary Returns linked objects
-
-	@param object _module
-	@param string _objectType
-
-    @return array Returns linked objects
-
-	@note Originally Developed by Bohemia interactive
+	@method RS_CP_fnc_CoreGetObjects
+	@file fn_CoreGetObjects.sqf
+	@summary Deprecated: use ["GetObjects", [...]] call RS_CP_fnc_Core. Returns linked objects
 **/
 
-#include "\A3\modules_F_Tacops\Ambient\CivilianPresence\defines.inc"
-
 /*
-	fn_CoreGetobjects.sqf
-	Description: Returns linked objects
+	fn_CoreGetObjects.sqf
 
-	Originally Developed by Bohemia interactive
+	Description:
+		Deprecated alias for ["GetObjects", _params] call RS_CP_fnc_Core; kept so missions that call it keep working.
 */
 
-params
-[
-    ["_module", objNull, [objNull]],
-    ["_objectType", "", [""]]
-];
-
-private
-[
-    "_objectsTemp"
-];
-
-if (_objectType == "") exitwith 
-{
-    []
-};
-
-private _objects = _module getVariable _objectType;
-
-if (isNil {_objects}) then
-{
-    private _area = _module getVariable ["#area", []];
-    
-    if (count _area == 0) then 
-	{
-        _area = [getPos _module];
-        _area append (_module getVariable ["objectarea", []]);
-        
-        _module setVariable ["#area", _area];
-    };
-    
-    _objectsTemp = (entities [["Logic"], []]) inAreaArray _area;
-    
-    _objects = [];
-    {
-        if ((_x getVariable ["LogicType", ""]) == _objectType) then 
-		{
-            _objects pushBack _x;
-        };
-    } forEach _objectsTemp;
-};
-
-_module setVariable [_objectType, _objects];
-
-_objects
+["GetObjects", _this] call RS_CP_fnc_Core

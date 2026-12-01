@@ -1,21 +1,15 @@
 /**
 	@namespace RS_ST
-	@class StatTrack
 	@method RS_ST_fnc_LogOnEnd
 	@file fn_LogOnEnd.sqf
-	@summary Event Handler for Logging StatTrack information onMissionEnd
-
+	@summary Deprecated: use ["OnEnd", [...]] call RS_ST_fnc_StatLog. Event Handler for Logging StatTrack information onMissionEnd
 **/
-
 
 /*
 	fn_LogOnEnd.sqf
-	Description: Event Handler for Logging StatTrack information onMissionEnd
-	Author: Angus Bethke (a.k.a. Rabid Squirrel)
+
+	Description:
+		Deprecated alias for ["OnEnd", _params] call RS_ST_fnc_StatLog; kept so missions that call it keep working.
 */
 
-_endHandler = addMissionEventHandler ["Ended",{ [] call RS_ST_fnc_LogInfo }];
-
-/*
-	END
-*/
+["OnEnd", _this] call RS_ST_fnc_StatLog

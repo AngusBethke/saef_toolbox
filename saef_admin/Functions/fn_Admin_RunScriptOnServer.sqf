@@ -1,25 +1,15 @@
 /**
 	@namespace RS
-	@class Admin
 	@method RS_fnc_Admin_RunScriptOnServer
 	@file fn_Admin_RunScriptOnServer.sqf
-	@summary Takes script and parameters and executes it on the server
-	@param array _params
-	@param string _script
+	@summary Deprecated: use ["RunScriptOnServer", [...]] call RS_fnc_Admin. Takes script and parameters and executes it on the server
 **/
 
 /*
-	Name:			fn_Admin_RunScriptOnServer.sqf
-	Description:	Takes script and parameters and executes it on the server
+	fn_Admin_RunScriptOnServer.sqf
+
+	Description:
+		Deprecated alias for ["RunScriptOnServer", _params] call RS_fnc_Admin; kept so missions that call it keep working.
 */
 
-private
-[
-	"_params",
-	"_script"
-];
-
-_params = _this select 0;
-_script = _this select 1;
-
-[_params, _script] remoteExec ["execVM", 2, false];
+["RunScriptOnServer", _this] call RS_fnc_Admin

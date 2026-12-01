@@ -26,6 +26,7 @@ class CfgFunctions
 		class RearmAndRepair
 		{
 			file = "saef_vehicle\Functions";
+			class RnR {};		// [method, params] class; the functions it replaces are kept as aliases
 			class InsertExtract {};
 			class SpawnDriverAI {};
 			class WaitForPlayersInVehicle {};

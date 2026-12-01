@@ -29,6 +29,8 @@ class CfgFunctions
 		class Respawn
 		{
 			file = "saef_respawn\Functions";
+			class RespawnHandler {};		// [method, params] class; the functions it replaces are kept as aliases
+			class RespawnPlayer {};		// [method, params] class; the functions it replaces are kept as aliases
 			class RespawnCustomLocations {};
 			class RespawnPoints {};
 			class ForceRespawnSelf {};

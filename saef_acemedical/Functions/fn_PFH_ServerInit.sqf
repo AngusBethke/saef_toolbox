@@ -1,16 +1,15 @@
 /**
 	@namespace RS
-	@class PreventFullHeal
 	@method RS_fnc_PFH_ServerInit
 	@file fn_PFH_ServerInit.sqf
-	@summary Declares global handler variables
+	@summary Deprecated: use ["ServerInit", [...]] call RS_fnc_PreventFullHeal. Declares global handler variables
 **/
 
 /*
 	fn_PFH_ServerInit.sqf
-	Description: Declares global handler variables
-	Author: Angus Bethke (a.k.a. Rabid Squirrel)
+
+	Description:
+		Deprecated alias for ["ServerInit", _params] call RS_fnc_PreventFullHeal; kept so missions that call it keep working.
 */
 
-missionNamespace setVariable ["PFH_RunFullHealPrevention", true, true];
-missionNamespace setVariable ["PFH_Debug", true, true];
+["ServerInit", _this] call RS_fnc_PreventFullHeal

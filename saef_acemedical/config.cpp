@@ -21,6 +21,7 @@ class CfgFunctions
 		class PreventFullHeal
 		{
 			file = "saef_acemedical\Functions";
+			class PreventFullHeal {};		// [method, params] class; the functions it replaces are kept as aliases
 			class PFH_ApplyDamage {};
 			class PFH_Init 
 			{

@@ -1,17 +1,15 @@
+/**
+	@namespace SAEF_ASA_INS
+	@method SAEF_ASA_INS_fnc_HelicopterInsertion_PlayerFastRope
+	@file fn_HelicopterInsertion_PlayerFastRope.sqf
+	@summary Deprecated: use ["PlayerFastRope", [...]] call SAEF_ASA_INS_fnc_Helicopter. 
+**/
+
 /*
 	fn_HelicopterInsertion_PlayerFastRope.sqf
 
 	Description:
-		Handles fast rope for given unit
+		Deprecated alias for ["PlayerFastRope", _params] call SAEF_ASA_INS_fnc_Helicopter; kept so missions that call it keep working.
 */
 
-params
-[
-	"_vehicle",
-	"_index",
-	["_unit", player]
-];
-
-sleep _index;
-
-[_unit, _vehicle] call ace_fastroping_fnc_fastRope;
+["PlayerFastRope", _this] call SAEF_ASA_INS_fnc_Helicopter

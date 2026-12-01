@@ -21,6 +21,8 @@ class CfgFunctions
 		class StatTrack
 		{
 			file = "saef_stattrack\Functions";
+			class StatLog {};		// [method, params] class; the functions it replaces are kept as aliases
+			class StatTracker {};		// [method, params] class; the functions it replaces are kept as aliases
 			class Handler {};
 			class Incrementer {};
 			class InitStatTrack 

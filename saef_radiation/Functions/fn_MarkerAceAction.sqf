@@ -1,35 +1,15 @@
 /**
 	@namespace RS_Radiation
-	@class Radiation
 	@method RS_Radiation_fnc_MarkerAceAction
 	@file fn_MarkerAceAction.sqf
-	@summary Adds an ace interaction to show and hide the radiation markers
-
-	@usage ```[] call RS_Radiation_fnc_MarkerAceAction;```
-
+	@summary Deprecated: use ["AceAction", [...]] call RS_Radiation_fnc_Marker. Adds an ace interaction to show and hide the radiation markers
 **/
 
 /*
 	fn_MarkerAceAction.sqf
-	Description: Adds an ace interaction to show and hide the radiation markers
-	[] call RS_Radiation_fnc_MarkerAceAction;
+
+	Description:
+		Deprecated alias for ["AceAction", _params] call RS_Radiation_fnc_Marker; kept so missions that call it keep working.
 */
 
-_action = ["toggle_rad_markers","Toggle Radiation Markers","saef_radiation\Images\rad_icon.paa",
-	{
-		if (!(player getVariable ["RS_RadiationZone_ShowMarkers", false])) then
-		{
-			player setVariable ["RS_RadiationZone_ShowMarkers", true, true];
-		}
-		else
-		{
-			player setVariable ["RS_RadiationZone_ShowMarkers", false, true];
-		};
-	}, 
-	{visibleMap}
-] call ace_interact_menu_fnc_createAction;
- 
-// Add the action to the Player
-[player, 1, ["ACE_SelfActions"], _action, true] call ace_interact_menu_fnc_addActionToObject;
-
-hint "Radiation Map Available";
+["AceAction", _this] call RS_Radiation_fnc_Marker

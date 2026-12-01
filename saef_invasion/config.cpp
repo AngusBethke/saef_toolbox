@@ -21,6 +21,8 @@ class CfgFunctions
 		class Invasion
 		{
 			file = "saef_invasion\Functions";
+			class Client {};		// [method, params] class; the functions it replaces are kept as aliases
+			class Server {};		// [method, params] class; the functions it replaces are kept as aliases
 			class Client_AddDropAction {};
 			class Client_Flak {};
 			class Client_Invasion {};

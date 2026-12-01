@@ -21,6 +21,7 @@ class CfgFunctions
 		class MessageQueue
 		{
 			file = "saef_messagequeue\Functions";
+			class Message {};		// [method, params] class; the functions it replaces are kept as aliases
 			class CreateQueue {};
 			class DistributedHandler {};
 			class Init 

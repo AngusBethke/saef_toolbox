@@ -1,32 +1,15 @@
+/**
+	@namespace SAEF_ASA_INS
+	@method SAEF_ASA_INS_fnc_HelicopterInsertion_WaitForStart
+	@file fn_HelicopterInsertion_WaitForStart.sqf
+	@summary Deprecated: use ["WaitForStart", [...]] call SAEF_ASA_INS_fnc_Helicopter. 
+**/
+
 /*
 	fn_HelicopterInsertion_WaitForStart.sqf
 
 	Description:
-		Waits for the insertion to start
+		Deprecated alias for ["WaitForStart", _params] call SAEF_ASA_INS_fnc_Helicopter; kept so missions that call it keep working.
 */
 
-params
-[
-	"_vehicle",
-	"_waypointObjectString",
-	"_maybeNotPilot",
-	"_canDeployFastRope"
-];
-
-waitUntil {
-	sleep 1;
-	(_vehicle getVariable ["SAEF_ASA_INS_StartInsertion", false])
-};
-
-// Create the waypoints
-[_vehicle, _maybeNotPilot, _waypointObjectString, _canDeployFastRope] call SAEF_ASA_INS_fnc_HelicopterInsertion_Waypoints;
-
-// Tune up vehicle fuel
-_vehicle setFuel 1;
-
-// Enable path for all crew members
-{
-	_x params ["_crewMember"];
-
-	_crewMember enableAI "PATH";
-} forEach (crew _vehicle);
+["WaitForStart", _this] call SAEF_ASA_INS_fnc_Helicopter

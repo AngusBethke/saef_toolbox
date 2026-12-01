@@ -21,6 +21,8 @@ class CfgFunctions
 		class Radiation
 		{
 			file = "saef_radiation\Functions";
+			class GasMask {};		// [method, params] class; the functions it replaces are kept as aliases
+			class Marker {};		// [method, params] class; the functions it replaces are kept as aliases
 			class ChemicalDetector {};
 			class DeferredInit {};
 			class GasMaskEventHandler 

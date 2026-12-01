@@ -36,6 +36,8 @@ class CfgFunctions
 		class AutomatedSpawning
 		{
 			file = "saef_automatedspawning\Functions";
+			class AiCount {};		// [method, params] class; the functions it replaces are kept as aliases
+			class ConfigCore {};		// [method, params] class; the functions it replaces are kept as aliases
 			class Area {};
 			class ConfigCore3DENValidation {};
 			class ConfigCoreValidation {};

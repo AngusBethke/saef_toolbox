@@ -29,6 +29,9 @@ class CfgFunctions
 		class AceSupportActions
 		{
 			file = "saef_supports\AceSupportActions\Functions";
+			class SupportHandler {};		// [method, params] class; the functions it replaces are kept as aliases
+			class PlayerActions {};		// [method, params] class; the functions it replaces are kept as aliases
+			class MSO {};		// [method, params] class; the functions it replaces are kept as aliases
 			class CustomCallsigns {};
 			class DeploymentBeacon {};
 			class HandleDeploymentBeaconPlacement {};
@@ -50,6 +53,8 @@ class CfgFunctions
 		class AceSupportActions
 		{
 			file = "saef_supports\Insertion\Functions";
+			class Helicopter {};		// [method, params] class; the functions it replaces are kept as aliases
+			class Paradrop {};		// [method, params] class; the functions it replaces are kept as aliases
 			class HandleInsertion {};
 			class HandleParadrop_Cargo {};
 			class HandleParadrop_Player {};

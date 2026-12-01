@@ -26,6 +26,7 @@ class CfgFunctions
 		class CivilianPresence
 		{
 			file = "saef_civilianpresence\Functions";
+			class Core {};		// [method, params] class; the functions it replaces are kept as aliases
 			class AddCustomLocations {};
 			class CheckAgainstTotalRunningAi {};
 			class CoreCreateUnit {};
