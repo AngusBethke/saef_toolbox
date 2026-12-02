@@ -7,6 +7,8 @@
 	Description: Make Player Local to Script Execution Invincible
 */
 
-_invincible = !(_this select 0);
+params [["_makeInvincible", true, [true]]];
+
+_invincible = !_makeInvincible;
 
 player allowDamage _invincible;

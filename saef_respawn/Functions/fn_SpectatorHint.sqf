@@ -22,7 +22,7 @@ private
 	"_image"
 ];
 
-_type = _this select 0;
+params [["_type", "", [""]]];
 
 if ((missionNamespace getVariable ["RespawnHandlerHint", false]) && (player getVariable ["RespawnHandlerHint", false])) then
 {
