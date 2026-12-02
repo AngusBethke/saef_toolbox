@@ -1,7 +1,7 @@
 # Migrating to the toolbox `_type` classes
 
-103 toolbox functions were grouped into 22 classes. A class is one function that takes the method name first
-and the method's parameters second:
+103 toolbox functions were grouped into 22 classes (21 since `saef_acemedical` was removed). A class is one
+function that takes the method name first and the method's parameters second:
 
 ```sqf
 ["Method", [param1, param2]] call TAG_fnc_Class;
@@ -41,10 +41,10 @@ don't change.
 
 ```sqf
 // before
-[_target, _selectionName] remoteExecCall ["RS_fnc_PFH_ApplyDamage", _target, false];
+[_vehicle] remoteExecCall ["SAEF_VEH_fnc_RnR_PlayerSetup", 0, false];
 
 // after
-["ApplyDamage", [_target, _selectionName]] remoteExecCall ["RS_fnc_PreventFullHeal", _target, false];
+["PlayerSetup", [_vehicle]] remoteExecCall ["SAEF_VEH_fnc_RnR", 0, false];
 ```
 
 ### Function names passed as strings
@@ -192,16 +192,6 @@ Framework, `saef check` fails on any mission that still calls one, and names the
 | `RS_fnc_Admin_MissionMakerHelper` | `["MissionMakerHelper", _params] call RS_fnc_Admin` |
 | `RS_fnc_Admin_RunScriptOnServer` | `["RunScriptOnServer", _params] call RS_fnc_Admin` |
 
-### `RS_fnc_PreventFullHeal` (saef_acemedical)
-
-| Old function | New call |
-|---|---|
-| `RS_fnc_PFH_ApplyDamage` | `["ApplyDamage", _params] call RS_fnc_PreventFullHeal` |
-| `RS_fnc_PFH_Init` | `["Init", _params] call RS_fnc_PreventFullHeal` |
-| `RS_fnc_PFH_Prevent` | `["Prevent", _params] call RS_fnc_PreventFullHeal` |
-| `RS_fnc_PFH_ServerDamageDistribution` | `["ServerDamageDistribution", _params] call RS_fnc_PreventFullHeal` |
-| `RS_fnc_PFH_ServerInit` | `["ServerInit", _params] call RS_fnc_PreventFullHeal` |
-
 ### `RS_fnc_RespawnHandler` (saef_respawn)
 
 | Old function | New call |
@@ -289,3 +279,12 @@ Framework, `saef check` fails on any mission that still calls one, and names the
 | `SAEF_VEH_fnc_RnR_Rearm` | `["Rearm", _params] call SAEF_VEH_fnc_RnR` |
 | `SAEF_VEH_fnc_RnR_Respawn` | `["Respawn", _params] call SAEF_VEH_fnc_RnR` |
 | `SAEF_VEH_fnc_RnR_Setup` | `["Setup", _params] call SAEF_VEH_fnc_RnR` |
+
+## Removed without a replacement
+
+These functions are gone and nothing replaces them. `saef check` in the SAEF Mission Framework flags any
+mission that still calls one.
+
+| Function | Removed with | Why |
+|---|---|---|
+| `RS_fnc_PreventFullHeal` (and the old `RS_fnc_PFH_*` names) | `saef_acemedical` | Retired since the ACE medical rewrite (2020); nothing called it |
