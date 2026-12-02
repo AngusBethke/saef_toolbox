@@ -7,7 +7,7 @@
 	
 	@param array _arrayOfObjects List of units to transfer
 	
-	@note ```[unit_1] call RS_fnc_TransferOwnershipToHeadless;```
+	@usage ```[unit_1, unit_2] call RS_fnc_TransferOwnershipToHeadless;``` (the array of objects is the argument itself)
 **/
 
 /*

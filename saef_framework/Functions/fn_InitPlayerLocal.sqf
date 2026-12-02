@@ -89,6 +89,12 @@ if (["Player_SupportActions"] call SAEF_FMW_fnc_Enabled) then
 	[] call SAEF_ASA_fnc_InitPlayer;
 };
 
+// HUD toggle (optional)
+if (["Player_HudToggle", 0] call SAEF_FMW_fnc_Enabled) then
+{
+	[] call RS_PLYR_fnc_TogglePlayerHud;
+};
+
 // Rain Textures
 if (["Player_RainTextures"] call SAEF_FMW_fnc_Enabled) then
 {

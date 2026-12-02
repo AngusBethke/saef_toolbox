@@ -9,6 +9,7 @@
 	@param string _script Script/Function to be re-queued
 	@param string _variable Variable to evaluate for when to re-queue the message
 	@param ?code _queueValidation Condition passed to the Message Queue to evaluate message for processing
+	@usage ```[_spawnParams, "SAEF_AS_fnc_Spawner", "MyMission_Phase2"] spawn SAEF_AS_fnc_Variable;```
 **/
 /*
 	fn_Variable.sqf
@@ -22,7 +23,7 @@
 			,"_script"					// String: Script/Function to be re-queued
 			,"_variable"				// String: Variable to evaluate for when to re-queue the message
 			,"_queueValidation"			// (Optional) Code Block: Condition passed to the Message Queue to evaluate message for processing
-		] spawn RS_AS_fnc_Variable;
+		] spawn SAEF_AS_fnc_Variable;
 */
 
 params 

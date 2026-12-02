@@ -47,6 +47,15 @@ if (["Server_Weather"] call SAEF_FMW_fnc_Enabled) then
 	[] spawn SAEF_ENV_fnc_WeatherHandler;
 };
 
+// WW2 ambient voices (optional)
+if (["Server_AmbientVoices", 0] call SAEF_FMW_fnc_Enabled) then
+{
+	[
+		getMissionConfigValue ["SAEF_FMW_AmbientVoices_Faction", ""],
+		getMissionConfigValue ["SAEF_FMW_AmbientVoices_Interval", 120]
+	] spawn SAEF_AB_fnc_Voices;
+};
+
 // Setup the mission's tasks (older missions create tasks elsewhere and have no Tasks.sqf)
 if ((["Server_Tasks"] call SAEF_FMW_fnc_Enabled) && {fileExists "Scripts\Mission\Tasks.sqf"}) then
 {

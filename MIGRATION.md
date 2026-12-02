@@ -285,6 +285,9 @@ Framework, `saef check` fails on any mission that still calls one, and names the
 These functions are gone and nothing replaces them. `saef check` in the SAEF Mission Framework flags any
 mission that still calls one.
 
-| Function | Removed with | Why |
+| Function | Removed with | Why / instead |
 |---|---|---|
 | `RS_fnc_PreventFullHeal` (and the old `RS_fnc_PFH_*` names) | `saef_acemedical` | Retired since the ACE medical rewrite (2020); nothing called it |
+| `RS_DS_fnc_TaskPatrol` | saef_dynaspawn cleanup | Replaced by `RS_DS_fnc_TaskPatrolV2` |
+| `RS_DIAG_fnc_GetGlobalVariableWithDefault` | saef_diagnostics cleanup | Use `missionNamespace getVariable [_name, _default]` |
+| `RS_Radiation_fnc_GetGridInfo` | saef_radiation cleanup | Unused grid maths; nothing called it |
