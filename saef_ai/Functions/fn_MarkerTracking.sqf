@@ -126,7 +126,8 @@ if (toUpper(_type) == "HANDLE") exitWith
 		"_handleVariable",
 		"_position",
 		"_size",
-		"_angle"
+		"_angle",
+		["_markerDelay", 0.15, [0]]		// seconds between markers; a cycle takes _markerDelay * (markers + 1)
 	];
 
 	// Size must be in multiples of 50
@@ -149,21 +150,32 @@ if (toUpper(_type) == "HANDLE") exitWith
 
 	while {(missionNamespace getVariable [_handleVariable, false])} do
 	{
-		// Retrieve all units once per cycle
-		private
-		[
-			"_allUnits"
-		];
+		// Retrieve all living units once per cycle, in one pass, by group side (a unit's own side reads as
+		// civilian once it is dead or captive)
+		private _eastUnits = [];
+		private _westUnits = [];
+		private _indeUnits = [];
+		{
+			if (alive _x) then
+			{
+				switch (side (group _x)) do
+				{
+					case east: { _eastUnits pushBack _x; };
+					case west: { _westUnits pushBack _x; };
+					case independent: { _indeUnits pushBack _x; };
+				};
+			};
+		} forEach allUnits;
 
-		_allUnits = [(allUnits select {(side _x) == EAST}), (allUnits select {(side _x) == WEST}), (allUnits select {(side _x) == INDEPENDENT})];
+		private _allUnits = [_eastUnits, _westUnits, _indeUnits];
 
 		// Evaluate each marker
 		{
 			["HandleMarker", [_forEachIndex, _x, _allUnits]] call SAEF_AI_fnc_MarkerTracking;
-			sleep 0.15;
+			sleep _markerDelay;
 		} forEach _markers;
 
-		sleep 0.15;
+		sleep _markerDelay;
 	};
 
 	[_scriptTag, 0, (format ["[HANDLE] Ending Handler for position %1 using variable [%2]...", _position, _handleVariable])] call RS_fnc_LoggingHelper;
@@ -433,9 +445,10 @@ if (toUpper(_type) == "HANDLEMARKER") exitWith
 		"_indeInside"
 	];
 
-	_eastInside = _allEastUnits inAreaArray [(markerPos [_marker, true]), -50, -50, (markerDir _marker), false];
-	_westInside = _allWestUnits inAreaArray [(markerPos [_marker, true]), -50, -50, (markerDir _marker), false];
-	_indeInside = _allIndeUnits inAreaArray [(markerPos [_marker, true]), -50, -50, (markerDir _marker), false];
+	private _area = [(markerPos [_marker, true]), -50, -50, (markerDir _marker), false];
+	_eastInside = _allEastUnits inAreaArray _area;
+	_westInside = _allWestUnits inAreaArray _area;
+	_indeInside = _allIndeUnits inAreaArray _area;
 
 	// We're going to preserve the marker state if there is nothing inside of this
 	if ((_eastInside isEqualTo []) && (_westInside isEqualTo []) && (_indeInside isEqualTo [])) exitWith {};
