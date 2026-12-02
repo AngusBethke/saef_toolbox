@@ -51,7 +51,7 @@ if (toUpper(_type) == "GETSAFEPLACESAROUNDPLAYERS") exitWith
 		"_unsafePositions"
 	];
 
-	_players = [] call RS_PLYR_fnc_GetTruePlayers;
+	_players = ["GetTrue", []] call RS_PLYR_fnc_Players;
 	_unsafePositions = [];
 
 	{
@@ -147,7 +147,7 @@ if (toUpper(_type) == "GETPOSITIONSFORAMBIENTSPAWN") exitWith
 		"_safePositions"
 	];
 
-	_safePositions = ["GetSafePositionsFromUnsafe", [(_distance - 50), _unsafePositions, ([] call RS_PLYR_fnc_GetTruePlayers)]] call SAEF_AC_fnc_Helpers;
+	_safePositions = ["GetSafePositionsFromUnsafe", [(_distance - 50), _unsafePositions, (["GetTrue", []] call RS_PLYR_fnc_Players)]] call SAEF_AC_fnc_Helpers;
 	
 	// Return the safe positions
 	_safePositions

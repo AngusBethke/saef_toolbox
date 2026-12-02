@@ -19,7 +19,7 @@ if (isServer) then
 {
 	["SAEF_RnRQueue"] call RS_MQ_fnc_CreateQueue;
 	["SAEF_RnR_ModuleQueue"] call RS_MQ_fnc_CreateQueue;
-	[] spawn SAEF_VEH_fnc_RnR_InitQueueHandler;
+	["InitQueueHandler", []] spawn SAEF_VEH_fnc_RnR;
 };
 
 // All player clients will process this
@@ -44,5 +44,5 @@ if (hasInterface) then
 	};
 
 	// Run the message handler
-	[_queueName] spawn RS_MQ_fnc_MessageHandler;
+	["Handler", [_queueName]] spawn RS_MQ_fnc_Message;
 };

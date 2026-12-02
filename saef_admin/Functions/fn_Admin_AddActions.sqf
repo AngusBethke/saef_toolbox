@@ -30,7 +30,7 @@ _adminUtilsParent = ["ACE_SelfActions", "SAEF_Tools", "SAEF_AdminUtils"];
 _action = ["SAEF_debug_respawn", "Debug Respawn Position", "",
 	{
 		// Execution Code Block
-		[player] call RS_fnc_Admin_CreateRespawnPos;
+		["CreateRespawnPos", [player]] call RS_fnc_Admin;
 	}, 
 	{
 		// Condition Code Block

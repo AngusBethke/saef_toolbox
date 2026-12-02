@@ -60,6 +60,6 @@ if (_whiteList != "") then
 	}
 	else
 	{
-		["RS_CP_ModuleCreationQueue", [(getPos _x), _debug, _createdCode, _deletedCode, _useAgents, _usePanicMode, _whiteList, _unitTypes], "RS_CP_fnc_DelegateHandler"] call RS_MQ_fnc_MessageEnqueue;
+		["Enqueue", ["RS_CP_ModuleCreationQueue", [(getPos _x), _debug, _createdCode, _deletedCode, _useAgents, _usePanicMode, _whiteList, _unitTypes], "RS_CP_fnc_DelegateHandler"]] call RS_MQ_fnc_Message;
 	};
 } forEach _locations;

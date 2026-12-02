@@ -21,15 +21,12 @@ class CfgFunctions
 		class PlayerFunctions
 		{
 			file = "saef_player\Functions";
+			class Players {};		// ["Method", _params] class, see MIGRATION.md
 			class AddToolsAction
 			{
 				postInit = 1;
 			};
 			class ForcefulPardon {};
-			class GetClosestPlayer {};
-			class GetClosestPlayerObject {};
-			class GetMarkerNearPlayer {};
-			class GetTruePlayers {};
 			class TellServerPlayerMods {};
 			class TogglePlayerHud {};
 		};

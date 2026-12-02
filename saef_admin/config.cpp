@@ -21,22 +21,15 @@ class CfgFunctions
 		class Admin
 		{
 			file = "saef_admin\Functions";
-			class Admin_3denHelper {};
+			class Admin {};		// ["Method", _params] class, see MIGRATION.md
 			class Admin_AddActions 
 			{
 				postInit = 1;
 			};
-			class Admin_AddMissionAction {};
-			class Admin_CheckAdmin {};
-			class Admin_CheckTrigger {};
-			class Admin_CheckTrigger_SearchString {};
-			class Admin_CreateRespawnPos {};
 			class Admin_Init
 			{
 				postInit = 1;
 			};
-			class Admin_MissionMakerHelper {};
-			class Admin_RunScriptOnServer {};
 		};
 	};
 };
@@ -47,7 +40,7 @@ class Cfg3DEN
 	{
 		class RS_3DEN_EventHandlers
 		{
-			OnMissionSave = "[] call RS_fnc_Admin_3denHelper;";
+			OnMissionSave = "[""3denHelper"", []] call RS_fnc_Admin;";
 		};
 	};
 };

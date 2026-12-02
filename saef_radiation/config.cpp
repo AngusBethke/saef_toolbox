@@ -21,14 +21,14 @@ class CfgFunctions
 		class Radiation
 		{
 			file = "saef_radiation\Functions";
+			class GasMask {};		// ["Method", _params] class, see MIGRATION.md
+			class Marker {};		// ["Method", _params] class, see MIGRATION.md
 			class ChemicalDetector {};
 			class DeferredInit {};
 			class GasMaskEventHandler 
 			{
 				postInit = 1;
 			};
-			class GasMaskHandler {};
-			class GasMaskSound {};
 			class GetClosestMarker {};
 			class GetGridInfo {};
 			class Init 
@@ -37,8 +37,6 @@ class CfgFunctions
 			};
 			class Zone {};
 			class Handler {};
-			class MarkerHandler {};
-			class MarkerAceAction {};
 			class Markers {};
 		};
 	};

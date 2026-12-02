@@ -51,7 +51,7 @@ waitUntil {
 	_tooClose = false;
 	
 	// Test if player is close by
-	_closePlayer = [_position, _range, _playerValidation] call RS_PLYR_fnc_GetClosestPlayer;
+	_closePlayer = ["GetClosest", [_position, _range, _playerValidation]] call RS_PLYR_fnc_Players;
 	
 	// If there is a player close by
 	if (!(_closePlayer isEqualTo [0,0,0])) then
@@ -83,7 +83,7 @@ waitUntil {
 [_script, 3, "Wait for Player Finished"] call RS_fnc_LoggingHelper;
 
 // Add this back into the spawn queue - this time without radius spawn set
-["SAEF_SpawnerQueue", _params, _script, _queueValidation] call RS_MQ_fnc_MessageEnqueue;
+["Enqueue", ["SAEF_SpawnerQueue", _params, _script, _queueValidation]] call RS_MQ_fnc_Message;
 
 /*
 	END

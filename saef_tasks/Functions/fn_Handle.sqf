@@ -8,7 +8,7 @@
 // This function set should only be handled by the server
 if (!isServer) exitWith
 {
-	["SAEF_TSK_ProcessQueue", _this, "SAEF_TSK_fnc_Handle"] call RS_MQ_fnc_MessageEnqueue;
+	["Enqueue", ["SAEF_TSK_ProcessQueue", _this, "SAEF_TSK_fnc_Handle"]] call RS_MQ_fnc_Message;
 };
 
 params
@@ -67,7 +67,7 @@ if (toUpper(_type) == "CREATE") exitWith
 	// If condition of creation doesn't immediately clear, then we need to get this into the queue 
 	if (!(_this call _conditionOfCreation)) exitWith
 	{
-		["SAEF_TSK_ProcessQueue", [_type, _params, _taskId], "SAEF_TSK_fnc_Handle", _conditionOfCreation, objNull, 0, {}, 10] call RS_MQ_fnc_MessageEnqueue;
+		["Enqueue", ["SAEF_TSK_ProcessQueue", [_type, _params, _taskId], "SAEF_TSK_fnc_Handle", _conditionOfCreation, objNull, 0, {}, 10]] call RS_MQ_fnc_Message;
 	};
 
 	// Execute any code that needs to be executed when the task is created

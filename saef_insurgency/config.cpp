@@ -21,14 +21,11 @@ class CfgFunctions
 		class Insurgency
 		{
 			file = "saef_insurgency\Functions";
+			class Insurgent {};		// ["Method", _params] class, see MIGRATION.md
 			class AddWeapons {};
 			class CreateInsurgencyPoint {};
 			class InsurgencyHandler {};
 			class PlaceIeds {};
-			class SpawnInsurgent {};
-			class SpawnInsurgents {};
-			class SwitchToInsurgent {};
-			class SwitchToInsurgent_Individual {};
 		};
 	};
 };

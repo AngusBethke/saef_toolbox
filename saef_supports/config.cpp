@@ -29,18 +29,15 @@ class CfgFunctions
 		class AceSupportActions
 		{
 			file = "saef_supports\AceSupportActions\Functions";
+			class SupportHandler {};		// ["Method", _params] class, see MIGRATION.md
+			class PlayerActions {};		// ["Method", _params] class, see MIGRATION.md
+			class MSO {};		// ["Method", _params] class, see MIGRATION.md
 			class CustomCallsigns {};
 			class DeploymentBeacon {};
 			class HandleDeploymentBeaconPlacement {};
 			class InitPlayer {};
 			class InitServer {};
 			class MobileSupportObject {};
-			class MSO_AddActions {};
-			class MSO_AddSubFolders {};
-			class Player_PersonalSupportActions {};
-			class Player_VehicleInteraction {};
-			class SupportHandler_Player {};
-			class SupportHandler_Server {};
 			class TimeUntilGivenTime {};
 		};
 	};
@@ -50,19 +47,9 @@ class CfgFunctions
 		class AceSupportActions
 		{
 			file = "saef_supports\Insertion\Functions";
+			class Helicopter {};		// ["Method", _params] class, see MIGRATION.md
+			class Paradrop {};		// ["Method", _params] class, see MIGRATION.md
 			class HandleInsertion {};
-			class HandleParadrop_Cargo {};
-			class HandleParadrop_Player {};
-			class HelicopterInsertion {};
-			class HelicopterInsertion_AddAction {};
-			class HelicopterInsertion_EnsureDoorsAreOpen {};
-			class HelicopterInsertion_HandleFastRope {};
-			class HelicopterInsertion_HandleLanding {};
-			class HelicopterInsertion_HandleRecursion {};
-			class HelicopterInsertion_NoPlayersInVehicle {};
-			class HelicopterInsertion_PlayerFastRope {};
-			class HelicopterInsertion_WaitForStart {};
-			class HelicopterInsertion_Waypoints {};
 			class Init {};
 			class SpawnVehicle {};
 		};

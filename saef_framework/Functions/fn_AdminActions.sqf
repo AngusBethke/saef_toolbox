@@ -19,7 +19,7 @@
 		[] spawn SAEF_FMW_fnc_AdminActions;
 */
 
-[[true], "\saef_admin\Scripts\Invincible.sqf", "Become Invincible", false] call RS_fnc_Admin_AddMissionAction;
-[[false], "\saef_admin\Scripts\Invincible.sqf", "Become Vulnerable", false] call RS_fnc_Admin_AddMissionAction;
-[[], "\saef_admin\Scripts\EndMission.sqf", "End Mission", true] call RS_fnc_Admin_AddMissionAction;
-[[], "\saef_admin\Scripts\LogStatTrack.sqf", "Log StatTrack", true] call RS_fnc_Admin_AddMissionAction;
+["AddMissionAction", [[true], "\saef_admin\Scripts\Invincible.sqf", "Become Invincible", false]] call RS_fnc_Admin;
+["AddMissionAction", [[false], "\saef_admin\Scripts\Invincible.sqf", "Become Vulnerable", false]] call RS_fnc_Admin;
+["AddMissionAction", [[], "\saef_admin\Scripts\EndMission.sqf", "End Mission", true]] call RS_fnc_Admin;
+["AddMissionAction", [[], "\saef_admin\Scripts\LogStatTrack.sqf", "Log StatTrack", true]] call RS_fnc_Admin;

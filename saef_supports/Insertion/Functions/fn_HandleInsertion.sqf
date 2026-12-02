@@ -31,7 +31,7 @@ _vehicleVar_Location = "SAEF_ASA_INS_Vehicle_Location";
 if (!(missionNamespace getVariable [_activeVar, false])) then
 {
 	// Publish vehicle creation message to queue
-	["SAEF_ASA_INS_Queue", [_location, _type, _vehicleStart], "SAEF_ASA_INS_fnc_SpawnVehicle"] call RS_MQ_fnc_MessageEnqueue;
+	["Enqueue", ["SAEF_ASA_INS_Queue", [_location, _type, _vehicleStart], "SAEF_ASA_INS_fnc_SpawnVehicle"]] call RS_MQ_fnc_Message;
 
 	private
 	[
@@ -70,12 +70,12 @@ switch toUpper(_type) do
 {
 	case "PARA": 
 	{
-		[_vehicle, _type, _additionalParams] spawn SAEF_ASA_INS_fnc_HandleParadrop_Player;
+		["Player", [_vehicle, _type, _additionalParams]] spawn SAEF_ASA_INS_fnc_Paradrop;
 	};
 
 	case "CARGO": 
 	{
-		[_vehicle, _type, _additionalParams] spawn SAEF_ASA_INS_fnc_HandleParadrop_Cargo;
+		["Cargo", [_vehicle, _type, _additionalParams]] spawn SAEF_ASA_INS_fnc_Paradrop;
 	};
 
 	default 

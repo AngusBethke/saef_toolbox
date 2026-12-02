@@ -64,7 +64,7 @@ sleep _evalTime;
 // If our variable for running these spawns is still active, then we call the script again
 if (missionNamespace getVariable [_variable, false]) then
 {
-	["SAEF_SpawnerQueue", _params, _script, _queueValidation] call RS_MQ_fnc_MessageEnqueue;
+	["Enqueue", ["SAEF_SpawnerQueue", _params, _script, _queueValidation]] call RS_MQ_fnc_Message;
 };
 
 /*

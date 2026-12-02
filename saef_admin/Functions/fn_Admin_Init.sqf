@@ -11,7 +11,7 @@
 	Description: Initialises required variables for Admin Utitlies.
 */
 
-[] spawn RS_fnc_Admin_CheckAdmin;
+["CheckAdmin", []] spawn RS_fnc_Admin;
 
 if !(isServer) exitWith {};
 

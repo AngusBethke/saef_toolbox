@@ -81,7 +81,7 @@ if (toUpper(_type) == "CREATE") exitWith
 		]
 	];
 
-	["SAEF_SpawnerQueue", _spawnParams, "SAEF_AS_fnc_Spawner"] call RS_MQ_fnc_MessageEnqueue;
+	["Enqueue", ["SAEF_SpawnerQueue", _spawnParams, "SAEF_AS_fnc_Spawner"]] call RS_MQ_fnc_Message;
 };
 
 // Log warning if type is not recognised

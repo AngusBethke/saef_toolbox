@@ -134,7 +134,7 @@ _deleteCode =
 };
 
 // Get the nearestPlayer within 4000m (our max search distance)
-_closestPlayerPos = [(getPos (leader _groupHunt)), 4000, _validCode] call RS_PLYR_fnc_GetClosestPlayer;
+_closestPlayerPos = ["GetClosest", [(getPos (leader _groupHunt)), 4000, _validCode]] call RS_PLYR_fnc_Players;
 
 // If there are no players within the given AO, delete the hunter killers
 if (_closestPlayerPos isEqualTo [0,0,0]) exitWith
@@ -164,7 +164,7 @@ if (_areaOfOperation <= 1000) then
 while {({alive _x} count units _groupHunt) > 0} do
 {
 	_groupHunt setVariable ["RS_DS_HunterKiller_Active", true, true];
-	_closestPlayerPos = [(getPos (leader _groupHunt)), _areaOfOperation, _validCode] call RS_PLYR_fnc_GetClosestPlayer;
+	_closestPlayerPos = ["GetClosest", [(getPos (leader _groupHunt)), _areaOfOperation, _validCode]] call RS_PLYR_fnc_Players;
 	
 	if (missionNamespace getVariable ["SAEF_DynaSpawn_ExtendedLogging", false]) then
 	{
@@ -223,7 +223,7 @@ else
 		waitUntil {
 			sleep 10;
 			_count = _count + 1;
-			(([0,0,0] isEqualTo ([getPos (leader _groupHunt), 1000] call RS_PLYR_fnc_GetClosestPlayer)) || (_count == 10))
+			(([0,0,0] isEqualTo (["GetClosest", [getPos (leader _groupHunt), 1000]] call RS_PLYR_fnc_Players)) || (_count == 10))
 		};
 		
 		// Delete the group

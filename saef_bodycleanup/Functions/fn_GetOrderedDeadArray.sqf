@@ -41,7 +41,7 @@ _retBackArray = [];
 		if !(_exclude) then
 		{
 			_distToPlayer = _closestDistance;
-			_closestPlayerPos = [position _x, _closestDistance] call RS_PLYR_fnc_GetClosestPlayer;
+			_closestPlayerPos = ["GetClosest", [position _x, _closestDistance]] call RS_PLYR_fnc_Players;
 			
 			if !(_closestPlayerPos isEqualTo [0,0,0]) then
 			{

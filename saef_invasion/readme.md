@@ -100,21 +100,21 @@ _gunFireVariable = "RS_MissionPhase";
 if (!(isNil "HC2")) then
 {
 	// Try run on the 2nd headless client if it's there
-	[[8, _gunFireVariable], "RS_INV_fnc_Server_AmbientAirDrop", "spawn", "HC2"] call RS_fnc_ExecScriptHandler;
-	[[_gunArray, _gunFireVariable], "RS_INV_fnc_Server_AAGuns", "spawn", "HC2"] call RS_fnc_ExecScriptHandler;
+	[["AmbientAirDrop", [8, _gunFireVariable]], "RS_INV_fnc_Server", "spawn", "HC2"] call RS_fnc_ExecScriptHandler;
+	[["AAGuns", [_gunArray, _gunFireVariable]], "RS_INV_fnc_Server", "spawn", "HC2"] call RS_fnc_ExecScriptHandler;
 }
 else
 {
 	// Otherwise run on the 1st headless client or the server
-	[[8, _gunFireVariable], "RS_INV_fnc_Server_AmbientAirDrop"] call RS_fnc_ExecScriptHandler;
-	[[_gunArray, _gunFireVariable], "RS_INV_fnc_Server_AAGuns"] call RS_fnc_ExecScriptHandler;
+	[["AmbientAirDrop", [8, _gunFireVariable]], "RS_INV_fnc_Server"] call RS_fnc_ExecScriptHandler;
+	[["AAGuns", [_gunArray, _gunFireVariable]], "RS_INV_fnc_Server"] call RS_fnc_ExecScriptHandler;
 };
 
 // Wait a second for the other stuff to spawn
 sleep 5;
 
 // Kick off the invasion
-[] spawn RS_INV_fnc_Server_Invasion;
+["Invasion", []] spawn RS_INV_fnc_Server;
 
 sleep 30;
 
@@ -122,12 +122,12 @@ sleep 30;
 if (!(isNil "HC2")) then
 {
 	// Try run on the 2nd headless client if it's there
-	[[8, _gunFireVariable], "RS_INV_fnc_Server_AmbientAirDrop", "spawn", "HC2"] call RS_fnc_ExecScriptHandler;
+	[["AmbientAirDrop", [8, _gunFireVariable]], "RS_INV_fnc_Server", "spawn", "HC2"] call RS_fnc_ExecScriptHandler;
 }
 else
 {
 	// Otherwise run on the 1st headless client or the server
-	[[8, _gunFireVariable], "RS_INV_fnc_Server_AmbientAirDrop"] call RS_fnc_ExecScriptHandler;
+	[["AmbientAirDrop", [8, _gunFireVariable]], "RS_INV_fnc_Server"] call RS_fnc_ExecScriptHandler;
 };
 
 /*
@@ -157,12 +157,12 @@ _objects = ["invasion_airdrop_radio_1"];
 {
 	if (!isNil _x) then
 	{
-		[(call compile _x)] call RS_INV_fnc_Client_AddDropAction;
+		["AddDropAction", [(call compile _x)]] call RS_INV_fnc_Client;
 	};
 } forEach _objects;
 
 // The server initialised kick-off for the clients
-[] spawn RS_INV_fnc_Client_Invasion;
+["Invasion", []] spawn RS_INV_fnc_Client;
 
 /*
 	END

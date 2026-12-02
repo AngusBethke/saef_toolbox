@@ -33,7 +33,7 @@ waitUntil {
 		{
 			_condition = false;
 		};
-	} forEach ([] call RS_PLYR_fnc_GetTruePlayers);
+	} forEach (["GetTrue", []] call RS_PLYR_fnc_Players);
 	
 	// Condition
 	_condition

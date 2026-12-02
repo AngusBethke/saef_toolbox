@@ -273,7 +273,7 @@ if (toUpper(_type) == "GETCONDITION") exitWith
 	// If the unit is alive
 	if (alive _unit) then
 	{
-		if (_unit in ([true, true] call RS_PLYR_fnc_GetTruePlayers)) then
+		if (_unit in (["GetTrue", [true, true]] call RS_PLYR_fnc_Players)) then
 		{
 			// Check if this unit is unconscious - will be zero if they're unconscious
 			if (!(_unit getVariable ["ACE_isUnconscious", false])) then
@@ -762,7 +762,7 @@ if (toUpper(_type) == "GETALLPLAYERGROUPS") exitWith
 		"_players"
 	];
 
-	_players = ([true, true] call RS_PLYR_fnc_GetTruePlayers);
+	_players = (["GetTrue", [true, true]] call RS_PLYR_fnc_Players);
 
 	if (isServer && hasInterface) then
 	{

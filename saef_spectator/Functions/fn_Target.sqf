@@ -41,7 +41,7 @@ if (toUpper(_type) == "GET") exitWith
 	};
 
 	// Get an accurate target pool
-	_targetPool = ([] call RS_PLYR_fnc_GetTruePlayers);
+	_targetPool = (["GetTrue", []] call RS_PLYR_fnc_Players);
 
 	// If this is the server, then we're going to source all units for the target instead
 	if (isServer) then

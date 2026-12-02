@@ -237,6 +237,6 @@ switch _mode do {
 	};
 	case "onUnload": {
 		// Kick off the module
-		["SAEF_AS_ModuleQueue", [_logic, [], true, true], "SAEF_AS_fnc_ModuleSpawnHunterKiller"] call RS_MQ_fnc_MessageEnqueue;
+		["Enqueue", ["SAEF_AS_ModuleQueue", [_logic, [], true, true], "SAEF_AS_fnc_ModuleSpawnHunterKiller"]] call RS_MQ_fnc_Message;
 	};
 };

@@ -25,7 +25,7 @@ waitUntil {
 	sleep 5;
 	(
 		!(alive _unit) 
-		|| !(([(getPos _unit), 3] call RS_PLYR_fnc_GetClosestPlayer) isEqualTo [0,0,0]) 
+		|| !((["GetClosest", [(getPos _unit), 3]] call RS_PLYR_fnc_Players) isEqualTo [0,0,0]) 
 		|| ((group _unit) getVariable ["RS_DS_DynamicGarrison_ForcefulEnd", false])
 	)
 };

@@ -81,7 +81,7 @@ waitUntil {
 	_tooClose = false;
 	
 	// Test if player is close by
-	_closePlayer = [(getPos _location), (_size + 500)] call RS_PLYR_fnc_GetClosestPlayer;
+	_closePlayer = ["GetClosest", [(getPos _location), (_size + 500)]] call RS_PLYR_fnc_Players;
 	
 	// If there is a player close by
 	if (!(_closePlayer isEqualTo [0,0,0])) then

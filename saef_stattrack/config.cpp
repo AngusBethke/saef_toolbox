@@ -21,16 +21,14 @@ class CfgFunctions
 		class StatTrack
 		{
 			file = "saef_stattrack\Functions";
+			class StatLog {};		// ["Method", _params] class, see MIGRATION.md
+			class StatTracker {};		// ["Method", _params] class, see MIGRATION.md
 			class Handler {};
 			class Incrementer {};
 			class InitStatTrack 
 			{
 				postInit = 1;
 			};
-			class LogInfo {};
-			class LogOnEnd {};
-			class TrackDeaths {};
-			class TrackPlayers {};
 		};
 	};
 };

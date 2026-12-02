@@ -85,7 +85,7 @@ if (_radiusSpawn) exitWith
 	];
 
 	// AI Re-balance
-	[clientOwner, _count] remoteExecCall ["SAEF_AS_fnc_UpdateAiCount_Remote", 2, false];
+	["UpdateRemote", [clientOwner, _count]] remoteExecCall ["SAEF_AS_fnc_AiCount", 2, false];
 
 	_params = _this;
 	_params set [9, false];
@@ -118,11 +118,11 @@ if ((missionNamespace getVariable [_persistenceVariable, true]) || (_persistence
 		[_scriptTag, 1, (format ["No value found in variable [%1] re-queueing in 60 seconds...", _unitVar])] call RS_fnc_LoggingHelper;
 
 		// AI Re-balance
-		[clientOwner, _count] remoteExecCall ["SAEF_AS_fnc_UpdateAiCount_Remote", 2, false];
+		["UpdateRemote", [clientOwner, _count]] remoteExecCall ["SAEF_AS_fnc_AiCount", 2, false];
 
 		sleep 60;
 
-		["SAEF_SpawnerQueue", _this, "RS_AS_fnc_Spawner", _queueValidation] call RS_MQ_fnc_MessageEnqueue;
+		["Enqueue", ["SAEF_SpawnerQueue", _this, "RS_AS_fnc_Spawner", _queueValidation]] call RS_MQ_fnc_Message;
 	};
 
 	if (toUpper(format ["%1", _side]) == "EMPTY") exitWith
@@ -130,11 +130,11 @@ if ((missionNamespace getVariable [_persistenceVariable, true]) || (_persistence
 		[_scriptTag, 1, (format ["No value found in variable [%1] re-queueing in 60 seconds...", _sideVar])] call RS_fnc_LoggingHelper;
 
 		// AI Re-balance
-		[clientOwner, _count] remoteExecCall ["SAEF_AS_fnc_UpdateAiCount_Remote", 2, false];
+		["UpdateRemote", [clientOwner, _count]] remoteExecCall ["SAEF_AS_fnc_AiCount", 2, false];
 
 		sleep 60;
 
-		["SAEF_SpawnerQueue", _this, "RS_AS_fnc_Spawner", _queueValidation] call RS_MQ_fnc_MessageEnqueue;
+		["Enqueue", ["SAEF_SpawnerQueue", _this, "RS_AS_fnc_Spawner", _queueValidation]] call RS_MQ_fnc_Message;
 	};
 
 	// If set, AI Director will take control of the number of AI to spawn
@@ -181,7 +181,7 @@ if ((missionNamespace getVariable [_persistenceVariable, true]) || (_persistence
 
 			if (_varSpawn != "") then
 			{
-				["SAEF_AID_ProcessQueue", ["Add", [_varSpawn, (count _units)]], "SAEF_AID_fnc_Track"] call RS_MQ_fnc_MessageEnqueue;
+				["Enqueue", ["SAEF_AID_ProcessQueue", ["Add", [_varSpawn, (count _units)]], "SAEF_AID_fnc_Track"]] call RS_MQ_fnc_Message;
 			};
 		};
 	};
@@ -198,7 +198,7 @@ if ((missionNamespace getVariable [_persistenceVariable, true]) || (_persistence
 	};
 
 	// AI Re-balance
-	[clientOwner, _count] remoteExecCall ["SAEF_AS_fnc_UpdateAiCount_Remote", 2, false];
+	["UpdateRemote", [clientOwner, _count]] remoteExecCall ["SAEF_AS_fnc_AiCount", 2, false];
 
 	// Mark the vehicle for persistence deletion
 	if (_isVehicle) then
@@ -264,7 +264,7 @@ if ((missionNamespace getVariable [_persistenceVariable, true]) || (_persistence
 else
 {
 	// AI Re-balance
-	[clientOwner, _count] remoteExecCall ["SAEF_AS_fnc_UpdateAiCount_Remote", 2, false];
+	["UpdateRemote", [clientOwner, _count]] remoteExecCall ["SAEF_AS_fnc_AiCount", 2, false];
 	
 	[_scriptTag, 2, (format["Spawn will not occur as the area [%1] has been disabled [%2]", _persistenceVariable, _marker])] call RS_fnc_LoggingHelper;
 };

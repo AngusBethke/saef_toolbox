@@ -121,23 +121,23 @@ if (_activated) then
 		} forEach _penaltyModules;
 
 		// Kick off the wave handler
-		[
+		["WaveRespawn", [
 			_time,									// Optional: The minimum time for respawn
 			_maxTime,								// Optional: The maximum time for respawn
 			_holdTime,								// Optional: The time the respawn is held open for
 			_playerThreshold,						// Optional: The amount of players required to force the respawn
 			_penaltyTime,							// Optional: The base penalty time applied to players for dying
 			_classSpecificPenalties					// Optional: An array with penalty indicators to multiply penalties for certain classes
-		] spawn RS_fnc_Handler_WaveRespawn;
+		]] spawn RS_fnc_RespawnHandler;
 	};
 
 	if (toLower(_type) == "time") then
 	{
 		// Kick off the timed handler
-		[
+		["TimedRespawn", [
 			_time,									// Optional: The time between respawn waves
 			_holdTime								// Optional: The time the respawn is held open for
-		] spawn RS_fnc_Handler_TimedRespawn;
+		]] spawn RS_fnc_RespawnHandler;
 	};
 };
 

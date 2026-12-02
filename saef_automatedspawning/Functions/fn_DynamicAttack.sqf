@@ -196,7 +196,7 @@ if (toUpper(_type) == "HANDLE") exitWith
 			]
 		];
 		
-		["SAEF_SpawnerQueue", _params, "SAEF_AS_fnc_HunterKiller", _queueValidation] call RS_MQ_fnc_MessageEnqueue;
+		["Enqueue", ["SAEF_SpawnerQueue", _params, "SAEF_AS_fnc_HunterKiller", _queueValidation]] call RS_MQ_fnc_Message;
 
 		_anySpawnConducted = true;
 	};
@@ -230,7 +230,7 @@ if (toUpper(_type) == "HANDLE") exitWith
 				]
 			];
 			
-			["SAEF_SpawnerQueue", _params, "SAEF_AS_fnc_HunterKiller", _queueValidation] call RS_MQ_fnc_MessageEnqueue;
+			["Enqueue", ["SAEF_SpawnerQueue", _params, "SAEF_AS_fnc_HunterKiller", _queueValidation]] call RS_MQ_fnc_Message;
 
 			_anySpawnConducted = true;
 		};
@@ -265,7 +265,7 @@ if (toUpper(_type) == "HANDLE") exitWith
 				]
 			];
 			
-			["SAEF_SpawnerQueue", _params, "SAEF_AS_fnc_HunterKiller", _queueValidation] call RS_MQ_fnc_MessageEnqueue;
+			["Enqueue", ["SAEF_SpawnerQueue", _params, "SAEF_AS_fnc_HunterKiller", _queueValidation]] call RS_MQ_fnc_Message;
 
 			_anySpawnConducted = true;
 		};

@@ -29,9 +29,9 @@ missionNamespace setVariable ["ST_PlayerFriendSides", [CIVILIAN], true];
 missionNamespace setVariable ["ST_TrackPlayers", true, true];
 
 // Launch all of the EventHandlers
-[] spawn RS_ST_fnc_TrackPlayers;
-[] call RS_ST_fnc_TrackDeaths;
-[] call RS_ST_fnc_LogOnEnd;
+["Players", []] spawn RS_ST_fnc_StatTracker;
+["Deaths", []] call RS_ST_fnc_StatTracker;
+["OnEnd", []] call RS_ST_fnc_StatLog;
 [] spawn RS_ST_fnc_Handler;
 
 /*
