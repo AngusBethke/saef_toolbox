@@ -34,10 +34,19 @@ code can be read and enhanced by a mission maker other than its original author.
 
 - Every function starts with `params` and gives optional parameters defaults and types:
   `params ["_unit", ["_force", false, [false]]];`.
-- Declare locals with `private`. Never leak `_vars` into a caller's scope.
+- Declare locals with `private` where they are first assigned: `private _group = group _unit;`.
+  Never leak `_vars` into a caller's scope. Don't use the old `private ["_a", "_b"];` array form in
+  new code; convert a file's arrays to inline `private` when you are changing that file anyway, not
+  in a separate bulk rewrite.
+- Read array elements with `params`, not `select` by index: `_position params ["_x", "_y"];`,
+  `_this params [...]` (never `_this select 0`). Give defaults and types where a value can be
+  missing. `select` stays for a computed index, filtering (`select {...}`) and ranges.
 - Guard clauses with `exitWith` instead of deep `if` nesting.
 - Call functions (`call`/`spawn SAEF_X_fnc_Y`), don't `execVM` paths. Compile-once functions are
-  faster and show up by name in errors. `execVM` a path only where an API demands a path.
+  faster and show up by name in errors. `execVM` a path only where an API demands a path. Mission
+  files run by path (`Loadouts\Core.sqf`, loadout scripts named in spawn configs) go through the
+  compile-once loader (`RS_fnc_MissionScript`, saef_toolbox#96) rather than `execVM`, so they are not
+  recompiled for every unit.
 - No `#include` in `.sqf` files. Register functions through `CfgFunctions` instead.
 - `call` when the caller is scheduled or the code is quick; `spawn` when the code `sleep`s,
   `waitUntil`s, or must not block an unscheduled caller (event handlers, triggers).
