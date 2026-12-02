@@ -254,7 +254,7 @@ if (toUpper _type == "VEHICLEINTERACTION") exitWith
 
 		// Sort out player loadout
 		player setUnitLoadout _loadout;
-		[player, _face, "ace_novoice"] remoteExecCall ["BIS_fnc_setIdentity", 0, true];
+		[player, _face, "ace_novoice"] remoteExecCall ["BIS_fnc_setIdentity", 0, player];
 
 		// Black in the screen
 		sleep 2;

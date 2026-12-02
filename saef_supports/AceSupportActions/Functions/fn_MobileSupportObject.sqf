@@ -49,11 +49,16 @@ if (toUpper(_type) == "DEPLOY") exitWith
 	// Notification that it's deployed
 	hint "Mobile Support Object Deployed";
 
-	// Add Action to pick up designator again
-	["PickupAction", _object] remoteExecCall ["SAEF_ASA_fnc_MobileSupportObject", 0, true];
+	// Add the pick-up and support actions on every machine, and for late joiners while the object exists
+	["ObjectActions", _object] remoteExecCall ["SAEF_ASA_fnc_MobileSupportObject", 0, _object];
+};
 
-	// Add all Default Support Actions
-	["AddActions", [_object]] remoteExecCall ["SAEF_ASA_fnc_MSO", 0, true];
+// Adds the deployed object's actions locally: pick it up again, and the default support actions
+// (one remote call keyed to the object, so its JIP entry goes when the object is deleted)
+if (toUpper(_type) == "OBJECTACTIONS") exitWith
+{
+	["PickupAction", _object] call SAEF_ASA_fnc_MobileSupportObject;
+	["AddActions", [_object]] call SAEF_ASA_fnc_MSO;
 };
 
 // The action to deploy the object
