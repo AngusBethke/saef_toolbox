@@ -25,4 +25,13 @@ class CfgFunctions
 			class TransferOwnershipToHeadless {};
 		};
 	};
+
+	class SAEF_HC
+	{
+		class Headless
+		{
+			file = "saef_headless\Functions";
+			class Headless {};
+		};
+	};
 };

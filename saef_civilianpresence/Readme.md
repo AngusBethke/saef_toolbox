@@ -31,9 +31,9 @@ This will switch up the AI animations when they are in threatening situations to
 
 - Execution Locality
 ```
-force SAEF_CivilianPresence_ExecutionLocality = "HC1";
+force SAEF_CivilianPresence_ExecutionLocality = "<any>";
 ```
-This is a nifty tool, it allows you to specify on which instance of Arma (in a dedicated environment) you would like Civilian Presence to operate on. For those who use multiple headless clients with the ACEX naming convention, you will be able to mark on which client you want the civilians to run on to better overall performance. You can also specify the server if you so wish. Just note this will fallback to the server if the specified headless client is not currently running.
+This is a nifty tool, it allows you to specify on which instance of Arma (in a dedicated environment) you would like Civilian Presence to operate on. For those who use multiple headless clients with the ACEX naming convention, you will be able to mark on which client you want the civilians to run on to better overall performance. You can also specify the server (`"<no-target>"`) if you so wish. The default, `"<any>"`, uses the connected headless client with the fewest AI. A named headless client that is not connected falls back to the least-loaded one, and to the server when none is running.
 
 - Maximum AI per Location
 ```

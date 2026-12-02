@@ -3,124 +3,64 @@
 	@class Headless
 	@method RS_fnc_ExecScriptHandler
 	@file fn_ExecScriptHandler.sqf
-	@summary Accepts a script string and then does some validation to determine if a headless client is active, if the headless client is active, execute on the headless client, otherwise it is executed on the server.
-	
-	@param any _params Parameters for your function/script <array, string>
-	@param code _script The script/function that you would like to execute <string, function definition>
-	@param ?string _exec Third parameter if you would like to override the default "spawn" with "call" or similar
-	@param ?any _target  The exact client you want to target (useful if you have multiple headless client objects)
-	
-	@note ```[[], "Scripts\MissionSpawners\Spawn_Handler_Main.sqf"] call RS_fnc_ExecScriptHandler```;
-	@note ```[[_group, _area, _usePara, _secondPos], "DS_fnc_HunterKiller"] call RS_fnc_ExecScriptHandler```;
-	@note ```[[_secondPos, _group, _area], "DS_fnc_Garrison", "call"] call RS_fnc_ExecScriptHandler```;
+	@summary Runs a function on a headless client (the named one, or the least loaded), or on the server if none is connected
+	@param any _params Parameters for the function
+	@param string _script The function's name
+	@param ?string _exec "spawn" (default) or "call"
+	@param ?string _target A headless client's variable name ("HC1"), "" or "<any>" for the least-loaded one (default), "<no-target>" for the server
+	@note Runs on the server only: a call on another machine (e.g. a trigger that isn't server-only) is ignored, so the function runs once.
+	@usage ```[[_group, _area], "SAEF_AS_fnc_HunterKiller"] call RS_fnc_ExecScriptHandler;```
+	@usage ```[["Switch", []], "RS_INS_fnc_Insurgent", "call", "HC1"] call RS_fnc_ExecScriptHandler;```
 **/
-
 /*
 	fn_ExecScriptHandler.sqf
-	Description: Accepts a script string and then does some validation to determine if a headless client is active, if the headless client is active, execute on the headless client, otherwise it is executed on the server.
-	How to call: 
+
+	Description:
+		Runs a function on a headless client, or on the server if no headless client is connected. The target
+		is picked by SAEF_HC_fnc_Headless (GetTarget), the same selection the distributed message queues use.
+
+		For ongoing work spread over several headless clients (spawn waves), use a distributed message queue;
+		this is for a one-off "run this on a headless client".
+
+	How to call:
 		[
-			_params, 	// Parameters for your function/script <array, string>
-			_script,	// The script/function that you would like to execute <string, function definition>
-			_exec,		// Optional: Third parameter if you would like to override the default "spawn" with "call" or similar
-			_target		// Optional: The exact client you want to target (useful if you have multiple headless client objects)
+			_params, 	// Parameters for the function
+			_script,	// The function's name
+			_exec,		// Optional: "spawn" (default) or "call"
+			_target		// Optional: "HC1" etc., "" / "<any>" for the least-loaded client (default), "<no-target>" for the server
 		] call RS_fnc_ExecScriptHandler;
-	Examples:
-	[[], "Scripts\MissionSpawners\Spawn_Handler_Main.sqf"] call RS_fnc_ExecScriptHandler;
-	[[_group, _area, _usePara, _secondPos], "DS_fnc_HunterKiller"] call RS_fnc_ExecScriptHandler;
-	[[_secondPos, _group, _area], "DS_fnc_Garrison", "call"] call RS_fnc_ExecScriptHandler;
 */
 
 params
 [
 	"_params",
-	"_script",
-	[
-		"_exec",
-		"spawn"
-	],
-	[
-		"_target", 
-		"HC1"
-	]
+	["_script", "", [""]],
+	["_exec", "spawn", [""]],
+	["_target", "", [""]]
 ];
 
-private
-[
-	"_isScript",
-	"_headlessPresent",
-	"_headlessObject"
-];
+private _scriptTag = "RS_fnc_ExecScriptHandler";
 
-// Test if this is of type script
-_isScript = false;
-if ([".sqf", _script] call BIS_fnc_inString) then
+// Only the server dispatches, so a call made on every machine (a global trigger) runs the function once
+if (!isServer) exitWith
 {
-	_isScript = true;
-	_exec = "execVM";
+	[_scriptTag, 4, ["Ignored on a non-server machine: %1 %2", _script, _params]] call RS_fnc_LoggingHelper;
 };
 
-// Test if the target is present
-_headlessPresent = false;
-if (!isNil _target) then
+if (((toLower _script) find ".sqf") >= 0) exitWith
 {
-	_headlessObject = (call compile _target);
-	_headlessPresent = isPlayer _headlessObject;
+	[_scriptTag, 1, ["Script paths are not supported, pass a function name: [%1]", _script]] call RS_fnc_LoggingHelper;
+};
+
+private _machine = ["GetTarget", [_target]] call SAEF_HC_fnc_Headless;
+
+[_scriptTag, 3, ["Executing [%1] (%2) on [%3] with %4", _script, _exec, _machine, _params]] call RS_fnc_LoggingHelper;
+
+if (toUpper _exec == "CALL") then
+{
+	_params remoteExecCall [_script, _machine, false];
 }
 else
 {
-	// If the target is not present fallback to HC1 first
-	if ((_target != "HC1") && (_target != "<no-target>")) then
-	{
-		["RS_fnc_ExecScriptHandler", 2, (format ["Target [%1] not found, making target HC1", _target]), true] call RS_fnc_LoggingHelper;
-		_target = "HC1";
-
-		if (!isNil _target) then
-		{
-			_headlessObject = (call compile _target);
-			_headlessPresent = isPlayer _headlessObject;
-		};
-	};
-};
-
-// If the target is present, execute the script on the target, else on the server
-if (_headlessPresent) then
-{
-	["RS_fnc_ExecScriptHandler", 3, (format ["Target [%1] found, executing script/function on [%1]: %2 %3 %4", _target, _params, _exec, _script]), true] call RS_fnc_LoggingHelper;
-	
-	if (_isScript) then
-	{
-		[_params, _script] remoteExec [_exec, _headlessObject, false];
-	}
-	else
-	{
-		if (toUpper(_exec) == "CALL") then
-		{
-			_params remoteExecCall [_script, _headlessObject, false];
-		}
-		else
-		{
-			_params remoteExec [_script, _headlessObject, false];
-		};
-	};
-}
-else
-{
-	["RS_fnc_ExecScriptHandler", 2, (format ["Target [%1] not found, executing script/function on the Server: %2 %3 %4", _target, _params, _exec, _script]), true] call RS_fnc_LoggingHelper;
-
-	if (_isScript) then
-	{
-		[_params, _script] remoteExec [_exec, 2, false];
-	}
-	else
-	{
-		if (toUpper(_exec) == "CALL") then
-		{
-			_params remoteExecCall [_script, 2, false];
-		}
-		else
-		{
-			_params remoteExec [_script, 2, false];
-		};
-	};
+	_params remoteExec [_script, _machine, false];
 };

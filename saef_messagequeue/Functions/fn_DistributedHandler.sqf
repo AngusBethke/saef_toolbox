@@ -75,7 +75,7 @@ while {missionNamespace getVariable [_queueProcessVariable, false]} do
 	if (_messages isNotEqualTo []) then
 	{
 		// The connected headless clients, read once per cycle
-		private _targets = (entities "HeadlessClient_F") select { isPlayer _x };
+		private _targets = ["Connected"] call SAEF_HC_fnc_Headless;
 
 		{
 			private _targetQueue = format ["%1_%2", _queueName, (vehicleVarName _x)];
