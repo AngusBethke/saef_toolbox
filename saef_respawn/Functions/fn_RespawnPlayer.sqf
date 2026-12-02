@@ -100,7 +100,7 @@ if (toUpper _type == "HANDLER") exitWith
 								};
 							} forEach (["GetTrue", [true, true]] call RS_PLYR_fnc_Players);
 
-							if (_unit == objNull) exitWith 
+							if (isNull _unit) exitWith 
 							{
 								[
 									"RS_fnc_RespawnPlayer (Handler)", 
@@ -129,7 +129,7 @@ if (toUpper _type == "HANDLER") exitWith
 								};
 							} forEach (["GetTrue", [true, true]] call RS_PLYR_fnc_Players);
 
-							if (_unit == objNull) exitWith 
+							if (isNull _unit) exitWith 
 							{
 								[
 									"RS_fnc_RespawnPlayer (Handler)", 

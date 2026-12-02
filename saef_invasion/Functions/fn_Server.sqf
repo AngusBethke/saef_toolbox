@@ -218,10 +218,10 @@ if (toUpper _type == "AMBIENTAIRDROPPARA") exitWith
 		// Waits until the plane makes it to the drop zone
 		waitUntil {
 			sleep 3; 
-			(((_plane distance2D _position) <= _ranDis) || (_plane == objNull))
+			((isNull _plane) || {(_plane distance2D _position) <= _ranDis})
 		};
 
-		if (_plane != objNull) then
+		if (!isNull _plane) then
 		{
 			["RS_INV_fnc_Server (AmbientAirDropPara)", 3, (format ["Ambient Para Drop Started for [%1] at Position %2", _plane, _position])] call RS_fnc_LoggingHelper;
 
@@ -461,7 +461,7 @@ if (toUpper _type == "PLANEPOSDEBUG") exitWith
 
 		// While this plane is not null do this check
 		_control = 1;
-		while {_plane != objNull} do
+		while {!isNull _plane} do
 		{
 			_height = 250 + (random 50);
 
@@ -529,10 +529,10 @@ if (toUpper _type == "PLAYERAIRDROP") exitWith
 		// Waits until the plane makes it to the "No Spawn Zone"
 		waitUntil {
 			sleep 1; 
-			(((_plane distance2D _position) <= 900) || (_plane == objNull))
+			((isNull _plane) || {(_plane distance2D _position) <= 900})
 		};
 
-		if (_plane == objNull) exitWith
+		if (isNull _plane) exitWith
 		{
 			["RS_fnc_Server_PlayerAirDrop", 2, "Player Para Drop Cancelled! Plane is NULL..."] call RS_fnc_LoggingHelper;
 		};
@@ -550,10 +550,10 @@ if (toUpper _type == "PLAYERAIRDROP") exitWith
 		// Waits Until the Plane makes it to the Red Light Zone
 		waitUntil {
 			sleep 1; 
-			(((_plane distance2D _position) <= 800) || (_plane == objNull))
+			((isNull _plane) || {(_plane distance2D _position) <= 800})
 		};
 
-		if (_plane == objNull) exitWith
+		if (isNull _plane) exitWith
 		{
 			["RS_fnc_Server_PlayerAirDrop", 2, "Player Para Drop Cancelled! Plane is NULL..."] call RS_fnc_LoggingHelper;
 		};
@@ -588,10 +588,10 @@ if (toUpper _type == "PLAYERAIRDROP") exitWith
 		// Waits until the plane makes it to the drop zone
 		waitUntil {
 			sleep 1; 
-			(((_plane distance2D _position) <= 400) || (_plane == objNull))
+			((isNull _plane) || {(_plane distance2D _position) <= 400})
 		};
 
-		if (_plane == objNull) exitWith
+		if (isNull _plane) exitWith
 		{
 			["RS_fnc_Server_PlayerAirDrop", 2, "Player Para Drop Cancelled! Plane is NULL..."] call RS_fnc_LoggingHelper;
 		};
