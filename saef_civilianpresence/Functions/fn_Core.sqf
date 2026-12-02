@@ -15,8 +15,7 @@
 	fn_Core.sqf
 
 	Description:
-		Core methods. Each method keeps the code of the function it replaces; those functions
-		(RS_CP_fnc_CoreCreateUnit, RS_CP_fnc_CoreDeactivation, RS_CP_fnc_CoreDeleteUnit, RS_CP_fnc_CoreGetObjects, RS_CP_fnc_CoreHandleUnits, RS_CP_fnc_CoreInit) still exist as deprecated aliases.
+		Core methods. Each method keeps the code of the function it replaced (RS_CP_fnc_CoreCreateUnit, RS_CP_fnc_CoreDeactivation, RS_CP_fnc_CoreDeleteUnit, RS_CP_fnc_CoreGetObjects, RS_CP_fnc_CoreHandleUnits, RS_CP_fnc_CoreInit); see MIGRATION.md.
 
 	How to Call:
 		[
@@ -316,7 +315,7 @@ if (toUpper _type == "HANDLEUNITS") exitWith
 			{
 		        if (((count _units) < _maxunits) && ([civilian, (missionnamespace getVariable ["SAEF_CivilianPresence_MaxTotalUnitcount", 48])] call RS_CP_fnc_CheckAgainsttotalRunningAi)) then 
 				{
-		            private _unit = [_module] call RS_CP_fnc_CoreCreateUnit;
+		            private _unit = ["CreateUnit", [_module]] call RS_CP_fnc_Core;
 		            if (!isNull _unit) then 
 					{
 		                _units pushBack _unit
@@ -326,7 +325,7 @@ if (toUpper _type == "HANDLEUNITS") exitWith
 			else 
 			{
 		        private _unit = selectRandom _units;
-		        private _deleted = [_module, _unit] call RS_CP_fnc_CoreDeleteUnit;
+		        private _deleted = ["DeleteUnit", [_module, _unit]] call RS_CP_fnc_Core;
 
 		        if (_deleted) then 
 				{
@@ -394,8 +393,8 @@ if (toUpper _type == "INIT") exitWith
 		["RS Civilian Presence", 3, (format ["Civilian Presence %1 initialised...", _module])] call RS_fnc_loggingHelper;
 
 		// Get unit and safespot modules in area
-		private _modulesUnit = [_module, "ModuleCivilianPresenceUnit_F"] call RS_CP_fnc_CoreGetobjects;
-		private _modulesSafeSpots = [_module, "ModuleCivilianPresenceSafeSpot_F"] call RS_CP_fnc_CoreGetobjects;
+		private _modulesUnit = ["GetObjects", [_module, "ModuleCivilianPresenceUnit_F"]] call RS_CP_fnc_Core;
+		private _modulesSafeSpots = ["GetObjects", [_module, "ModuleCivilianPresenceSafeSpot_F"]] call RS_CP_fnc_Core;
 
 		// Check setup validity
 		if (count _modulesUnit == 0 || count _modulesSafeSpots == 0) exitwith 
@@ -412,7 +411,7 @@ if (toUpper _type == "INIT") exitWith
 		{
 		    _module setVariable ["#unitHandlingRunning", true];
 
-		    [_module] spawn RS_CP_fnc_CoreHandleUnits;
+		    ["HandleUnits", [_module]] spawn RS_CP_fnc_Core;
 		};
 
 		// Block sub-sequent executions

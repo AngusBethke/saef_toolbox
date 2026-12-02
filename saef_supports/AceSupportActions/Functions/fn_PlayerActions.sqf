@@ -15,8 +15,7 @@
 	fn_PlayerActions.sqf
 
 	Description:
-		PlayerActions methods. Each method keeps the code of the function it replaces; those functions
-		(SAEF_ASA_fnc_Player_PersonalSupportActions, SAEF_ASA_fnc_Player_VehicleInteraction) still exist as deprecated aliases.
+		PlayerActions methods. Each method keeps the code of the function it replaced (SAEF_ASA_fnc_Player_PersonalSupportActions, SAEF_ASA_fnc_Player_VehicleInteraction); see MIGRATION.md.
 
 	How to Call:
 		[

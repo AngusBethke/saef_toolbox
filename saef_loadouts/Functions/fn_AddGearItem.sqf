@@ -48,7 +48,7 @@ _error = false;
 
 if (_randomisationTag != "") then
 {
-	["SAEF_LoadoutQueue", [_gearItem, _randomisationTag], "RS_LD_fnc_AddToRandomisationPool"] remoteExecCall ["RS_MQ_fnc_MessageEnqueue", 2, false];
+	["Enqueue", ["SAEF_LoadoutQueue", [_gearItem, _randomisationTag], "RS_LD_fnc_AddToRandomisationPool"]] remoteExecCall ["RS_MQ_fnc_Message", 2, false];
 
 	private
 	[

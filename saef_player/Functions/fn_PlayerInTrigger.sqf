@@ -17,7 +17,7 @@ private
 	"_playersInArea"
 ];
 
-_playersInArea = ([] call RS_PLYR_fnc_GetTruePlayers) inAreaArray _trigger;
+_playersInArea = (["GetTrue", []] call RS_PLYR_fnc_Players) inAreaArray _trigger;
 
 // Return any players in area
 !(_playersInArea isEqualTo [])

@@ -15,8 +15,7 @@
 	fn_StatLog.sqf
 
 	Description:
-		StatLog methods. Each method keeps the code of the function it replaces; those functions
-		(RS_ST_fnc_LogInfo, RS_ST_fnc_LogOnEnd) still exist as deprecated aliases.
+		StatLog methods. Each method keeps the code of the function it replaced (RS_ST_fnc_LogInfo, RS_ST_fnc_LogOnEnd); see MIGRATION.md.
 
 	How to Call:
 		[
@@ -92,7 +91,7 @@ if (toUpper _type == "INFO") exitWith
 						_adminExists = true;
 					};
 				};
-			} forEach ([true, true] call RS_PLYR_fnc_GetTruePlayers);
+			} forEach (["GetTrue", [true, true]] call RS_PLYR_fnc_Players);
 
 			if (_adminExists) then
 			{
@@ -115,7 +114,7 @@ if (toUpper _type == "ONEND") exitWith
 {
 	_params call
 	{
-		_endHandler = addMissionEventHandler ["Ended",{ [] call RS_ST_fnc_LogInfo }];
+		_endHandler = addMissionEventHandler ["Ended",{ ["Info", []] call RS_ST_fnc_StatLog }];
 
 		/*
 			END

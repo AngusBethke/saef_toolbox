@@ -32,7 +32,7 @@ if (toUpper(_type) == "DEPLOY") then
 	_position = (player getRelPos [1, 0]);
 	_direction = (getDir player);
 
-	["SAEF_ASA_INS_Queue", [_beaconObj, _beaconName, _deployPara, _position, _direction], "SAEF_ASA_fnc_HandleDeploymentBeaconPlacement"] call RS_MQ_fnc_MessageEnqueue;
+	["Enqueue", ["SAEF_ASA_INS_Queue", [_beaconObj, _beaconName, _deployPara, _position, _direction], "SAEF_ASA_fnc_HandleDeploymentBeaconPlacement"]] call RS_MQ_fnc_Message;
 };
 
 if (toUpper(_type) == "DEPLOYNOPLAYER") then
@@ -46,7 +46,7 @@ if (toUpper(_type) == "DEPLOYNOPLAYER") then
 		"_direction"
 	];
 
-	["SAEF_ASA_INS_Queue", [_beaconObj, _beaconName, _deployPara, _position, _direction], "SAEF_ASA_fnc_HandleDeploymentBeaconPlacement"] call RS_MQ_fnc_MessageEnqueue;
+	["Enqueue", ["SAEF_ASA_INS_Queue", [_beaconObj, _beaconName, _deployPara, _position, _direction], "SAEF_ASA_fnc_HandleDeploymentBeaconPlacement"]] call RS_MQ_fnc_Message;
 };
 
 if (toUpper(_type) == "DEPLOYACTION") then
@@ -142,7 +142,7 @@ if (toUpper(_type) == "MOVEACTION") then
 	_moveBeaconObj = (call compile _moveBeaconObjString);
 
 	// Ensure vehicle varname is set
-	[_beaconObj, _beaconObjString] call SAEF_VEH_fnc_RnR_GlobalRename;
+	["GlobalRename", [_beaconObj, _beaconObjString]] call SAEF_VEH_fnc_RnR;
 
 	// Add the actions
 	_action = [(format ["SAEF_ASA_Deploy_Move_%1", _moveBeaconObjString]), (format ["Deploy to Beacon: %1", _beaconName]), "",

@@ -63,7 +63,7 @@ if (!_fromQueue) exitWith
 	_params = _this;
 	_params set [3, true];
 
-	["SAEF_AS_ModuleQueue", _params, "SAEF_AS_fnc_ModuleSpawnArea"] call RS_MQ_fnc_MessageEnqueue;
+	["Enqueue", ["SAEF_AS_ModuleQueue", _params, "SAEF_AS_fnc_ModuleSpawnArea"]] call RS_MQ_fnc_Message;
 };
 
 private

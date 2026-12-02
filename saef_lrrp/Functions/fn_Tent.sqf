@@ -377,7 +377,7 @@ if (toUpper(_type) == "RESPAWN") exitWith
 		{
 			_playerToSpawn  = _x;
 		};
-	} forEach ([] call RS_PLYR_fnc_GetTruePlayers);
+	} forEach (["GetTrue", []] call RS_PLYR_fnc_Players);
 
 	if (!(isNull _playerToSpawn)) then
 	{

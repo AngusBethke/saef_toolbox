@@ -55,7 +55,7 @@ waitUntil {
 [_script, 3, (format ["Wait for Variable [%1] Finished", _variable])] call RS_fnc_LoggingHelper;
 
 // Add this back into the spawn queue - this time without variable spawn set
-["SAEF_SpawnerQueue", _params, _script, _queueValidation] call RS_MQ_fnc_MessageEnqueue;
+["Enqueue", ["SAEF_SpawnerQueue", _params, _script, _queueValidation]] call RS_MQ_fnc_Message;
 
 /*
 	END

@@ -45,7 +45,7 @@ if (!_fromQueue) exitWith
 	_params = _this;
 	_params set [3, true];
 
-	["SAEF_RnR_ModuleQueue", _params, "SAEF_VEH_fnc_ModuleRearmAndRepair"] call RS_MQ_fnc_MessageEnqueue;
+	["Enqueue", ["SAEF_RnR_ModuleQueue", _params, "SAEF_VEH_fnc_ModuleRearmAndRepair"]] call RS_MQ_fnc_Message;
 };
 
 // If our module is active then we execute
@@ -257,8 +257,8 @@ if (_activated) then
 	_objString = (format ["%1_pad", _vehString]);
 
 	// Re-set the vehicle varname
-	[_vehicle, _vehString] call SAEF_VEH_fnc_RnR_GlobalRename;
-	[_object, _objString] call SAEF_VEH_fnc_RnR_GlobalRename;
+	["GlobalRename", [_vehicle, _vehString]] call SAEF_VEH_fnc_RnR;
+	["GlobalRename", [_object, _objString]] call SAEF_VEH_fnc_RnR;
 
 	private
 	[
@@ -303,7 +303,7 @@ if (_activated) then
 	};
 
 	// Run the Handler
-	[_vehString, _objString] call SAEF_VEH_fnc_RnR_Setup;
+	["Setup", [_vehString, _objString]] call SAEF_VEH_fnc_RnR;
 
 	// Cleanup all the sync'd modules
 	{

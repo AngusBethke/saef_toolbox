@@ -26,7 +26,7 @@ private
 
 // Initialise Event Handlers
 player setVariable ["RespawnHandlerHint", true, true];
-[] call RS_fnc_RespawnPlayerInit;
+["Init", []] call RS_fnc_RespawnPlayer;
 
 // Start Hints
 [] spawn RS_fnc_RespawnHints;

@@ -15,8 +15,7 @@
 	fn_ConfigCore.sqf
 
 	Description:
-		ConfigCore methods. Each method keeps the code of the function it replaces; those functions
-		(SAEF_AS_fnc_ConfigCore3DENValidation, SAEF_AS_fnc_ConfigCoreValidation) still exist as deprecated aliases.
+		ConfigCore methods. Each method keeps the code of the function it replaced (SAEF_AS_fnc_ConfigCore3DENValidation, SAEF_AS_fnc_ConfigCoreValidation); see MIGRATION.md.
 
 	How to Call:
 		[
@@ -64,7 +63,7 @@ if (toUpper _type == "3DENVALIDATION") exitWith
 
 				_collectedTags pushBack _tag;
 
-				([_logic, _tag] call SAEF_AS_fnc_ConfigCoreValidation) params
+				(["Validation", [_logic, _tag]] call SAEF_AS_fnc_ConfigCore) params
 				[
 					"_configArray",
 					"_valid",

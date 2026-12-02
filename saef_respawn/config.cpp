@@ -29,15 +29,11 @@ class CfgFunctions
 		class Respawn
 		{
 			file = "saef_respawn\Functions";
-			class RespawnHandler {};		// [method, params] class; the functions it replaces are kept as aliases
-			class RespawnPlayer {};		// [method, params] class; the functions it replaces are kept as aliases
+			class RespawnHandler {};		// ["Method", _params] class, see MIGRATION.md
+			class RespawnPlayer {};		// ["Method", _params] class, see MIGRATION.md
 			class RespawnCustomLocations {};
 			class RespawnPoints {};
 			class ForceRespawnSelf {};
-			class Handler_TimedRespawn {};
-			class Handler_WaveRespawn_PenaltyHandler {};
-			class Handler_WaveRespawn_Player_PenaltyTime {};
-			class Handler_WaveRespawn {};
 			class InitRespawnHandler 
 			{
 				postInit = 1;
@@ -47,8 +43,6 @@ class CfgFunctions
 			class RespawnDelayedStart {};
 			class RespawnHints {};
 			class RespawnInformation {};
-			class RespawnPlayerHandler {};
-			class RespawnPlayerInit {};
 			class SpectatorHint {};
 		};
 	};

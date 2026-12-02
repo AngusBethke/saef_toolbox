@@ -7,4 +7,4 @@
 	Description: Log stat track information
 */
 
-[] call RS_ST_fnc_LogInfo;
+["Info", []] call RS_ST_fnc_StatLog;

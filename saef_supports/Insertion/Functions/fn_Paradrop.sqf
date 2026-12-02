@@ -15,8 +15,7 @@
 	fn_Paradrop.sqf
 
 	Description:
-		Paradrop methods. Each method keeps the code of the function it replaces; those functions
-		(SAEF_ASA_INS_fnc_HandleParadrop_Cargo, SAEF_ASA_INS_fnc_HandleParadrop_Player) still exist as deprecated aliases.
+		Paradrop methods. Each method keeps the code of the function it replaced (SAEF_ASA_INS_fnc_HandleParadrop_Cargo, SAEF_ASA_INS_fnc_HandleParadrop_Player); see MIGRATION.md.
 
 	How to Call:
 		[

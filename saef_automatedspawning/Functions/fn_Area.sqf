@@ -205,7 +205,7 @@ if (_heavyVehicle == "") exitWith
 if ((missionNamespace getVariable [_variable, true])) then
 {
 	// Set our tracking variable
-	["SAEF_AID_ProcessQueue", ["Add", [(format ["AreaCount_%1", (["DetermineAreaSize", [_marker]] call SAEF_AID_fnc_Difficulty)]), 1]], "SAEF_AID_fnc_Track"] call RS_MQ_fnc_MessageEnqueue;
+	["Enqueue", ["SAEF_AID_ProcessQueue", ["Add", [(format ["AreaCount_%1", (["DetermineAreaSize", [_marker]] call SAEF_AID_fnc_Difficulty)]), 1]], "SAEF_AID_fnc_Track"]] call RS_MQ_fnc_Message;
 
 	// Set our initialised variable
 	missionNamespace setVariable [_initVariable, true, true];
@@ -443,7 +443,7 @@ if ((missionNamespace getVariable [_variable, true])) then
 		_condition = _condition 	+ "_valid = false; ";
 		_condition = _condition 	+ "_position = (position thisTrigger); ";
 		_condition = _condition 	+ "_size = ((((triggerArea thisTrigger) select 0) + ((triggerArea thisTrigger) select 1)) / 2); ";
-		_condition = _condition 	+ "_closePlayer = [_position, _size] call RS_PLYR_fnc_GetClosestPlayer; ";
+		_condition = _condition 	+ "_closePlayer = ["GetClosest", [_position, _size]] call RS_PLYR_fnc_Players; ";
 		_condition = _condition 	+ "if (!(_closePlayer isEqualTo [0,0,0])) then ";
 		_condition = _condition 	+ "{ ";
 		_condition = _condition 		+ "_valid = ((_closePlayer distance _position) < _size); ";
@@ -498,7 +498,7 @@ if ((missionNamespace getVariable [_variable, true])) then
 		_params = _x;
 
 		// Add our spawn script to the spawner queue
-		["SAEF_SpawnerQueue", _params, "SAEF_AS_fnc_Spawner", _queueValidation] call RS_MQ_fnc_MessageEnqueue;
+		["Enqueue", ["SAEF_SpawnerQueue", _params, "SAEF_AS_fnc_Spawner", _queueValidation]] call RS_MQ_fnc_Message;
 	} forEach _paramsList;
 }
 else

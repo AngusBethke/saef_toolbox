@@ -16,7 +16,7 @@
 
 if (!isServer) exitWith {};
 
-["RS_MQ_QueueCreator", 0] spawn RS_MQ_fnc_MessageHandler;
+["Handler", ["RS_MQ_QueueCreator", 0]] spawn RS_MQ_fnc_Message;
 
 private
 [
@@ -72,7 +72,7 @@ missionNamespace setVariable [_variable, true, true];
 				];
 
 				_queueName = (format ["RS_MQ_QueueCreator_%1", (vehicleVarName _client)]);
-				[_queueName] remoteExec ["RS_MQ_fnc_MessageHandler", _client, false];
+				["Handler", [_queueName]] remoteExec ["RS_MQ_fnc_Message", _client, false];
 				
 				_client setVariable ["RS_MQ_QueueCreator_Assigned", true, true];
 			};

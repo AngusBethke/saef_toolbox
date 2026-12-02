@@ -8,7 +8,7 @@
 */
 
 // Log stat track information
-[] call RS_ST_fnc_LogInfo;
+["Info", []] call RS_ST_fnc_StatLog;
 
 // End the mission
 ["end1", BIS_fnc_endMission] remoteExecCall ["call", 0, true];

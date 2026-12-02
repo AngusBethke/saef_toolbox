@@ -37,7 +37,7 @@ if (!(_radMarkerList isEqualTo [])) then
 	_unit setVariable ["RS_RadiationZone_Run_RadiationMarkerHandler", true, true];
 
 	// Setup the Marker Handler
-	[_unit, _radMarkerList, _size] spawn RS_Radiation_fnc_MarkerHandler;
+	["Handler", [_unit, _radMarkerList, _size]] spawn RS_Radiation_fnc_Marker;
 	
 	// Setup the Radiation Handler
 	[_radMarkerList, _size, _unit, "RS_RadiationZone_Run_RadiationHandler"] spawn RS_Radiation_fnc_Handler;

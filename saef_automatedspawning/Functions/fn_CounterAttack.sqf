@@ -259,9 +259,9 @@ if (toUpper(_type) == "EXECUTE") exitWith
 		"_heavyVehicleNumber"
 	];
 
-	["SAEF_AID_ProcessQueue", ["Add", [(format ["CounterAttackInfantry_%1", _areaSize]), (_countPerGroup * _groupNumber)]], "SAEF_AID_fnc_Track"] call RS_MQ_fnc_MessageEnqueue;
-	["SAEF_AID_ProcessQueue", ["Add", [(format ["CounterAttackLightVehicles_%1", _areaSize]), _lightVehicleNumber]], "SAEF_AID_fnc_Track"] call RS_MQ_fnc_MessageEnqueue;
-	["SAEF_AID_ProcessQueue", ["Add", [(format ["CounterAttackHeavyVehicles_%1", _areaSize]), _heavyVehicleNumber]], "SAEF_AID_fnc_Track"] call RS_MQ_fnc_MessageEnqueue;
+	["Enqueue", ["SAEF_AID_ProcessQueue", ["Add", [(format ["CounterAttackInfantry_%1", _areaSize]), (_countPerGroup * _groupNumber)]], "SAEF_AID_fnc_Track"]] call RS_MQ_fnc_Message;
+	["Enqueue", ["SAEF_AID_ProcessQueue", ["Add", [(format ["CounterAttackLightVehicles_%1", _areaSize]), _lightVehicleNumber]], "SAEF_AID_fnc_Track"]] call RS_MQ_fnc_Message;
+	["Enqueue", ["SAEF_AID_ProcessQueue", ["Add", [(format ["CounterAttackHeavyVehicles_%1", _areaSize]), _heavyVehicleNumber]], "SAEF_AID_fnc_Track"]] call RS_MQ_fnc_Message;
 
 	// Setup group code
 	private
@@ -321,7 +321,7 @@ if (toUpper(_type) == "EXECUTE") exitWith
 			_hkParams = _hkParams + [_x, _paraStartPosVariable];
 		};
 
-		["SAEF_SpawnerQueue", _hkParams, "SAEF_AS_fnc_HunterKiller", _queueValidation] call RS_MQ_fnc_MessageEnqueue;
+		["Enqueue", ["SAEF_SpawnerQueue", _hkParams, "SAEF_AS_fnc_HunterKiller", _queueValidation]] call RS_MQ_fnc_Message;
 	};
 	
 	private
@@ -390,7 +390,7 @@ if (toUpper(_type) == "EXECUTE") exitWith
 				];
 			};
 			
-			["SAEF_SpawnerQueue", _hkParams, "SAEF_AS_fnc_HunterKiller", _queueValidation] call RS_MQ_fnc_MessageEnqueue;
+			["Enqueue", ["SAEF_SpawnerQueue", _hkParams, "SAEF_AS_fnc_HunterKiller", _queueValidation]] call RS_MQ_fnc_Message;
 		}
 		else
 		{

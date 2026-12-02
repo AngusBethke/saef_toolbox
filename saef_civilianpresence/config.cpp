@@ -26,15 +26,9 @@ class CfgFunctions
 		class CivilianPresence
 		{
 			file = "saef_civilianpresence\Functions";
-			class Core {};		// [method, params] class; the functions it replaces are kept as aliases
+			class Core {};		// ["Method", _params] class, see MIGRATION.md
 			class AddCustomLocations {};
 			class CheckAgainstTotalRunningAi {};
-			class CoreCreateUnit {};
-			class CoreDeactivation {};
-			class CoreDeleteUnit {};
-			class CoreGetObjects {};
-			class CoreHandleUnits {};
-			class CoreInit {};
 			class DelayedCreation {};
 			class DelegateHandler {};
 			class GetCompatibleFacesFromConfig {};

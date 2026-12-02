@@ -53,7 +53,7 @@ if (toUpper(_type) == "DEPLOY") exitWith
 	["PickupAction", _object] remoteExecCall ["SAEF_ASA_fnc_MobileSupportObject", 0, true];
 
 	// Add all Default Support Actions
-	[_object] remoteExecCall ["SAEF_ASA_fnc_MSO_AddActions", 0, true];
+	["AddActions", [_object]] remoteExecCall ["SAEF_ASA_fnc_MSO", 0, true];
 };
 
 // The action to deploy the object

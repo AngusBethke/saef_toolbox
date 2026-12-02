@@ -57,11 +57,11 @@ switch toUpper(_target) do
 		// Set up the distributed handler
 		if (_distributedQueueEvaluationFunctions isEqualTo []) then
 		{
-			["RS_MQ_QueueCreator", [_queueName], "RS_MQ_fnc_DistributedHandler"] call RS_MQ_fnc_MessageEnqueue;
+			["Enqueue", ["RS_MQ_QueueCreator", [_queueName], "RS_MQ_fnc_DistributedHandler"]] call RS_MQ_fnc_Message;
 		}
 		else
 		{
-			["RS_MQ_QueueCreator", [_queueName, _distributedQueueEvaluationFunctions], "RS_MQ_fnc_DistributedHandler"] call RS_MQ_fnc_MessageEnqueue;
+			["Enqueue", ["RS_MQ_QueueCreator", [_queueName, _distributedQueueEvaluationFunctions], "RS_MQ_fnc_DistributedHandler"]] call RS_MQ_fnc_Message;
 		};
 
 		// Create a queue for the server (as a fallback for the distributed handler)
@@ -97,7 +97,7 @@ switch toUpper(_target) do
 	};
 	case "":
 	{
-		["RS_MQ_QueueCreator", [_queueName], "RS_MQ_fnc_MessageHandler"] call RS_MQ_fnc_MessageEnqueue;
+		["Enqueue", ["RS_MQ_QueueCreator", ["Handler", [_queueName]], "RS_MQ_fnc_Message"]] call RS_MQ_fnc_Message;
 	};
 	default 
 	{
@@ -107,7 +107,7 @@ switch toUpper(_target) do
 		];
 
 		_mqName = (format ["RS_MQ_QueueCreator_%1", _target]);
-		[_mqName, [_queueName], "RS_MQ_fnc_MessageHandler"] call RS_MQ_fnc_MessageEnqueue;
+		["Enqueue", [_mqName, ["Handler", [_queueName]], "RS_MQ_fnc_Message"]] call RS_MQ_fnc_Message;
 
 		if (_serverFallback) then
 		{

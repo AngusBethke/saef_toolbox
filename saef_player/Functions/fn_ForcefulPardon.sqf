@@ -51,7 +51,7 @@ if (_var_SAEF_Player_ForcefulPardon) then
 			];
 
 			// If there is a friendly vehicle close by
-			_closeBy = !(([(getPos player), 15, _playerValidationCode] call RS_PLYR_fnc_GetClosestPlayer) isEqualTo [0,0,0]);
+			_closeBy = !((["GetClosest", [(getPos player), 15, _playerValidationCode]] call RS_PLYR_fnc_Players) isEqualTo [0,0,0]);
 
 			if (_closeBy) then
 			{

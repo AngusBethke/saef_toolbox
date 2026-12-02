@@ -15,8 +15,7 @@
 	fn_Message.sqf
 
 	Description:
-		Message methods. Each method keeps the code of the function it replaces; those functions
-		(RS_MQ_fnc_MessageDequeue, RS_MQ_fnc_MessageEnqueue, RS_MQ_fnc_MessageExecuter, RS_MQ_fnc_MessageHandler) still exist as deprecated aliases.
+		Message methods. Each method keeps the code of the function it replaced (RS_MQ_fnc_MessageDequeue, RS_MQ_fnc_MessageEnqueue, RS_MQ_fnc_MessageExecuter, RS_MQ_fnc_MessageHandler); see MIGRATION.md.
 
 	How to Call:
 		[
@@ -165,7 +164,7 @@ if (toUpper _type == "EXECUTER") exitWith
 		_condition = _params call _validation;
 
 		// Remove the message from the queue (this is so that we don't process the same message twice)
-_this call RS_MQ_fnc_MessageDequeue;
+["Dequeue", _this] call RS_MQ_fnc_Message;
 
 // If we pass validation, execute the script
 if (_condition) then
@@ -218,7 +217,7 @@ else
 
 		sleep 60;
 		
-		[_queueName, _params, _script, _validation] call RS_MQ_fnc_MessageEnqueue;
+		["Enqueue", [_queueName, _params, _script, _validation]] call RS_MQ_fnc_Message;
 	};
 };
 
@@ -286,7 +285,7 @@ if (toUpper _type == "HANDLER") exitWith
 						"_handle"
 					];
 
-					_handle = _x spawn RS_MQ_fnc_MessageExecuter;
+					_handle = ["Executer", _x] spawn RS_MQ_fnc_Message;
 
 					// Check for message completion
 					if (_timeout > 0) then

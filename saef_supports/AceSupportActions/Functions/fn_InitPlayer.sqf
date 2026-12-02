@@ -33,7 +33,7 @@ if (!hasInterface) exitWith {};
 	if (_control < 100) then
 	{
 		// Add personal support actions
-		[] call SAEF_ASA_fnc_Player_PersonalSupportActions;
+		["PersonalSupport", []] call SAEF_ASA_fnc_PlayerActions;
 
 		// Add designator actions
 		["DeployAction"] call SAEF_ASA_fnc_MobileSupportObject;

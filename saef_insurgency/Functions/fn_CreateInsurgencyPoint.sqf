@@ -60,11 +60,11 @@ if (_enableIEDs) then
 	[_pos, _size] call RS_INS_fnc_PlaceIeds;
 };
 
-[_pos, _size, _cnt, _cls, _ldt] call RS_INS_fnc_SpawnInsurgents;
+["SpawnMany", [_pos, _size, _cnt, _cls, _ldt]] call RS_INS_fnc_Insurgent;
 
 sleep (600 + random(600));
 
-[] call RS_INS_fnc_SwitchToInsurgent;
+["Switch", []] call RS_INS_fnc_Insurgent;
 
 /*
 	END

@@ -26,24 +26,15 @@ class CfgFunctions
 		class RearmAndRepair
 		{
 			file = "saef_vehicle\Functions";
-			class RnR {};		// [method, params] class; the functions it replaces are kept as aliases
+			class RnR {};		// ["Method", _params] class, see MIGRATION.md
 			class InsertExtract {};
 			class SpawnDriverAI {};
 			class WaitForPlayersInVehicle {};
 			class ModuleRearmAndRepair {};
-			class RnR_ActionRearm {};
-			class RnR_ActionRespawn {};
-			class RnR_AddToInitQueue {};
-			class RnR_GlobalRename {};
 			class RnR_Init 
 			{
 				postInit = 1;
 			};
-			class RnR_InitQueueHandler {};
-			class RnR_PlayerSetup {};
-			class RnR_Rearm {};
-			class RnR_Respawn {};
-			class RnR_Setup {};
 		};
 	};
 };

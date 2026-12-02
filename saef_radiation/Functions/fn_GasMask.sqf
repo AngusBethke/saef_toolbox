@@ -15,8 +15,7 @@
 	fn_GasMask.sqf
 
 	Description:
-		GasMask methods. Each method keeps the code of the function it replaces; those functions
-		(RS_Radiation_fnc_GasMaskHandler, RS_Radiation_fnc_GasMaskSound) still exist as deprecated aliases.
+		GasMask methods. Each method keeps the code of the function it replaced (RS_Radiation_fnc_GasMaskHandler, RS_Radiation_fnc_GasMaskSound); see MIGRATION.md.
 
 	How to Call:
 		[
@@ -81,7 +80,7 @@ if (toUpper _type == "HANDLER") exitWith
 			("RS_Radiation_Gasmask" call BIS_fnc_rscLayer) cutRsc [_maskLayer, "PLAIN", -1, false];
 
 			// Play the Gasmask Sound
-			[_unit] spawn RS_Radiation_fnc_GasMaskSound;
+			["Sound", [_unit]] spawn RS_Radiation_fnc_GasMask;
 		}
 		else
 		{
@@ -111,7 +110,7 @@ if (toUpper _type == "HANDLER") exitWith
 				if (_runCheckAgain) then
 				{
 					sleep 4;
-					[_unit] spawn RS_Radiation_fnc_GasMaskHandler;
+					["Handler", [_unit]] spawn RS_Radiation_fnc_GasMask;
 				};
 			};
 		};
@@ -156,7 +155,7 @@ if (toUpper _type == "SOUND") exitWith
 
 		if ((isNil "ace_advanced_fatigue_anFatigue")) then
 		{
-			["RS_Radiation_fnc_GasMaskSound", 2, (format ["Variable 'ace_advanced_fatigue_anFatigue' not found, breathing will be regulated at %1 second intervals", _multiplier])] call RS_fnc_LoggingHelper;
+			["RS_Radiation_fnc_GasMask (Sound)", 2, (format ["Variable 'ace_advanced_fatigue_anFatigue' not found, breathing will be regulated at %1 second intervals", _multiplier])] call RS_fnc_LoggingHelper;
 		};
 
 		while {_unit getVariable ["RS_Radiation_Wearing_Gasmask", false]} do 

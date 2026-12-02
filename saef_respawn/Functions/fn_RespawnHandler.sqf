@@ -15,8 +15,7 @@
 	fn_RespawnHandler.sqf
 
 	Description:
-		RespawnHandler methods. Each method keeps the code of the function it replaces; those functions
-		(RS_fnc_Handler_TimedRespawn, RS_fnc_Handler_WaveRespawn, RS_fnc_Handler_WaveRespawn_PenaltyHandler, RS_fnc_Handler_WaveRespawn_Player_PenaltyTime) still exist as deprecated aliases.
+		RespawnHandler methods. Each method keeps the code of the function it replaced (RS_fnc_Handler_TimedRespawn, RS_fnc_Handler_WaveRespawn, RS_fnc_Handler_WaveRespawn_PenaltyHandler, RS_fnc_Handler_WaveRespawn_Player_PenaltyTime); see MIGRATION.md.
 
 	How to Call:
 		[
@@ -49,7 +48,7 @@ if (toUpper _type == "TIMEDRESPAWN") exitWith
 
 		// Make sure the user knows this has been initialised
 		[
-			"RS_fnc_Handler_TimedRespawn", 
+			"RS_fnc_RespawnHandler (TimedRespawn)", 
 			0, 
 			(format ["Initiating Timed Respawn Handler | Time between respawns is: %1 seconds | Time spawns are allowed for is: %2 seconds | To disable use variable [SAEF_Respawn_RunTimedRespawn]", _waitTime, _holdTime])
 		] call RS_fnc_LoggingHelper;
@@ -123,7 +122,7 @@ if (toUpper _type == "WAVERESPAWN") exitWith
 		if (_minTime > _maxTime) exitWith
 		{
 			[
-				"RS_fnc_Handler_WaveRespawn", 
+				"RS_fnc_RespawnHandler (WaveRespawn)", 
 				1, 
 				(format ["Given min time [%1] cannot be larger than given max time [%2]!", _minTime, _maxTime])
 			] call RS_fnc_LoggingHelper;
@@ -136,11 +135,11 @@ if (toUpper _type == "WAVERESPAWN") exitWith
 		missionNamespace setVariable ["SAEF_Respawn_WaveRespawn_MinTime", _minTime, true];
 
 		// Start up the penalty handler
-		[_penaltyTime, _classSpecificPenalties] spawn RS_fnc_Handler_WaveRespawn_PenaltyHandler;
+		["WaveRespawnPenaltyHandler", [_penaltyTime, _classSpecificPenalties]] spawn RS_fnc_RespawnHandler;
 
 		// Make sure the user knows this has been initialised
 		[
-			"RS_fnc_Handler_WaveRespawn", 
+			"RS_fnc_RespawnHandler (WaveRespawn)", 
 			0, 
 			(format ["Initiating Wave Respawn Handler | To disable use variable [SAEF_Respawn_RunWaveRespawn] | Given parameters: %1", (_this - [_classSpecificPenalties])])
 		] call RS_fnc_LoggingHelper;
@@ -165,7 +164,7 @@ if (toUpper _type == "WAVERESPAWN") exitWith
 				{
 					_countWaitingPlayers = _countWaitingPlayers + 1;
 				};
-			} forEach ([true, true] call RS_PLYR_fnc_GetTruePlayers);
+			} forEach (["GetTrue", [true, true]] call RS_PLYR_fnc_Players);
 
 			// If we have players awaiting respawn
 			if (_countWaitingPlayers > 0) then
@@ -269,7 +268,7 @@ if (toUpper _type == "WAVERESPAWNPENALTYHANDLER") exitWith
 
 		// Make sure the user knows this has been initialised
 		[
-			"RS_fnc_Handler_WaveRespawn", 
+			"RS_fnc_RespawnHandler (WaveRespawn)", 
 			0, 
 			(format ["Initiating Wave Respawn Penalty Handler | With a base penalty time of: %1 seconds | To disable use variable [SAEF_Respawn_RunWaveRespawn_PenaltyHandler]", _penaltyTime])
 		] call RS_fnc_LoggingHelper;
@@ -310,9 +309,9 @@ if (toUpper _type == "WAVERESPAWNPENALTYHANDLER") exitWith
 					_alteredPenaltyTime = _penaltyTime * _multiplier;
 					_unit setVariable ["SAEF_Respawn_WaveRespawn_Player_PenaltyTime", _alteredPenaltyTime, true];
 
-					[_unit, ["killed", { [] call RS_fnc_Handler_WaveRespawn_Player_PenaltyTime;	}]] remoteExecCall ["addEventHandler", _unit, false];
+					[_unit, ["killed", { ["WaveRespawnPlayerPenaltyTime", []] call RS_fnc_RespawnHandler;	}]] remoteExecCall ["addEventHandler", _unit, false];
 				};
-			} forEach ([true, true] call RS_PLYR_fnc_GetTruePlayers);
+			} forEach (["GetTrue", [true, true]] call RS_PLYR_fnc_Players);
 
 			sleep 60;
 		};

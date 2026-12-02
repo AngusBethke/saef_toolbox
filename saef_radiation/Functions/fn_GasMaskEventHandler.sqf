@@ -15,13 +15,13 @@
 if (!hasInterface) exitWith {};
 
 player addEventHandler ["Take", {
-	[player] spawn RS_Radiation_fnc_GasMaskHandler;
+	["Handler", [player]] spawn RS_Radiation_fnc_GasMask;
 }];
 
 player addEventHandler ["Put", {
-	[player] spawn RS_Radiation_fnc_GasMaskHandler;
+	["Handler", [player]] spawn RS_Radiation_fnc_GasMask;
 }];
 
 player addEventHandler ["Killed", {
-	[player] spawn RS_Radiation_fnc_GasMaskHandler;
+	["Handler", [player]] spawn RS_Radiation_fnc_GasMask;
 }];

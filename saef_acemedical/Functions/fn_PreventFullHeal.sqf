@@ -15,8 +15,7 @@
 	fn_PreventFullHeal.sqf
 
 	Description:
-		PreventFullHeal methods. Each method keeps the code of the function it replaces; those functions
-		(RS_fnc_PFH_ApplyDamage, RS_fnc_PFH_Init, RS_fnc_PFH_Prevent, RS_fnc_PFH_ServerDamageDistribution, RS_fnc_PFH_ServerInit) still exist as deprecated aliases.
+		PreventFullHeal methods. Each method keeps the code of the function it replaced (RS_fnc_PFH_ApplyDamage, RS_fnc_PFH_Init, RS_fnc_PFH_Prevent, RS_fnc_PFH_ServerDamageDistribution, RS_fnc_PFH_ServerInit); see MIGRATION.md.
 
 	How to Call:
 		[
@@ -132,7 +131,7 @@ if (toUpper _type == "INIT") exitWith
 
 		["Prevent Full Heal", 0, "Attaching Event Handler to Player ..."] call RS_fnc_LoggingHelper;
 
-		["ace_treatmentSucceded", { _this call RS_fnc_PFH_Prevent; }] call CBA_fnc_addEventHandler;
+		["ace_treatmentSucceded", { ["Prevent", _this] call RS_fnc_PreventFullHeal; }] call CBA_fnc_addEventHandler;
 	};
 };
 
@@ -179,7 +178,7 @@ if (toUpper _type == "PREVENT") exitWith
 				// If the current damage is 0 and we've bandaged then re-apply damage to the hitpoint
 		if ((_damageVal == 0) && (_className == "Bandage")) then
 		{
-			[_target, _selectionName] remoteExecCall ["RS_fnc_PFH_ServerDamageDistribution", 2, false];
+			["ServerDamageDistribution", [_target, _selectionName]] remoteExecCall ["RS_fnc_PreventFullHeal", 2, false];
 			
 			if (_debug) then
 			{
@@ -211,7 +210,7 @@ if (toUpper _type == "SERVERDAMAGEDISTRIBUTION") exitWith
 		_target = _this select 0;
 		_selectionName = _this select 1;
 
-		[_target, _selectionName] remoteExecCall ["RS_fnc_PFH_ApplyDamage", _target, false];
+		["ApplyDamage", [_target, _selectionName]] remoteExecCall ["RS_fnc_PreventFullHeal", _target, false];
 
 		if (_debug) then
 		{

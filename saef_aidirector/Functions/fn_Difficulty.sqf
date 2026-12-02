@@ -201,7 +201,7 @@ if (toUpper(_type) == "CLAMPDIFFICULTYBYPLAYERNUMBER") exitWith
 		"_clamped"
 	];
 
-	_players = ([true, true] call RS_PLYR_fnc_GetTruePlayers);
+	_players = (["GetTrue", [true, true]] call RS_PLYR_fnc_Players);
 	_clamped = false;
 
 	// Clamp max difficulty to hard if there are less than or equal to 12 but more than 8 players

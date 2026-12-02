@@ -82,11 +82,11 @@ if (_unitArr isEqualTo []) exitWith
 	[_scriptTag, 1, (format ["No value found in variable [%1] re-queueing in 60 seconds...", _unitVar])] call RS_fnc_LoggingHelper;
 
 	// AI Re-balance
-	[clientOwner, _count] remoteExecCall ["SAEF_AS_fnc_UpdateAiCount_Remote", 2, false];
+	["UpdateRemote", [clientOwner, _count]] remoteExecCall ["SAEF_AS_fnc_AiCount", 2, false];
 
 	sleep 60;
 
-	["SAEF_SpawnerQueue", _this, "SAEF_AS_fnc_HunterKiller", _queueValidation] call RS_MQ_fnc_MessageEnqueue;
+	["Enqueue", ["SAEF_SpawnerQueue", _this, "SAEF_AS_fnc_HunterKiller", _queueValidation]] call RS_MQ_fnc_Message;
 };
 
 if (toUpper(format ["%1", _side]) == "EMPTY") exitWith
@@ -94,11 +94,11 @@ if (toUpper(format ["%1", _side]) == "EMPTY") exitWith
 	[_scriptTag, 1, (format ["No value found in variable [%1] re-queueing in 60 seconds...", _sideVar])] call RS_fnc_LoggingHelper;
 
 	// AI Re-balance
-	[clientOwner, _count] remoteExecCall ["SAEF_AS_fnc_UpdateAiCount_Remote", 2, false];
+	["UpdateRemote", [clientOwner, _count]] remoteExecCall ["SAEF_AS_fnc_AiCount", 2, false];
 
 	sleep 60;
 
-	["SAEF_SpawnerQueue", _this, "SAEF_AS_fnc_HunterKiller", _queueValidation] call RS_MQ_fnc_MessageEnqueue;
+	["Enqueue", ["SAEF_SpawnerQueue", _this, "SAEF_AS_fnc_HunterKiller", _queueValidation]] call RS_MQ_fnc_Message;
 };
 
 // Custom position configuration
@@ -115,7 +115,7 @@ if (_customPositionTag != "") then
 		"_marker"
 	];
 
-	_marker = [_customPositionTag, 2000, 250, true] call RS_PLYR_fnc_GetMarkerNearPlayer;
+	_marker = ["GetMarkerNear", [_customPositionTag, 2000, 250, true]] call RS_PLYR_fnc_Players;
 
 	// If we've found a marker then we need to adjust the position to use the custom position instead
 	if (_marker != "") then
@@ -134,11 +134,11 @@ if (_customPositionError) exitWith
 	[_scriptTag, 1, (format ["Custom position requested, but no marker found for tag [%1] re-queueing in 60 seconds...", _customPositionTag])] call RS_fnc_LoggingHelper;
 
 	// AI Re-balance
-	[clientOwner, _count] remoteExecCall ["SAEF_AS_fnc_UpdateAiCount_Remote", 2, false];
+	["UpdateRemote", [clientOwner, _count]] remoteExecCall ["SAEF_AS_fnc_AiCount", 2, false];
 
 	sleep 60;
 
-	["SAEF_SpawnerQueue", _this, "SAEF_AS_fnc_HunterKiller", _queueValidation] call RS_MQ_fnc_MessageEnqueue;
+	["Enqueue", ["SAEF_SpawnerQueue", _this, "SAEF_AS_fnc_HunterKiller", _queueValidation]] call RS_MQ_fnc_Message;
 };
 
 private
@@ -183,11 +183,11 @@ if (_paraError) exitWith
 	[_scriptTag, 1, (format ["No value found in variable [%1] re-queueing in 60 seconds...", _paraVariable])] call RS_fnc_LoggingHelper;
 
 	// AI Re-balance
-	[clientOwner, _count] remoteExecCall ["SAEF_AS_fnc_UpdateAiCount_Remote", 2, false];
+	["UpdateRemote", [clientOwner, _count]] remoteExecCall ["SAEF_AS_fnc_AiCount", 2, false];
 
 	sleep 60;
 
-	["SAEF_SpawnerQueue", _this, "SAEF_AS_fnc_HunterKiller", _queueValidation] call RS_MQ_fnc_MessageEnqueue;
+	["Enqueue", ["SAEF_SpawnerQueue", _this, "SAEF_AS_fnc_HunterKiller", _queueValidation]] call RS_MQ_fnc_Message;
 };
 
 // If set, the AI Director will take control of the number of AI to spawn
@@ -265,7 +265,7 @@ if (_count > 0) then
 	};
 
 	// AI Re-balance
-	[clientOwner, _count] remoteExecCall ["SAEF_AS_fnc_UpdateAiCount_Remote", 2, false];
+	["UpdateRemote", [clientOwner, _count]] remoteExecCall ["SAEF_AS_fnc_AiCount", 2, false];
 
 	// Group Specific Settings
 	_groupCode forEach units _group;

@@ -102,7 +102,7 @@ if (toUpper(_type) == "SPAWNPROTECTION") exitWith
 	];
 
 	// If a player is close by, we don't want to give the AI spawn protection, could lead to some frustrating deaths
-	_closestPlayer = [(getPos _unit), 100] call RS_PLYR_fnc_GetClosestPlayerObject;
+	_closestPlayer = ["GetClosestObject", [(getPos _unit), 100]] call RS_PLYR_fnc_Players;
 
 	if ((isDamageAllowed _unit) && (isNull _closestPlayer)) then
 	{

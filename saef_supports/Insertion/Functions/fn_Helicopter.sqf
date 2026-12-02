@@ -15,8 +15,7 @@
 	fn_Helicopter.sqf
 
 	Description:
-		Helicopter methods. Each method keeps the code of the function it replaces; those functions
-		(SAEF_ASA_INS_fnc_HelicopterInsertion, SAEF_ASA_INS_fnc_HelicopterInsertion_AddAction, SAEF_ASA_INS_fnc_HelicopterInsertion_EnsureDoorsAreOpen, SAEF_ASA_INS_fnc_HelicopterInsertion_HandleFastRope, SAEF_ASA_INS_fnc_HelicopterInsertion_HandleLanding, SAEF_ASA_INS_fnc_HelicopterInsertion_HandleRecursion, SAEF_ASA_INS_fnc_HelicopterInsertion_NoPlayersInVehicle, SAEF_ASA_INS_fnc_HelicopterInsertion_PlayerFastRope, SAEF_ASA_INS_fnc_HelicopterInsertion_WaitForStart, SAEF_ASA_INS_fnc_HelicopterInsertion_Waypoints) still exist as deprecated aliases.
+		Helicopter methods. Each method keeps the code of the function it replaced (SAEF_ASA_INS_fnc_HelicopterInsertion, SAEF_ASA_INS_fnc_HelicopterInsertion_AddAction, SAEF_ASA_INS_fnc_HelicopterInsertion_EnsureDoorsAreOpen, SAEF_ASA_INS_fnc_HelicopterInsertion_HandleFastRope, SAEF_ASA_INS_fnc_HelicopterInsertion_HandleLanding, SAEF_ASA_INS_fnc_HelicopterInsertion_HandleRecursion, SAEF_ASA_INS_fnc_HelicopterInsertion_NoPlayersInVehicle, SAEF_ASA_INS_fnc_HelicopterInsertion_PlayerFastRope, SAEF_ASA_INS_fnc_HelicopterInsertion_WaitForStart, SAEF_ASA_INS_fnc_HelicopterInsertion_Waypoints); see MIGRATION.md.
 
 	How to Call:
 		[
@@ -120,14 +119,14 @@ if (toUpper _type == "INSERTION") exitWith
 		};
 
 		// Add the handlers for starting the insertion
-		[_vehicle, _deploymentLocationName] remoteExecCall ["SAEF_ASA_INS_fnc_HelicopterInsertion_AddAction", 0, true];
-		[_vehicle, _waypointObjectString, _maybeNotPilot, _canDeployFastRope] spawn SAEF_ASA_INS_fnc_HelicopterInsertion_WaitForStart;
-		[_vehicle] spawn SAEF_ASA_INS_fnc_HelicopterInsertion_EnsureDoorsAreOpen;
+		["AddAction", [_vehicle, _deploymentLocationName]] remoteExecCall ["SAEF_ASA_INS_fnc_Helicopter", 0, true];
+		["WaitForStart", [_vehicle, _waypointObjectString, _maybeNotPilot, _canDeployFastRope]] spawn SAEF_ASA_INS_fnc_Helicopter;
+		["EnsureDoorsAreOpen", [_vehicle]] spawn SAEF_ASA_INS_fnc_Helicopter;
 
 		// If this is a repeating script then we need to execute another handler
 		if (_repeatInsertion) then
 		{
-			_this spawn SAEF_ASA_INS_fnc_HelicopterInsertion_HandleRecursion;
+			["HandleRecursion", _this] spawn SAEF_ASA_INS_fnc_Helicopter;
 		};
 	};
 };
@@ -378,11 +377,11 @@ if (toUpper _type == "HANDLEFASTROPE") exitWith
 			if (isPlayer _unit) then
 			{
 				// Distribute action to all players to allow them to fast rope
-				[_vehicle, _forEachIndex] remoteExec ["SAEF_ASA_INS_fnc_HelicopterInsertion_PlayerFastRope", _unit, false];
+				["PlayerFastRope", [_vehicle, _forEachIndex]] remoteExec ["SAEF_ASA_INS_fnc_Helicopter", _unit, false];
 			}
 			else
 			{
-				[_vehicle, _forEachIndex, _unit] spawn SAEF_ASA_INS_fnc_HelicopterInsertion_PlayerFastRope;
+				["PlayerFastRope", [_vehicle, _forEachIndex, _unit]] spawn SAEF_ASA_INS_fnc_Helicopter;
 			};
 		} forEach _deployableUnits;
 
@@ -452,7 +451,7 @@ if (toUpper _type == "HANDLELANDING") exitWith
 		// Wait until everyone is out
 		waitUntil {
 			sleep 5;
-			(([_vehicle] call SAEF_ASA_INS_fnc_HelicopterInsertion_NoPlayersInVehicle) || !(alive _vehicle))
+			((["NoPlayersInVehicle", [_vehicle]] call SAEF_ASA_INS_fnc_Helicopter) || !(alive _vehicle))
 		};
 
 		if (!(alive _vehicle)) exitWith {};
@@ -496,7 +495,7 @@ _landingPad = objNull;
 if (isNil _landingPadName) then
 {
 	_landingPad = createVehicle ["Land_HelipadEmpty_F", _startPosition, [], 0, "CAN_COLLIDE"];
-	[_landingPad, _landingPadName] call SAEF_VEH_fnc_RnR_GlobalRename;
+	["GlobalRename", [_landingPad, _landingPadName]] call SAEF_VEH_fnc_RnR;
 }
 else
 {
@@ -531,7 +530,7 @@ _vehicle setVariable ["SAEF_ASA_INS_FastRopeComplete", nil, true];
 _vehicle setVariable ["SAEF_ASA_INS_HelicopterOnApproach", nil, true];
 
 // Start up insertion again
-_this call SAEF_ASA_INS_fnc_HelicopterInsertion;
+["Insertion", _this] call SAEF_ASA_INS_fnc_Helicopter;
 	};
 };
 
@@ -620,7 +619,7 @@ if (toUpper _type == "WAITFORSTART") exitWith
 		};
 
 		// Create the waypoints
-		[_vehicle, _maybeNotPilot, _waypointObjectString, _canDeployFastRope] call SAEF_ASA_INS_fnc_HelicopterInsertion_Waypoints;
+		["Waypoints", [_vehicle, _maybeNotPilot, _waypointObjectString, _canDeployFastRope]] call SAEF_ASA_INS_fnc_Helicopter;
 
 		// Tune up vehicle fuel
 		_vehicle setFuel 1;
@@ -751,7 +750,7 @@ if (toUpper _type == "WAYPOINTS") exitWith
 				else
 				{
 					_waypoint setWaypointType "TR UNLOAD";
-					_waypoint setWaypointStatements ["([(vehicle this)] call SAEF_ASA_INS_fnc_HelicopterInsertion_NoPlayersInVehicle)", "(vehicle this) setVariable ['SAEF_ASA_INS_InsertionComplete', true, true];"];
+					_waypoint setWaypointStatements ["(["NoPlayersInVehicle", [(vehicle this)]] call SAEF_ASA_INS_fnc_Helicopter)", "(vehicle this) setVariable ['SAEF_ASA_INS_InsertionComplete', true, true];"];
 					_height = 1.5;
 				};
 
@@ -771,7 +770,7 @@ if (toUpper _type == "WAYPOINTS") exitWith
 			];
 
 			_landingPad = createVehicle ["Land_HelipadEmpty_F", [(_position select 0), (_position select 1), _height], [], 0, "CAN_COLLIDE"];
-			[_landingPad, _landingPadName] call SAEF_VEH_fnc_RnR_GlobalRename;
+			["GlobalRename", [_landingPad, _landingPadName]] call SAEF_VEH_fnc_RnR;
 		}
 		else
 		{
@@ -786,11 +785,11 @@ if (toUpper _type == "WAYPOINTS") exitWith
 
 		if (_canDeployFastRope) then
 		{
-			[_vehicle, _position, _maybeNotPilot, (call compile _landingPadName)] spawn SAEF_ASA_INS_fnc_HelicopterInsertion_HandleFastRope;
+			["HandleFastRope", [_vehicle, _position, _maybeNotPilot, (call compile _landingPadName)]] spawn SAEF_ASA_INS_fnc_Helicopter;
 		}
 		else
 		{
-			[_vehicle, _position, _maybeNotPilot, (call compile _landingPadName)] spawn SAEF_ASA_INS_fnc_HelicopterInsertion_HandleLanding;
+			["HandleLanding", [_vehicle, _position, _maybeNotPilot, (call compile _landingPadName)]] spawn SAEF_ASA_INS_fnc_Helicopter;
 		};
 	}
 	else

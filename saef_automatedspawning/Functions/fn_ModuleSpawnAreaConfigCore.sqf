@@ -110,7 +110,7 @@ if (_activated) then
 	};
 
 	// Validation step
-	([_logic, _tag] call SAEF_AS_fnc_ConfigCoreValidation) params
+	(["Validation", [_logic, _tag]] call SAEF_AS_fnc_ConfigCore) params
 	[
 		"_newConfigArray",
 		"_valid",

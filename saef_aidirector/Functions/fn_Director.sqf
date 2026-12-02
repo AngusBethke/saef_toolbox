@@ -153,7 +153,7 @@ if (toUpper(_type) == "SETMINMAX") exitWith
 				["_tBaseAICountMinMax", [2, 4]]
 			];
 			
-			["SAEF_AID_ProcessQueue", ["Set", [(format ["AreaMinMax_%1", _areaSize]), _tBaseAICountMinMax]], "SAEF_AID_fnc_Track"] call RS_MQ_fnc_MessageEnqueue;
+			["Enqueue", ["SAEF_AID_ProcessQueue", ["Set", [(format ["AreaMinMax_%1", _areaSize]), _tBaseAICountMinMax]], "SAEF_AID_fnc_Track"]] call RS_MQ_fnc_Message;
 		};
 
 		case "MED": {
@@ -165,7 +165,7 @@ if (toUpper(_type) == "SETMINMAX") exitWith
 				["_tBaseAICountMinMax", [4, 12]]
 			];
 
-			["SAEF_AID_ProcessQueue", ["Set", [(format ["AreaMinMax_%1", _areaSize]), _tBaseAICountMinMax]], "SAEF_AID_fnc_Track"] call RS_MQ_fnc_MessageEnqueue;
+			["Enqueue", ["SAEF_AID_ProcessQueue", ["Set", [(format ["AreaMinMax_%1", _areaSize]), _tBaseAICountMinMax]], "SAEF_AID_fnc_Track"]] call RS_MQ_fnc_Message;
 		};
 
 		case "LRG": {
@@ -177,7 +177,7 @@ if (toUpper(_type) == "SETMINMAX") exitWith
 				["_tBaseAICountMinMax", [12, 20]]
 			];
 
-			["SAEF_AID_ProcessQueue", ["Set", [(format ["AreaMinMax_%1", _areaSize]), _tBaseAICountMinMax]], "SAEF_AID_fnc_Track"] call RS_MQ_fnc_MessageEnqueue;
+			["Enqueue", ["SAEF_AID_ProcessQueue", ["Set", [(format ["AreaMinMax_%1", _areaSize]), _tBaseAICountMinMax]], "SAEF_AID_fnc_Track"]] call RS_MQ_fnc_Message;
 		};
 
 		default {

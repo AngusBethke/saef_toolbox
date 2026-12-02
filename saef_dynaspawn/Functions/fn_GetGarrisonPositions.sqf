@@ -64,7 +64,7 @@ else
 			else
 			{
 				// If there is a player within 15 meters of the building then remove it from the list of buildings
-				if (!(([(getPos _building), 15] call RS_PLYR_fnc_GetClosestPlayer) isEqualTo [0,0,0])) then
+				if (!((["GetClosest", [(getPos _building), 15]] call RS_PLYR_fnc_Players) isEqualTo [0,0,0])) then
 				{
 					_buildings = _buildings - [_building];
 				}

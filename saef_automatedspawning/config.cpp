@@ -36,15 +36,12 @@ class CfgFunctions
 		class AutomatedSpawning
 		{
 			file = "saef_automatedspawning\Functions";
-			class AiCount {};		// [method, params] class; the functions it replaces are kept as aliases
-			class ConfigCore {};		// [method, params] class; the functions it replaces are kept as aliases
+			class AiCount {};		// ["Method", _params] class, see MIGRATION.md
+			class ConfigCore {};		// ["Method", _params] class, see MIGRATION.md
 			class Area {};
-			class ConfigCore3DENValidation {};
-			class ConfigCoreValidation {};
 			class CounterAttack {};
 			class CuratorHint {};
 			class DynamicAttack {};
-			class EvaluateAiCount {};
 			class EvaluationParameter {};
 			class ExportConfig {};
 			class GetSynchronizedObjects {};
@@ -63,8 +60,6 @@ class CfgFunctions
 			class Radius {};
 			class Recursive {};
 			class Spawner {};
-			class UpdateAiCount_Remote {};
-			class UpdateAiCount {};
 			class Variable {};
 			class Vehicle {};
 		};
@@ -77,7 +72,7 @@ class Cfg3DEN
 	{
 		class SAEF_AS_3DEN_EventHandlers
 		{
-			OnMissionSave = "[] call SAEF_AS_fnc_ConfigCore3DENValidation;";
+			OnMissionSave = "[""3DENValidation"", []] call SAEF_AS_fnc_ConfigCore;";
 		};
 	};
 };

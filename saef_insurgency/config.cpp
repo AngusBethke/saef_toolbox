@@ -21,15 +21,11 @@ class CfgFunctions
 		class Insurgency
 		{
 			file = "saef_insurgency\Functions";
-			class Insurgent {};		// [method, params] class; the functions it replaces are kept as aliases
+			class Insurgent {};		// ["Method", _params] class, see MIGRATION.md
 			class AddWeapons {};
 			class CreateInsurgencyPoint {};
 			class InsurgencyHandler {};
 			class PlaceIeds {};
-			class SpawnInsurgent {};
-			class SpawnInsurgents {};
-			class SwitchToInsurgent {};
-			class SwitchToInsurgent_Individual {};
 		};
 	};
 };

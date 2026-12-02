@@ -15,8 +15,7 @@
 	fn_SupportHandler.sqf
 
 	Description:
-		SupportHandler methods. Each method keeps the code of the function it replaces; those functions
-		(SAEF_ASA_fnc_SupportHandler_Player, SAEF_ASA_fnc_SupportHandler_Server) still exist as deprecated aliases.
+		SupportHandler methods. Each method keeps the code of the function it replaced (SAEF_ASA_fnc_SupportHandler_Player, SAEF_ASA_fnc_SupportHandler_Server); see MIGRATION.md.
 
 	How to Call:
 		[
@@ -103,10 +102,10 @@ if (toUpper _type == "PLAYER") exitWith
 		_callsign = selectRandom ([_customCallsign] call SAEF_ASA_fnc_CustomCallsigns);
 
 		// Handle Supports Progress (executes on server)
-		[_vehicle, _variableTag, player, _pos, _callsign, _loadout] remoteExec ["SAEF_ASA_fnc_SupportHandler_Server", 2, false];
+		["Server", [_vehicle, _variableTag, player, _pos, _callsign, _loadout]] remoteExec ["SAEF_ASA_fnc_SupportHandler", 2, false];
 
 		// Move the player into the vehicle
-		[_vehicle, _variableTag, _callsign, _loadout] spawn SAEF_ASA_fnc_Player_VehicleInteraction;
+		["VehicleInteraction", [_vehicle, _variableTag, _callsign, _loadout]] spawn SAEF_ASA_fnc_PlayerActions;
 	};
 };
 

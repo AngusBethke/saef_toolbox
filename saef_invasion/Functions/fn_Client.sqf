@@ -15,8 +15,7 @@
 	fn_Client.sqf
 
 	Description:
-		Client methods. Each method keeps the code of the function it replaces; those functions
-		(RS_INV_fnc_Client_AddDropAction, RS_INV_fnc_Client_Flak, RS_INV_fnc_Client_Invasion, RS_INV_fnc_Client_JumpMoveToDoor, RS_INV_fnc_Client_JumpMoveToJumpMaster, RS_INV_fnc_Client_JumpMoveToStand, RS_INV_fnc_Client_MisDropItems, RS_INV_fnc_Client_MountPlayer, RS_INV_fnc_Client_MoveIn, RS_INV_fnc_Client_PlayerParaTouchDown, RS_INV_fnc_Client_RemoteParaPlane, RS_INV_fnc_Client_Reset, RS_INV_fnc_Client_Screen) still exist as deprecated aliases.
+		Client methods. Each method keeps the code of the function it replaced (RS_INV_fnc_Client_AddDropAction, RS_INV_fnc_Client_Flak, RS_INV_fnc_Client_Invasion, RS_INV_fnc_Client_JumpMoveToDoor, RS_INV_fnc_Client_JumpMoveToJumpMaster, RS_INV_fnc_Client_JumpMoveToStand, RS_INV_fnc_Client_MisDropItems, RS_INV_fnc_Client_MountPlayer, RS_INV_fnc_Client_MoveIn, RS_INV_fnc_Client_PlayerParaTouchDown, RS_INV_fnc_Client_RemoteParaPlane, RS_INV_fnc_Client_Reset, RS_INV_fnc_Client_Screen); see MIGRATION.md.
 
 	How to Call:
 		[
@@ -66,7 +65,7 @@ if (toUpper _type == "ADDDROPACTION") exitWith
 			}
 			else
 			{
-				[_functionLockVariable] spawn RS_INV_fnc_Client_MountPlayer;
+				["MountPlayer", [_functionLockVariable]] spawn RS_INV_fnc_Client;
 			};
 		},
 		{
@@ -144,11 +143,11 @@ if (toUpper _type == "INVASION") exitWith
 		};
 
 		// Gracefully cover up the movement
-		[] spawn RS_INV_fnc_Client_Screen;
+		["Screen", []] spawn RS_INV_fnc_Client;
 		sleep 2.5;
 
 		// Move the player into the plane
-		["plane", player] spawn RS_INV_fnc_Client_MoveIn;
+		["MoveIn", ["plane", player]] spawn RS_INV_fnc_Client;
 
 		/*
 			END
@@ -179,7 +178,7 @@ if (toUpper _type == "JUMPMOVETODOOR") exitWith
 		_unit setVariable ["LIB_UnitTurretPlane",_doorTurret];
 		[_plane,[_doorTurret,false]] remoteExec ["lockTurret",_plane];
 
-		["RS_INV_fnc_Client_JumpMoveToDoor", 3, (format ["Moving _unit [%1] to turret index (door) [%2] in _plane [%3]", _unit, _doorTurret, _plane])] call RS_fnc_LoggingHelper;
+		["RS_INV_fnc_Client (JumpMoveToDoor)", 3, (format ["Moving _unit [%1] to turret index (door) [%2] in _plane [%3]", _unit, _doorTurret, _plane])] call RS_fnc_LoggingHelper;
 		//_unit moveInTurret [_plane,_doorTurret];
 		_unit action ["moveToTurret",_plane,_doorTurret];
 
@@ -224,7 +223,7 @@ if (toUpper _type == "JUMPMOVETOJUMPMASTER") exitWith
 		_unit setVariable ["LIB_UnitTurretPlane",_jumpMasterTurret];
 		[_plane,[_jumpMasterTurret,false]] remoteExec ["lockTurret",_plane];
 
-		["RS_INV_fnc_Client_JumpMoveToJumpMaster", 3, (format ["Moving _unit [%1] to turret index (jump master) [%2] in _plane [%3]", _unit, _jumpMasterTurret, _plane])] call RS_fnc_LoggingHelper;
+		["RS_INV_fnc_Client (JumpMoveToJumpMaster)", 3, (format ["Moving _unit [%1] to turret index (jump master) [%2] in _plane [%3]", _unit, _jumpMasterTurret, _plane])] call RS_fnc_LoggingHelper;
 		//_unit moveInTurret [_plane,_jumpMasterTurret];
 		_unit action ["moveToTurret",_plane,_jumpMasterTurret];
 
@@ -270,7 +269,7 @@ if (toUpper _type == "JUMPMOVETOSTAND") exitWith
 		_unit setVariable ["LIB_UnitTurretPlane",_unitTurretPlane];
 		[_plane,[_unitTurretPlane,false]] remoteExec ["lockTurret",_plane];
 
-		["RS_INV_fnc_Client_JumpMoveToStand", 3, (format ["Moving _unit [%1] to turret index (standing) [%2] in _plane [%3]", _unit, _unitTurretPlane, _plane])] call RS_fnc_LoggingHelper;
+		["RS_INV_fnc_Client (JumpMoveToStand)", 3, (format ["Moving _unit [%1] to turret index (standing) [%2] in _plane [%3]", _unit, _unitTurretPlane, _plane])] call RS_fnc_LoggingHelper;
 		//_unit moveInTurret [_plane,_unitTurretPlane];
 		_unit action ["moveToTurret",_plane,_unitTurretPlane];
 
@@ -377,7 +376,7 @@ if (toUpper _type == "MOUNTPLAYER") exitWith
 
 		if (_positions isEqualTo []) exitWith
 		{
-			["RS_INV_fnc_Client_MountPlayer", 1, "No spawn positions found for plane in variable 'RS_INV_PlaneSpawnPositionArray'!"] call RS_fnc_LoggingHelper;
+			["RS_INV_fnc_Client (MountPlayer)", 1, "No spawn positions found for plane in variable 'RS_INV_PlaneSpawnPositionArray'!"] call RS_fnc_LoggingHelper;
 
 			// Function Unlock Mechanism Section
 			missionNamespace setVariable [_functionLockVariable, false, true];
@@ -389,7 +388,7 @@ if (toUpper _type == "MOUNTPLAYER") exitWith
 			// Spawn the plane if there are none
 			_position = (selectRandom _positions);
 			_position = _position + [true];
-			_position remoteExecCall ["RS_INV_fnc_Server_SpawnPlane", 2, false];
+			["SpawnPlane", _position] remoteExecCall ["RS_INV_fnc_Server", 2, false];
 
 			// Wait for the plane spawn process
 			sleep 3;
@@ -403,7 +402,7 @@ if (toUpper _type == "MOUNTPLAYER") exitWith
 		if (isNull _plane) exitWith
 		{
 			// This should never happen, but it's a safety check
-	["RS_INV_fnc_Client_MountPlayer", 1, (format ["Player [%1] Plane NULL", player])] call RS_fnc_LoggingHelper;
+	["RS_INV_fnc_Client (MountPlayer)", 1, (format ["Player [%1] Plane NULL", player])] call RS_fnc_LoggingHelper;
 	hint "[RS] [INVASION] [ERROR] Aircraft doesn't exist! Please attempt the drop again...";
 	
 	// Make the active plane null
@@ -418,19 +417,19 @@ if (toUpper _type == "MOUNTPLAYER") exitWith
 if (_isActive) then
 {
 	// Gracefully cover up the movement
-	[] spawn RS_INV_fnc_Client_Screen;
+	["Screen", []] spawn RS_INV_fnc_Client;
 	sleep 2.5;
 	
 	// Assign the player to this plane then move them into it
 	_freeCargoPositions = _plane emptyPositions "cargo";
 	_index = (15 - _freeCargoPositions);
 	player setVariable ["RS_INV_AssignedPlane", [_plane, _index], true];
-	["plane", player] spawn RS_INV_fnc_Client_MoveIn;
+	["MoveIn", ["plane", player]] spawn RS_INV_fnc_Client;
 }
 else
 {
 	// Safety catch for if the returned plane is not active
-	["RS_INV_fnc_Client_MountPlayer", 1, (format ["Player [%1] Unable to Execute Script", player])] call RS_fnc_LoggingHelper;
+	["RS_INV_fnc_Client (MountPlayer)", 1, (format ["Player [%1] Unable to Execute Script", player])] call RS_fnc_LoggingHelper;
 	hint "[RS] [INVASION] [ERROR] No aircraft is active! Please attempt the drop again...";
 };
 
@@ -459,7 +458,7 @@ if (toUpper _type == "MOVEIN") exitWith
 			["_scripts", []]
 		];
 
-		["RS_INV_fnc_Client_MoveIn", 4, (format ["<IN> Parameters: %1", _this])] call RS_fnc_LoggingHelper;
+		["RS_INV_fnc_Client (MoveIn)", 4, (format ["<IN> Parameters: %1", _this])] call RS_fnc_LoggingHelper;
 
 		// Run any additional scripts
 		{
@@ -472,7 +471,7 @@ if (toUpper _type == "MOVEIN") exitWith
 		{
 			case "PLANE" : {
 				_plane = _unit getVariable "RS_INV_AssignedPlane";
-				["RS_INV_fnc_Client_MoveIn", 3, (format ["Moving _unit [%1] into _plane [%2]", _unit, _plane])] call RS_fnc_LoggingHelper;
+				["RS_INV_fnc_Client (MoveIn)", 3, (format ["Moving _unit [%1] into _plane [%2]", _unit, _plane])] call RS_fnc_LoggingHelper;
 
 				_control = 0;
 				while {((vehicle _unit) != (_plane select 0)) || (_control < 10)} do
@@ -496,32 +495,32 @@ if (toUpper _type == "MOVEIN") exitWith
 
 					if (missionNamespace getVariable ["RS_INV_Flak_Run", true]) then
 					{
-						[_unit] spawn RS_INV_fnc_Client_Flak;
+						["Flak", [_unit]] spawn RS_INV_fnc_Client;
 					};
 				}
 				else
 				{
-					["RS_INV_fnc_Client_MoveIn", 1, (format ["Failed to move _unit [%1] into _plane [%2]", _unit, _plane])] call RS_fnc_LoggingHelper;
+					["RS_INV_fnc_Client (MoveIn)", 1, (format ["Failed to move _unit [%1] into _plane [%2]", _unit, _plane])] call RS_fnc_LoggingHelper;
 				};
 			};
 
 			case "PARA" : {
 				_para = _this select 1;
 				_unit moveInDriver _para;
-				[_unit, _para] spawn RS_INV_fnc_Client_PlayerParaTouchDown;
+				["PlayerParaTouchDown", [_unit, _para]] spawn RS_INV_fnc_Client;
 
 				if (missionNamespace getVariable ["RS_INV_Flak_Run", true]) then
 				{
-					[_unit] spawn RS_INV_fnc_Client_Flak;
+					["Flak", [_unit]] spawn RS_INV_fnc_Client;
 				};
 			};
 
 			default {
-				["RS_INV_fnc_Client_MoveIn", 1, (format ["Unrecognised _type variable [%1] for _unit [%2]", _type, _unit])] call RS_fnc_LoggingHelper;
+				["RS_INV_fnc_Client (MoveIn)", 1, (format ["Unrecognised _type variable [%1] for _unit [%2]", _type, _unit])] call RS_fnc_LoggingHelper;
 			};
 		};
 
-		["RS_INV_fnc_Client_MoveIn", 4, (format ["<OUT> Parameters: %1", _this])] call RS_fnc_LoggingHelper;
+		["RS_INV_fnc_Client (MoveIn)", 4, (format ["<OUT> Parameters: %1", _this])] call RS_fnc_LoggingHelper;
 
 		/* 
 			END 
@@ -628,22 +627,22 @@ if (toUpper _type == "REMOTEPARAPLANE") exitWith
 			case "TOJSTAND": 
 			{
 				_plane = vehicle _unit;
-				["RS_INV_fnc_Client_RemoteParaPlane", 3, (format ["Moving _unit [%1] to Jump Master Position in _plane [%2]", _unit, _plane])] call RS_fnc_LoggingHelper;
-				[_plane, _unit] call RS_INV_fnc_Client_JumpMoveToJumpMaster;
+				["RS_INV_fnc_Client (RemoteParaPlane)", 3, (format ["Moving _unit [%1] to Jump Master Position in _plane [%2]", _unit, _plane])] call RS_fnc_LoggingHelper;
+				["JumpMoveToJumpMaster", [_plane, _unit]] call RS_INV_fnc_Client;
 			};
 
 			case "TOSTAND": 
 			{
 				_plane = vehicle _unit;
-				["RS_INV_fnc_Client_RemoteParaPlane", 3, (format ["Moving _unit [%1] to Standing Position in _plane [%2]", _unit, _plane])] call RS_fnc_LoggingHelper;
-				[_plane, _unit] call RS_INV_fnc_Client_JumpMoveToStand;
+				["RS_INV_fnc_Client (RemoteParaPlane)", 3, (format ["Moving _unit [%1] to Standing Position in _plane [%2]", _unit, _plane])] call RS_fnc_LoggingHelper;
+				["JumpMoveToStand", [_plane, _unit]] call RS_INV_fnc_Client;
 			};
 
 			case "TODOOR": 
 			{
 				_plane = vehicle _unit;
-				["RS_INV_fnc_Client_RemoteParaPlane", 3, (format ["Moving _unit [%1] to the Door in _plane [%2]", _unit, _plane])] call RS_fnc_LoggingHelper;
-				[_plane, _unit] call RS_INV_fnc_Client_JumpMoveToDoor;
+				["RS_INV_fnc_Client (RemoteParaPlane)", 3, (format ["Moving _unit [%1] to the Door in _plane [%2]", _unit, _plane])] call RS_fnc_LoggingHelper;
+				["JumpMoveToDoor", [_plane, _unit]] call RS_INV_fnc_Client;
 
 				sleep 4;
 
@@ -651,7 +650,7 @@ if (toUpper _type == "REMOTEPARAPLANE") exitWith
 
 				if (missionNamespace getVariable ["RS_INV_MisDropItems_Run", true]) then
 				{
-					[_unit] spawn RS_INV_fnc_Client_MisDropItems;
+					["MisDropItems", [_unit]] spawn RS_INV_fnc_Client;
 				};
 
 				waitUntil {
@@ -666,7 +665,7 @@ if (toUpper _type == "REMOTEPARAPLANE") exitWith
 			};
 
 			default {
-				["RS_INV_fnc_Client_RemoteParaPlane", 1, (format ["Unrecognised _type variable [%1] for _unit [%2]", _type, _unit])] call RS_fnc_LoggingHelper;
+				["RS_INV_fnc_Client (RemoteParaPlane)", 1, (format ["Unrecognised _type variable [%1] for _unit [%2]", _type, _unit])] call RS_fnc_LoggingHelper;
 			};
 		};
 

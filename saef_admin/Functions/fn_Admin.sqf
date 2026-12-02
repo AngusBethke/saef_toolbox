@@ -15,8 +15,7 @@
 	fn_Admin.sqf
 
 	Description:
-		Admin methods. Each method keeps the code of the function it replaces; those functions
-		(RS_fnc_Admin_3denHelper, RS_fnc_Admin_AddMissionAction, RS_fnc_Admin_CheckAdmin, RS_fnc_Admin_CheckTrigger, RS_fnc_Admin_CheckTrigger_SearchString, RS_fnc_Admin_CreateRespawnPos, RS_fnc_Admin_MissionMakerHelper, RS_fnc_Admin_RunScriptOnServer) still exist as deprecated aliases.
+		Admin methods. Each method keeps the code of the function it replaced (RS_fnc_Admin_3denHelper, RS_fnc_Admin_AddMissionAction, RS_fnc_Admin_CheckAdmin, RS_fnc_Admin_CheckTrigger, RS_fnc_Admin_CheckTrigger_SearchString, RS_fnc_Admin_CreateRespawnPos, RS_fnc_Admin_MissionMakerHelper, RS_fnc_Admin_RunScriptOnServer); see MIGRATION.md.
 
 	How to Call:
 		[
@@ -50,10 +49,10 @@ if (toUpper _type == "3DENHELPER") exitWith
 		_errorStr = "";
 
 		// Run the Mission Maker Helper
-		_errorStr = _errorStr + ([_objects, _markers, _systems] call RS_fnc_Admin_MissionMakerHelper);
+		_errorStr = _errorStr + (["MissionMakerHelper", [_objects, _markers, _systems]] call RS_fnc_Admin);
 
 		// Run the Trigger Checker
-		_errorStr = _errorStr + ([_triggers] call RS_fnc_Admin_CheckTrigger);
+		_errorStr = _errorStr + (["CheckTrigger", [_triggers]] call RS_fnc_Admin);
 
 		// Evaluate our error string
 		if (_errorStr != "") then
@@ -121,7 +120,7 @@ if (toUpper _type == "ADDMISSIONACTION") exitWith
 
 				if (_server) then
 				{
-					_params spawn RS_fnc_Admin_RunScriptOnServer;
+					["RunScriptOnServer", _params] spawn RS_fnc_Admin;
 				}
 				else
 				{
@@ -196,9 +195,9 @@ if (toUpper _type == "CHECKTRIGGER") exitWith
 
 		_errorStr = "";
 		{
-			_executeInOnActivation = ["onActivation", true, ["execVM", "spawn", "call"]] call RS_fnc_Admin_CheckTrigger_SearchString;
-			_executeInOnDeactivation = ["onDeactivation", true, ["execVM", "spawn", "call"]] call RS_fnc_Admin_CheckTrigger_SearchString;
-			_ignoreCheck = ["text", false, ["IgnoreTriggerCheck"]] call RS_fnc_Admin_CheckTrigger_SearchString;
+			_executeInOnActivation = ["CheckTriggerSearchString", ["onActivation", true, ["execVM", "spawn", "call"]]] call RS_fnc_Admin;
+			_executeInOnDeactivation = ["CheckTriggerSearchString", ["onDeactivation", true, ["execVM", "spawn", "call"]]] call RS_fnc_Admin;
+			_ignoreCheck = ["CheckTriggerSearchString", ["text", false, ["IgnoreTriggerCheck"]]] call RS_fnc_Admin;
 			_notServerOnly = !((_x get3DENAttribute "IsServerOnly") select 0);
 
 			if ((_executeInOnActivation || _executeInOnDeactivation) && _notServerOnly && !_ignoreCheck) then

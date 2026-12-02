@@ -15,8 +15,7 @@
 	fn_Players.sqf
 
 	Description:
-		Players methods. Each method keeps the code of the function it replaces; those functions
-		(RS_PLYR_fnc_GetClosestPlayer, RS_PLYR_fnc_GetClosestPlayerObject, RS_PLYR_fnc_GetTruePlayers, RS_PLYR_fnc_GetMarkerNearPlayer) still exist as deprecated aliases.
+		Players methods. Each method keeps the code of the function it replaced (RS_PLYR_fnc_GetClosestPlayer, RS_PLYR_fnc_GetClosestPlayerObject, RS_PLYR_fnc_GetTruePlayers, RS_PLYR_fnc_GetMarkerNearPlayer); see MIGRATION.md.
 
 	How to Call:
 		[
@@ -47,7 +46,7 @@ if (toUpper _type == "GETCLOSEST") exitWith
 		_closestPlayerPos = [0,0,0];
 
 		// Get the closest player
-		_closestPlayer = _this call RS_PLYR_fnc_GetClosestPlayerObject;
+		_closestPlayer = ["GetClosestObject", _this] call RS_PLYR_fnc_Players;
 
 		if (!(isNull _closestPlayer)) then
 		{
@@ -114,7 +113,7 @@ if (toUpper _type == "GETCLOSESTOBJECT") exitWith
 					_distance = _newDistance;
 				};
 			};
-		} forEach ([] call RS_PLYR_fnc_GetTruePlayers);
+		} forEach (["GetTrue", []] call RS_PLYR_fnc_Players);
 
 		// Returns Closest Player Position Within Given Radius
 		_closestPlayer
@@ -249,7 +248,7 @@ if (toUpper _type == "GETMARKERNEAR") exitWith
 
 		if (_hkMarkers isEqualTo []) exitWith
 		{
-			["RS_PLYR_fnc_GetMarkerNearPlayer", 2, (format ["No Markers on Map with tag [%1]!", _markerTag])] call RS_fnc_LoggingHelper;
+			["RS_PLYR_fnc_Players (GetMarkerNear)", 2, (format ["No Markers on Map with tag [%1]!", _markerTag])] call RS_fnc_LoggingHelper;
 
 			// Return an empty string
 			""
@@ -259,7 +258,7 @@ if (toUpper _type == "GETMARKERNEAR") exitWith
 		_possibleSpawnMarkers = [];
 
 		{
-			_closePlayer = [(markerPos [_x, true]), _maxSearchDistance] call RS_PLYR_fnc_GetClosestPlayer;
+			_closePlayer = ["GetClosest", [(markerPos [_x, true]), _maxSearchDistance]] call RS_PLYR_fnc_Players;
 			if !(_closePlayer isEqualTo [0,0,0]) then
 			{
 				_possibleSpawnMarkers = _possibleSpawnMarkers + [_x];
@@ -268,7 +267,7 @@ if (toUpper _type == "GETMARKERNEAR") exitWith
 
 		if (_possibleSpawnMarkers isEqualTo []) exitWith
 		{
-			["RS_PLYR_fnc_GetMarkerNearPlayer", 2, (format ["No Nearby Markers on Map with tag [%1]!", _markerTag])] call RS_fnc_LoggingHelper;
+			["RS_PLYR_fnc_Players (GetMarkerNear)", 2, (format ["No Nearby Markers on Map with tag [%1]!", _markerTag])] call RS_fnc_LoggingHelper;
 
 			// Return an empty string
 			""
@@ -278,7 +277,7 @@ if (toUpper _type == "GETMARKERNEAR") exitWith
 		_spawnMarkers = [];
 
 		{
-			_closePlayer = [(markerPos [_x, true]), _playerDistanceThreshold] call RS_PLYR_fnc_GetClosestPlayer;
+			_closePlayer = ["GetClosest", [(markerPos [_x, true]), _playerDistanceThreshold]] call RS_PLYR_fnc_Players;
 			if (_closePlayer isEqualTo [0,0,0]) then
 			{
 				_spawnMarkers = _spawnMarkers + [_x];
@@ -287,7 +286,7 @@ if (toUpper _type == "GETMARKERNEAR") exitWith
 
 		if (_spawnMarkers isEqualTo []) exitWith
 		{
-			["RS_PLYR_fnc_GetMarkerNearPlayer", 2, (format ["Players are too close to the Markers on Map with tag [%1]!", _markerTag])] call RS_fnc_LoggingHelper;
+			["RS_PLYR_fnc_Players (GetMarkerNear)", 2, (format ["Players are too close to the Markers on Map with tag [%1]!", _markerTag])] call RS_fnc_LoggingHelper;
 
 			// Return an empty string
 			""

@@ -15,8 +15,7 @@
 	fn_Insurgent.sqf
 
 	Description:
-		Insurgent methods. Each method keeps the code of the function it replaces; those functions
-		(RS_INS_fnc_SpawnInsurgent, RS_INS_fnc_SpawnInsurgents, RS_INS_fnc_SwitchToInsurgent, RS_INS_fnc_SwitchToInsurgent_Individual) still exist as deprecated aliases.
+		Insurgent methods. Each method keeps the code of the function it replaced (RS_INS_fnc_SpawnInsurgent, RS_INS_fnc_SpawnInsurgents, RS_INS_fnc_SwitchToInsurgent, RS_INS_fnc_SwitchToInsurgent_Individual); see MIGRATION.md.
 
 	How to Call:
 		[
@@ -141,13 +140,13 @@ if (toUpper _type == "SPAWNMANY") exitWith
 
 			// Spawn units in buildings
 			{
-				[_x, _pos, _rad, _cls, _ldt] call RS_INS_fnc_SpawnInsurgent;
+				["Spawn", [_x, _pos, _rad, _cls, _ldt]] call RS_INS_fnc_Insurgent;
 			} forEach _spnArr;
 
 			// Spawns extra units in the middle of the location
 			for "_i" from 0 to (_extraSpawns - 1) do
 			{
-				[[], _pos, _rad, _cls, _ldt] call RS_INS_fnc_SpawnInsurgent;
+				["Spawn", [[], _pos, _rad, _cls, _ldt]] call RS_INS_fnc_Insurgent;
 			};
 		}
 		else
@@ -155,7 +154,7 @@ if (toUpper _type == "SPAWNMANY") exitWith
 			// Just dump them in the middle of the area and hope for the best
 			for "_i" from 0 to (_cnt - 1) do
 			{
-				[[], _pos, _rad, _cls, _ldt] call RS_INS_fnc_SpawnInsurgent;
+				["Spawn", [[], _pos, _rad, _cls, _ldt]] call RS_INS_fnc_Insurgent;
 			}
 		};
 
@@ -189,7 +188,7 @@ if (toUpper _type == "SWITCH") exitWith
 
 				if ((_x getVariable ["RS_Insurgency_IsInsurgent", false]) && _hasWeapon && _notDisarmed) then
 				{
-					[_x] spawn RS_INS_fnc_SwitchToInsurgent_Individual;
+					["SwitchIndividual", [_x]] spawn RS_INS_fnc_Insurgent;
 				};
 			};
 		} forEach allUnits;
@@ -221,7 +220,7 @@ if (toUpper _type == "SWITCHINDIVIDUAL") exitWith
 		waitUntil {
 			sleep 5;
 
-			_closePlayer = [(getPos _unit), 5] call RS_PLYR_fnc_GetClosestPlayer;
+			_closePlayer = ["GetClosest", [(getPos _unit), 5]] call RS_PLYR_fnc_Players;
 			(!(_closePlayer isEqualTo [0,0,0]) || !(alive _unit))
 		};
 

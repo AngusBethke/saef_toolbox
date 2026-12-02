@@ -63,7 +63,7 @@ waitUntil {
 	_j = _j + 1;
 	
 	// Test if player is close by
-	_closePlayer = [_position, _range, _playerValidation] call RS_PLYR_fnc_GetClosestPlayer;
+	_closePlayer = ["GetClosest", [_position, _range, _playerValidation]] call RS_PLYR_fnc_Players;
 	
 	// If there is no player close by, then we exit out
 	(_closePlayer isEqualTo [0,0,0])
@@ -117,7 +117,7 @@ _groupCount = 0;
 if ((missionNamespace getVariable [_variable, false]) && (_groupCount > 0)) then
 {
 	_params set [([_script] call SAEF_AS_fnc_EvaluationParameter), _groupCount];
-	["SAEF_SpawnerQueue", _params, _script, _queueValidation] call RS_MQ_fnc_MessageEnqueue;
+	["Enqueue", ["SAEF_SpawnerQueue", _params, _script, _queueValidation]] call RS_MQ_fnc_Message;
 };
 
 /*

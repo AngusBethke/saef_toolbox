@@ -6,7 +6,7 @@
 	@summary Handles message distribution for execution on multiple clients
 	
 	@param string _queueName
-	@param array _evaluationInformation
+	@param array _evaluationInformation [parameter function, evaluation function, update function]; each a function name or code
 
 **/
 
@@ -22,14 +22,14 @@
 	How to Call:
 		[
 			_queueName,
-			_evaluationInformation (optional)
+			_evaluationInformation (optional)	// [parameter, evaluation, update]: function names or code
 		] spawn RS_MQ_fnc_DistributedHandler;
 */
 
 params
 [
 	"_queueName",
-	["_evaluationInformation", ["SAEF_AS_fnc_EvaluationParameter", "SAEF_AS_fnc_EvaluateAiCount", "SAEF_AS_fnc_UpdateAiCount"]]
+	["_evaluationInformation", ["SAEF_AS_fnc_EvaluationParameter", {["Evaluate", _this] call SAEF_AS_fnc_AiCount}, {["Update", _this] call SAEF_AS_fnc_AiCount}]]
 ];
 
 private
@@ -56,19 +56,11 @@ _evaluationInformation params
 	["_updateFunction", ""]
 ];
 
-if (isNil _evaluationParameterFunction) exitWith
+// Each entry is a function name or code
+private _missing = [_evaluationParameterFunction, _evaluationFunction, _updateFunction] select { (_x isEqualType "") && {isNil _x} };
+if (_missing isNotEqualTo []) exitWith
 {
-	[_logName, 1, (format ["Function [%1] not found while trying to initialise queue [%2], queue will not be initialised!", _evaluationParameterFunction, _queueName])] call RS_fnc_LoggingHelper;
-};
-
-if (isNil _evaluationFunction) exitWith
-{
-	[_logName, 1, (format ["Function [%1] not found while trying to initialise queue [%2], queue will not be initialised!", _evaluationFunction, _queueName])] call RS_fnc_LoggingHelper;
-};
-
-if (isNil _updateFunction) exitWith
-{
-	[_logName, 1, (format ["Function [%1] not found while trying to initialise queue [%2], queue will not be initialised!", _updateFunction, _queueName])] call RS_fnc_LoggingHelper;
+	[_logName, 1, (format ["Function(s) %1 not found while trying to initialise queue [%2], queue will not be initialised!", _missing, _queueName])] call RS_fnc_LoggingHelper;
 };
 
 missionNamespace setVariable [_queueProcessVariable, true, true];
@@ -82,9 +74,10 @@ private
 	,"_updateCode"
 ];
 
-_evaluationParameterCode = (call compile _evaluationParameterFunction);
-_evaluationCode = (call compile _evaluationFunction);
-_updateCode = (call compile _updateFunction);
+private _toCode = { if (_this isEqualType "") then { missionNamespace getVariable _this } else { _this } };
+_evaluationParameterCode = _evaluationParameterFunction call _toCode;
+_evaluationCode = _evaluationFunction call _toCode;
+_updateCode = _updateFunction call _toCode;
 
 _pollTime = 1;
 while {missionNamespace getVariable [_queueProcessVariable, false]} do
@@ -106,7 +99,7 @@ while {missionNamespace getVariable [_queueProcessVariable, false]} do
 			];
 
 			// Remove the message from the queue (this is because the distributed handler doesn't actually process the messages, but rather hands them off to a new queue)
-			_x call RS_MQ_fnc_MessageDequeue;
+			["Dequeue", _x] call RS_MQ_fnc_Message;
 
 			private
 			[
@@ -127,7 +120,7 @@ while {missionNamespace getVariable [_queueProcessVariable, false]} do
 			{
 				[_logName, 2, (format ["Unable to locate additional targets for queue [%1], cannot re-route message. Falling back to server for message execution.", _queueName])] call RS_fnc_LoggingHelper;
 
-				[(format ["%1_Server", _queueName]), _params, _script, _validation] call RS_MQ_fnc_MessageEnqueue;
+				["Enqueue", [(format ["%1_Server", _queueName]), _params, _script, _validation]] call RS_MQ_fnc_Message;
 			}
 			else
 			{
@@ -188,20 +181,20 @@ while {missionNamespace getVariable [_queueProcessVariable, false]} do
 
 						_evaluationParameterIndex = [_script] call _evaluationParameterCode;
 
-						[_variable, _params, _script, _validation, _target, _evaluationParameterIndex, _updateCode] call RS_MQ_fnc_MessageEnqueue;
+						["Enqueue", [_variable, _params, _script, _validation, _target, _evaluationParameterIndex, _updateCode]] call RS_MQ_fnc_Message;
 					}
 					else
 					{
 						[_logName, 2, (format ["Weighted target for queue [%1], appears to be null or not active. Falling back to server for message execution.", _queueName])] call RS_fnc_LoggingHelper;
 
-						[(format ["%1_Server", _queueName]), _params, _script, _validation] call RS_MQ_fnc_MessageEnqueue;
+						["Enqueue", [(format ["%1_Server", _queueName]), _params, _script, _validation]] call RS_MQ_fnc_Message;
 					};
 				}
 				else
 				{
 					[_logName, 2, (format ["Additional targets for queue [%1], appear to be null or not active. Falling back to server for message execution.", _queueName])] call RS_fnc_LoggingHelper;
 
-					[(format ["%1_Server", _queueName]), _params, _script, _validation] call RS_MQ_fnc_MessageEnqueue;
+					["Enqueue", [(format ["%1_Server", _queueName]), _params, _script, _validation]] call RS_MQ_fnc_Message;
 				};
 			};
 		} forEach _messages;

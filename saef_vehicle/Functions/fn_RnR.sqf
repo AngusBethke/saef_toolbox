@@ -15,8 +15,7 @@
 	fn_RnR.sqf
 
 	Description:
-		RnR methods. Each method keeps the code of the function it replaces; those functions
-		(SAEF_VEH_fnc_RnR_ActionRearm, SAEF_VEH_fnc_RnR_ActionRespawn, SAEF_VEH_fnc_RnR_AddToInitQueue, SAEF_VEH_fnc_RnR_GlobalRename, SAEF_VEH_fnc_RnR_InitQueueHandler, SAEF_VEH_fnc_RnR_PlayerSetup, SAEF_VEH_fnc_RnR_Rearm, SAEF_VEH_fnc_RnR_Respawn, SAEF_VEH_fnc_RnR_Setup) still exist as deprecated aliases.
+		RnR methods. Each method keeps the code of the function it replaced (SAEF_VEH_fnc_RnR_ActionRearm, SAEF_VEH_fnc_RnR_ActionRespawn, SAEF_VEH_fnc_RnR_AddToInitQueue, SAEF_VEH_fnc_RnR_GlobalRename, SAEF_VEH_fnc_RnR_InitQueueHandler, SAEF_VEH_fnc_RnR_PlayerSetup, SAEF_VEH_fnc_RnR_Rearm, SAEF_VEH_fnc_RnR_Respawn, SAEF_VEH_fnc_RnR_Setup); see MIGRATION.md.
 
 	How to Call:
 		[
@@ -91,7 +90,7 @@ if (toUpper _type == "ACTIONREARM") exitWith
 			{
 				params ["_target", "_player", "_params"];
 
-				_params spawn SAEF_VEH_fnc_RnR_Rearm;
+				["Rearm", _params] spawn SAEF_VEH_fnc_RnR;
 			},
 			{
 				params ["_target", "_player", "_params"];
@@ -173,7 +172,7 @@ if (toUpper _type == "ACTIONRESPAWN") exitWith
 			{
 				params ["_target", "_player", "_params"];
 
-				_params spawn SAEF_VEH_fnc_RnR_Respawn;
+				["Respawn", _params] spawn SAEF_VEH_fnc_RnR;
 			},
 			{
 				params ["_target", "_player", "_params"];
@@ -257,7 +256,7 @@ if (toUpper _type == "GLOBALRENAME") exitWith
 		// Recursive call that will globally execute this function if the parameter is not set
 		if (!_isGlobal) then
 		{
-			[_vehicle, _vehVarName, true] remoteExecCall ["SAEF_VEH_fnc_RnR_GlobalRename", 0, true];
+			["GlobalRename", [_vehicle, _vehVarName, true]] remoteExecCall ["SAEF_VEH_fnc_RnR", 0, true];
 		};
 	};
 };
@@ -317,9 +316,9 @@ if (toUpper _type == "INITQUEUEHANDLER") exitWith
 							_uid = getPlayerUID _player;
 							_queueName = (format ["SAEF_RnRQueue_%1", _uid]);
 
-							[_queueName, [_vehString, _objString], "SAEF_VEH_fnc_RnR_PlayerSetup"] remoteExecCall ["RS_MQ_fnc_MessageEnqueue", _player, false];
+							["Enqueue", [_queueName, ["PlayerSetup", [_vehString, _objString]], "SAEF_VEH_fnc_RnR"]] remoteExecCall ["RS_MQ_fnc_Message", _player, false];
 						};
-					} forEach ([true, true] call RS_PLYR_fnc_GetTruePlayers);
+					} forEach (["GetTrue", [true, true]] call RS_PLYR_fnc_Players);
 				} forEach _initQueue;
 			};
 
@@ -413,8 +412,8 @@ if (toUpper _type == "PLAYERSETUP") exitWith
 			_additionalScripts = missionNamespace getVariable [_additionalScriptsVariable, []];
 
 			// Setup the actions
-			[_tVehString, _tObjString, _tVehType, _additionalScripts] call SAEF_VEH_fnc_RnR_ActionRearm;
-			[_tVehString, _tObjString, _tVehType, _additionalScripts] call SAEF_VEH_fnc_RnR_ActionRespawn;
+			["ActionRearm", [_tVehString, _tObjString, _tVehType, _additionalScripts]] call SAEF_VEH_fnc_RnR;
+			["ActionRespawn", [_tVehString, _tObjString, _tVehType, _additionalScripts]] call SAEF_VEH_fnc_RnR;
 		};
 	};
 };
@@ -567,7 +566,7 @@ if (toUpper _type == "RESPAWN") exitWith
 		};
 
 		// Re-set the vehicle varname
-		[_vehicle, _vehVarName] call SAEF_VEH_fnc_RnR_GlobalRename;
+		["GlobalRename", [_vehicle, _vehVarName]] call SAEF_VEH_fnc_RnR;
 
 		// Reset the queue variable (this will automatically re-add the actions to all the players)
 		private
@@ -580,7 +579,7 @@ if (toUpper _type == "RESPAWN") exitWith
 		{
 			_x params ["_player"];
 			_player setVariable [_checkVar, false, true];
-		} forEach ([true, true] call RS_PLYR_fnc_GetTruePlayers);
+		} forEach (["GetTrue", [true, true]] call RS_PLYR_fnc_Players);
 
 		hint format ["Vehicle: Respawn Complete..."];
 
@@ -661,7 +660,7 @@ if (toUpper _type == "SETUP") exitWith
 		};
 
 		// Throw the initialisation into the queue
-		["SAEF_RnRQueue", [(vehicleVarName _vehicle), (vehicleVarName _object), (typeOf _vehicle)], "SAEF_VEH_fnc_RnR_AddToInitQueue"] call RS_MQ_fnc_MessageEnqueue;
+		["Enqueue", ["SAEF_RnRQueue", ["AddToInitQueue", [(vehicleVarName _vehicle), (vehicleVarName _object), (typeOf _vehicle)]], "SAEF_VEH_fnc_RnR"]] call RS_MQ_fnc_Message;
 	};
 };
 

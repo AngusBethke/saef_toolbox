@@ -29,9 +29,9 @@ It is now also possible to create a distributed queue that automatically farms o
     ,"ALL_HEADLESS"         // This is the target you need to specifiy for distributed queue creation
     ,false                  // (Optional) This parameter is ignored by the distributed queue creation (but must still be supplied if you use the below parameter, can be false or true)
     ,[                      // (Optional) This is array of functions for rebalancing
-        "SAEF_AS_fnc_EvaluationParameter",      // Function that should return an index (number) to the position of the unit count in your array (receives params ["_function"], which is the string name of the function that will be executed by the handler)
-        "SAEF_AS_fnc_EvaluateAiCount",          // Function that evaluates the condition on each headless client (receives params ["_target"], which is the string name of the target that we will attempt to execute the message on), this should return an integer used for balancing
-        "SAEF_AS_fnc_UpdateAiCount"             // Function that updates the condition while the message is being executed so that no duplication takes place (receives params ["_target", "_updateCount"], which is the string name of the target and the count reference by the index determined above)
+        "SAEF_AS_fnc_EvaluationParameter",      // Function name or code that should return an index (number) to the position of the unit count in your array (receives params ["_function"], which is the string name of the function that will be executed by the handler)
+        {["Evaluate", _this] call SAEF_AS_fnc_AiCount},     // Function name or code that evaluates the condition on each headless client (receives params ["_target"], which is the string name of the target that we will attempt to execute the message on), this should return an integer used for balancing
+        {["Update", _this] call SAEF_AS_fnc_AiCount}         // Function name or code that updates the condition while the message is being executed so that no duplication takes place (receives params ["_target", "_updateCount"], which is the string name of the target and the count reference by the index determined above)
     ]
 ] call RS_MQ_fnc_CreateQueue;
 ```
@@ -60,13 +60,13 @@ _parameters =
     _params = _x;
  
     // Add our spawn script to the spawner queue
-    ["RS_SpawnerQueue", _params, "Scripts\Spawners\HandlerMain.sqf"] call RS_MQ_fnc_MessageEnqueue;
+    ["Enqueue", ["RS_SpawnerQueue", _params, "Scripts\Spawners\HandlerMain.sqf"]] call RS_MQ_fnc_Message;
 } forEach _parameters;
 ```
 
 As you can see from the code snippet, the script is not executed directly, but rather you call a delegate function to add the message to the queue: 
 ```
-["RS_SpawnerQueue", _params, "Scripts\Spawners\HandlerMain.sqf"] call RS_MQ_fnc_MessageEnqueue;
+["Enqueue", ["RS_SpawnerQueue", _params, "Scripts\Spawners\HandlerMain.sqf"]] call RS_MQ_fnc_Message;
 ```
 You can see that the first parameter of the function is the queue name, the second is the parameter array of your script, and the last parameter is the script you'd like to execute. 
 

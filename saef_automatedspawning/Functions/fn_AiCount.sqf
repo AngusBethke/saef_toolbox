@@ -15,8 +15,7 @@
 	fn_AiCount.sqf
 
 	Description:
-		AiCount methods. Each method keeps the code of the function it replaces; those functions
-		(SAEF_AS_fnc_EvaluateAiCount, SAEF_AS_fnc_UpdateAiCount, SAEF_AS_fnc_UpdateAiCount_Remote) still exist as deprecated aliases.
+		AiCount methods. Each method keeps the code of the function it replaced (SAEF_AS_fnc_EvaluateAiCount, SAEF_AS_fnc_UpdateAiCount, SAEF_AS_fnc_UpdateAiCount_Remote); see MIGRATION.md.
 
 	How to Call:
 		[
@@ -40,7 +39,7 @@ if (toUpper _type == "EVALUATE") exitWith
 	{
 		if (!isServer) exitWith
 		{
-			["SAEF_AS_fnc_EvaluateAiCount", 1, "This must be called from the server!"] call RS_fnc_LoggingHelper;
+			["SAEF_AS_fnc_AiCount (Evaluate)", 1, "This must be called from the server!"] call RS_fnc_LoggingHelper;
 		};
 
 		params
@@ -123,7 +122,7 @@ if (toUpper _type == "UPDATEREMOTE") exitWith
 	{
 		if (!isServer) exitWith
 		{
-			["SAEF_AS_fnc_UpdateAiCount_Remote", 1, "This must be executed on the server!"] call RS_fnc_LoggingHelper;
+			["SAEF_AS_fnc_AiCount (UpdateRemote)", 1, "This must be executed on the server!"] call RS_fnc_LoggingHelper;
 		};
 
 		params
@@ -145,7 +144,7 @@ if (toUpper _type == "UPDATEREMOTE") exitWith
 		} forEach (entities "HeadlessClient_F");
 
 		// We need to update the staged ai count
-		[_target, _count, false] call SAEF_AS_fnc_UpdateAiCount;
+		["Update", [_target, _count, false]] call SAEF_AS_fnc_AiCount;
 	};
 };
 

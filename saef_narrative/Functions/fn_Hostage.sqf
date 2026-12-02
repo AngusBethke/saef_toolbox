@@ -144,7 +144,7 @@ if (toUpper(_type) == "HANDLE") exitWith
 		{
 			"Shit! He's wired to blow... get out!" remoteExecCall ["hint", _x];
 		};
-	} forEach ([] call RS_PLYR_fnc_GetTruePlayers);
+	} forEach (["GetTrue", []] call RS_PLYR_fnc_Players);
 
 	sleep 10;
 

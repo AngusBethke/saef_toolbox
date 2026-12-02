@@ -15,8 +15,7 @@
 	fn_Marker.sqf
 
 	Description:
-		Marker methods. Each method keeps the code of the function it replaces; those functions
-		(RS_Radiation_fnc_MarkerHandler, RS_Radiation_fnc_MarkerAceAction) still exist as deprecated aliases.
+		Marker methods. Each method keeps the code of the function it replaced (RS_Radiation_fnc_MarkerHandler, RS_Radiation_fnc_MarkerAceAction); see MIGRATION.md.
 
 	How to Call:
 		[
@@ -99,7 +98,7 @@ if (toUpper _type == "HANDLER") exitWith
 		} forEach _radMarkerList;
 
 		// Add the controller for the markers
-		[] call RS_Radiation_fnc_MarkerAceAction;
+		["AceAction", []] call RS_Radiation_fnc_Marker;
 
 		// Log load to server
 		["MarkerHandler", 3, (format ["Handler started with parameters: %1", [_unit, "RS_RadiationZone_Run_RadiationMarkerHandler"]]), true] call RS_fnc_LoggingHelper;

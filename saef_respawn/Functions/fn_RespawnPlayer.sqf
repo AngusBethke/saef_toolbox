@@ -15,8 +15,7 @@
 	fn_RespawnPlayer.sqf
 
 	Description:
-		RespawnPlayer methods. Each method keeps the code of the function it replaces; those functions
-		(RS_fnc_RespawnPlayerHandler, RS_fnc_RespawnPlayerInit) still exist as deprecated aliases.
+		RespawnPlayer methods. Each method keeps the code of the function it replaced (RS_fnc_RespawnPlayerHandler, RS_fnc_RespawnPlayerInit); see MIGRATION.md.
 
 	How to Call:
 		[
@@ -99,12 +98,12 @@ if (toUpper _type == "HANDLER") exitWith
 						{
 							_unit = _x;
 						};
-					} forEach ([true, true] call RS_PLYR_fnc_GetTruePlayers);
+					} forEach (["GetTrue", [true, true]] call RS_PLYR_fnc_Players);
 
 					if (_unit == objNull) exitWith 
 					{
 						[
-							"RS_fnc_RespawnPlayerHandler", 
+							"RS_fnc_RespawnPlayer (Handler)", 
 							2, 
 							(format ["Unit with uid [%1] not returned by allPlayers!", _uid])
 						] call RS_fnc_LoggingHelper;
@@ -128,12 +127,12 @@ if (toUpper _type == "HANDLER") exitWith
 						{
 							_unit = _x;
 						};
-					} forEach ([true, true] call RS_PLYR_fnc_GetTruePlayers);
+					} forEach (["GetTrue", [true, true]] call RS_PLYR_fnc_Players);
 
 					if (_unit == objNull) exitWith 
 					{
 						[
-							"RS_fnc_RespawnPlayerHandler", 
+							"RS_fnc_RespawnPlayer (Handler)", 
 							2, 
 							(format ["Unit with uid [%1] not returned by allPlayers!", _uid])
 						] call RS_fnc_LoggingHelper;
@@ -152,7 +151,7 @@ if (toUpper _type == "HANDLER") exitWith
 			// Add the action to the Player
 			[player, 1, _actionParent, _action, true] call ace_interact_menu_fnc_addActionToObject;
 		};
-	} forEach ([true, true] call RS_PLYR_fnc_GetTruePlayers);
+	} forEach (["GetTrue", [true, true]] call RS_PLYR_fnc_Players);
 
 	player setVariable ["SAEF_ForceRespawn_Player_ActionAdded", _variable, true];
 
@@ -313,7 +312,7 @@ if (toUpper _type == "INIT") exitWith
 		// Add the action to the Player
 		[player, 1, _adminUtilsParent, _action, true] call ace_interact_menu_fnc_addActionToObject;
 
-		[_adminUtilsParent] call RS_fnc_RespawnPlayerHandler;
+		["Handler", [_adminUtilsParent]] call RS_fnc_RespawnPlayer;
 
 		/*
 			END

@@ -15,8 +15,7 @@
 	fn_StatTracker.sqf
 
 	Description:
-		StatTracker methods. Each method keeps the code of the function it replaces; those functions
-		(RS_ST_fnc_TrackDeaths, RS_ST_fnc_TrackPlayers) still exist as deprecated aliases.
+		StatTracker methods. Each method keeps the code of the function it replaced (RS_ST_fnc_TrackDeaths, RS_ST_fnc_TrackPlayers); see MIGRATION.md.
 
 	How to Call:
 		[
@@ -51,7 +50,7 @@ if (toUpper _type == "DEATHS") exitWith
 				missionNamespace setVariable ["ST_Casualties", _casCount, true];
 
 				// For now to make sure it does indeed get logged
-				["OnDeath"] call RS_ST_fnc_LogInfo;
+				["Info", ["OnDeath"]] call RS_ST_fnc_StatLog;
 			};
 
 			// Check if this unit is a civilian
@@ -191,7 +190,7 @@ while {missionNamespace getVariable ["ST_TrackPlayers", false]} do
 			["ST_TotalPlayerCount", 1, true] call RS_ST_fnc_Incrementer;
 		};
 		
-	} forEach ([true, true] call RS_PLYR_fnc_GetTruePlayers);
+	} forEach (["GetTrue", [true, true]] call RS_PLYR_fnc_Players);
 
 	private
 	[
