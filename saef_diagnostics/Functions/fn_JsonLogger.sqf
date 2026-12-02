@@ -2,7 +2,15 @@
 	fn_JsonLogger.sqf
 
 	Description:
-		Handles logging given items in JSON format
+		Builds JSON from SQF values (BuildItem, BuildItems, CreateJsonItem, Format) and logs it through
+		RS_fnc_LoggingHelper (Log, LogItem, LogItems), so JSON output follows RS_Global_LogLevel like any
+		other log line. The log methods default to INFO (3), which is off at the default log level (2).
+
+	How to Call:
+		["Log", [_title, _json, _level]] call SAEF_LOG_fnc_JsonLogger;		// _level optional, default 3
+		["LogItem", [_name, _value]] call SAEF_LOG_fnc_JsonLogger;			// logged at INFO
+		["LogItems", [[_name, _value], ...]] call SAEF_LOG_fnc_JsonLogger;	// logged at INFO
+		private _json = ["BuildItems", [[_name, _value], ...]] call SAEF_LOG_fnc_JsonLogger;
 */
 
 params
@@ -24,17 +32,18 @@ _scriptTag = "SAEF JSON Logger";
 	-- LOG --
 	-------------
 
-	Logs a string with title
+	Logs a string with title, at the given level (default INFO)
 */
 if (toUpper(_type) == "LOG") exitWith
 {
 	_params params
 	[
-		"_title",
-		"_item"
+		["_title", "", [""]],
+		"_item",
+		["_level", 3, [0]]
 	];
 
-	diag_log text (format ["[%1] %2", _title, _item]);
+	[_title, _level, ["%1", _item]] call RS_fnc_LoggingHelper;
 };
 
 /*
@@ -46,7 +55,9 @@ if (toUpper(_type) == "LOG") exitWith
 */
 if (toUpper(_type) == "LOGITEM") exitWith
 {
-	diag_log text (format ["[SAEF] [JSON] %1", (["BuildItem", _params] call SAEF_LOG_fnc_JsonLogger)]);
+	if ((missionNamespace getVariable ["RS_Global_LogLevel", 2]) < 3) exitWith {};
+
+	["SAEF JSON", 3, (["BuildItem", _params] call SAEF_LOG_fnc_JsonLogger)] call RS_fnc_LoggingHelper;
 };
 
 /*
@@ -58,7 +69,9 @@ if (toUpper(_type) == "LOGITEM") exitWith
 */
 if (toUpper(_type) == "LOGITEMS") exitWith
 {
-	diag_log text (format ["[SAEF] [JSON] %1", (["BuildItems", _params] call SAEF_LOG_fnc_JsonLogger)]);
+	if ((missionNamespace getVariable ["RS_Global_LogLevel", 2]) < 3) exitWith {};
+
+	["SAEF JSON", 3, (["BuildItems", _params] call SAEF_LOG_fnc_JsonLogger)] call RS_fnc_LoggingHelper;
 };
 
 /*
@@ -165,7 +178,7 @@ if (toUpper(_type) == "CREATEJSONITEM") exitWith
 */
 if (toUpper(_type) == "FORMAT") exitWith
 {
-	if ((typeName _params) != "ARRAY") exitWith 
+	if !(_params isEqualType []) exitWith 
 	{
 		_params
 	};
