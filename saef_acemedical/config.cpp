@@ -22,14 +22,6 @@ class CfgFunctions
 		{
 			file = "saef_acemedical\Functions";
 			class PreventFullHeal {};		// ["Method", _params] class, see MIGRATION.md
-			class PFH_Init 
-			{
-				//postInit = 1;
-			};
-			class PFH_ServerInit 
-			{
-				//postInit = 1;
-			};
 		};
 	};
 };
