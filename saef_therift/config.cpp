@@ -31,10 +31,7 @@ class CfgFunctions
 			class FindRiftInteractionPointAceAction {};
 			class FlickerObject {};
 			class GetNearestRiftInteractionPoint {};
-			class Init 
-			{
-				postInit = 1;
-			};
+			class Init {};		// not post-init: a mission that uses the Rift calls [] call RS_Rift_fnc_Init on every machine
 			class ObjectHideHandler {};
 			class PostProcessEffectsHandler {}; 
 			class RegisterRiftControlObject {};
