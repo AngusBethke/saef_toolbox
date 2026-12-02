@@ -23,6 +23,5 @@ These functions are for mission makers and admins to call directly; nothing in t
 | `SAEF_SH_fnc_AddObjectsToRoad` | saef_scenery | Server: scatters the given objects (wrecks, clutter) along roads in a radius | `[getPosASL player, 2000, ["Land_Wreck_Truck_F"]] call SAEF_SH_fnc_AddObjectsToRoad;` |
 | `SAEF_SH_fnc_GetSafeMarkerName` | saef_scenery | Returns a marker name with the given tag that isn't in use yet | `private _name = ["my_tag"] call SAEF_SH_fnc_GetSafeMarkerName;` |
 | `SAEF_LRRP_fnc_Init` | saef_lrrp | Starts the long-range recon patrol mechanics (tents, command tent, bergens, gear); call on every machine | `[] call SAEF_LRRP_fnc_Init;` in `init.sqf` |
-| `SAEF_TSK_CUS_fnc_Handle` | saef_tasks | Custom task handler (alias of `SAEF_TSK_fnc_Handle`, due to be removed) | see `SAEF_TSK_fnc_Handle` |
 
 The spectator (`saef_spectator`) starts itself (post-init) for players in a Virtual Spectator slot.

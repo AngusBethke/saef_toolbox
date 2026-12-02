@@ -291,3 +291,5 @@ mission that still calls one.
 | `RS_DS_fnc_TaskPatrol` | saef_dynaspawn cleanup | Replaced by `RS_DS_fnc_TaskPatrolV2` |
 | `RS_DIAG_fnc_GetGlobalVariableWithDefault` | saef_diagnostics cleanup | Use `missionNamespace getVariable [_name, _default]` |
 | `RS_Radiation_fnc_GetGridInfo` | saef_radiation cleanup | Unused grid maths; nothing called it |
+| `SAEF_TSK_CUS_fnc_Create` | saef_tasks aliases | `SAEF_TSK_fnc_Create`, same parameters |
+| `SAEF_TSK_CUS_fnc_Handle` | saef_tasks aliases | `SAEF_TSK_fnc_Handle`, same parameters |
