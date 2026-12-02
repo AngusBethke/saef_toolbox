@@ -293,3 +293,31 @@ mission that still calls one.
 | `RS_Radiation_fnc_GetGridInfo` | saef_radiation cleanup | Unused grid maths; nothing called it |
 | `SAEF_TSK_CUS_fnc_Create` | saef_tasks aliases | `SAEF_TSK_fnc_Create`, same parameters |
 | `SAEF_TSK_CUS_fnc_Handle` | saef_tasks aliases | `SAEF_TSK_fnc_Handle`, same parameters |
+
+## The Rift: saef_therift became saef_rift
+
+The Rift was rebuilt as `saef_rift` (`SAEF_RIFT` classes). It is opt-in: `["Init"] call SAEF_RIFT_fnc_Rift` on every machine, or `SAEF_FMW_Rift = 1;` in a framework mission. No mission used the old functions.
+
+| Old function | New call |
+|---|---|
+| `RS_Rift_fnc_CreateRiftInteractionCamera` | `["Camera", [...]] call SAEF_RIFT_fnc_Control` |
+| `RS_Rift_fnc_CreateRiftInteractionPoint` | `["Create", [_startObject, _type, _direction]] spawn SAEF_RIFT_fnc_Site` |
+| `RS_Rift_fnc_CreateRiftInteractionSounds` | `["Sounds", [_object, _variable]] spawn SAEF_RIFT_fnc_Effects` |
+| `RS_Rift_fnc_CreateRiftInteractionTrigger` | `(part of Site Create / SetupLocal)` |
+| `RS_Rift_fnc_CreateRiftParticleEffect` | `["Particles", [_object]] call SAEF_RIFT_fnc_Effects` |
+| `RS_Rift_fnc_DeleteRiftParticleEffects` | `(particles go with their object)` |
+| `RS_Rift_fnc_FindRiftInteractionPoint` | `["Locator"] call SAEF_RIFT_fnc_Effects` |
+| `RS_Rift_fnc_FindRiftInteractionPointAceAction` | `["Locator"] call SAEF_RIFT_fnc_Effects` |
+| `RS_Rift_fnc_FlickerObject` | `["Flicker", [_unit, _state]] spawn SAEF_RIFT_fnc_Dimension` |
+| `RS_Rift_fnc_GetNearestRiftInteractionPoint` | `["GetNearest", [_unit]] call SAEF_RIFT_fnc_Site` |
+| `RS_Rift_fnc_Init` | `["Init"] call SAEF_RIFT_fnc_Rift` |
+| `RS_Rift_fnc_ObjectHideHandler` | `["ApplyAll"] call SAEF_RIFT_fnc_Dimension` |
+| `RS_Rift_fnc_PostProcessEffectsHandler` | `["PostProcess", [_state]] spawn SAEF_RIFT_fnc_Effects` |
+| `RS_Rift_fnc_RegisterRiftControlObject` | `["Register", [...]] call SAEF_RIFT_fnc_Control` |
+| `RS_Rift_fnc_RiftControlObjectTimeout` | `["Timeout", [_delay]] call SAEF_RIFT_fnc_Control` |
+| `RS_Rift_fnc_RegisterRiftInteractionPoint` | `(part of Site Create)` |
+| `RS_Rift_fnc_RiftControlObject` | `["Register", [_objectName, _delay]] call SAEF_RIFT_fnc_Control` |
+| `RS_Rift_fnc_RiftDamageHandler` | `["Damage"] spawn SAEF_RIFT_fnc_Hazard` |
+| `RS_Rift_fnc_RiftForcefulExit` | `["ForceExit"] spawn SAEF_RIFT_fnc_Rift` |
+| `RS_Rift_fnc_RiftMarkerHandler` | `["Markers"] spawn SAEF_RIFT_fnc_Site` |
+| `RS_Rift_fnc_RiftSwitch` | `["Switch", [_state]] spawn SAEF_RIFT_fnc_Rift` |
