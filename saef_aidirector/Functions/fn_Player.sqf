@@ -80,8 +80,8 @@ if (toUpper(_type) == "GETOVERALLSTATUSFACTOR") exitWith
 		};
 	} forEach _playerGroups;
 
-	// Divide status factor by number of groups
-	_statusFactor = (_statusFactor / (count _playerGroups));
+	// Divide status factor by number of groups (no player groups, e.g. a server with no players: 0)
+	_statusFactor = if (_playerGroups isEqualTo []) then { 0 } else { _statusFactor / (count _playerGroups) };
 
 	private
 	[
@@ -860,8 +860,12 @@ if (toUpper(_type) == "PLAYERGROUPSSECONDPASS") exitWith
 
 	_secondPassSeparateUnits = [];
 
-	while {!(_separateUnits isEqualTo [])} do
+	// Each pass removes at least its starting player; the cap only guards against a future change spinning here
+	private _passes = 0;
+	while {!(_separateUnits isEqualTo []) && {_passes < 500}} do
 	{
+		_passes = _passes + 1;
+
 		private
 		[
 			"_groupOfUnits"
@@ -899,7 +903,8 @@ if (toUpper(_type) == "PLAYERGROUPSSECONDPASS_UOW") exitWith
 		"_controlGroup"
 	];
 
-	_controlGroup = _groupOfUnits;
+	// A copy: pushBackUnique below grows _groupOfUnits, and the recursion check compares against the start
+	_controlGroup = +_groupOfUnits;
 
 	{
 		// Setup player object
