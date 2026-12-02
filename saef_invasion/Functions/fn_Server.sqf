@@ -277,9 +277,9 @@ if (toUpper _type == "INVASION") exitWith
 		};
 
 		// Set the player's assigned plane and slot
-for "_i" from 0 to (_countPlanes - 1) do
-{
-	// If we've emptied the array then we need to populate it again
+		for "_i" from 0 to (_countPlanes - 1) do
+		{
+			// If we've emptied the array then we need to populate it again
 			if (_positions isEqualTo []) then
 			{
 				_positions = missionNamespace getVariable ["RS_INV_PlaneSpawnPositionArray", []];
@@ -468,19 +468,19 @@ if (toUpper _type == "PLANEPOSDEBUG") exitWith
 			if (((getPosATL _plane) select 2) < 30) then
 			{
 				// Set the plane's position and direction
-		_plane setPosATL [(_position select 0), (_position select 1), _height];
-		_plane setDir _direction;
+				_plane setPosATL [(_position select 0), (_position select 1), _height];
+				_plane setDir _direction;
 		
-		// Give the plane some movement velocity
-		_plane setVelocityModelSpace [0, 30, 0];
-		_plane engineOn true;
+				// Give the plane some movement velocity
+				_plane setVelocityModelSpace [0, 30, 0];
+				_plane engineOn true;
 		
-		_control = _control + 1;
-	};
+				_control = _control + 1;
+			};
 	
-	if (_control > 5) then
-	{
-		// Something's gone horribly wrong, we need to remove the players from this plane and send them back to base
+			if (_control > 5) then
+			{
+				// Something's gone horribly wrong, we need to remove the players from this plane and send them back to base
 				["Reset", [_plane]] remoteExecCall ["RS_INV_fnc_Client", 0, false];
 
 				sleep 5;

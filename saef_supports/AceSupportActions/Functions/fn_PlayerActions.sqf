@@ -229,41 +229,41 @@ if (toUpper _type == "VEHICLEINTERACTION") exitWith
 		];
 
 		// If the vehicle is moving or it's not alive then we need to send them back to their initial boarding position
-if (((speed _vehicle) > 1) || !(alive _vehicle)) then
-{
-	player setPosASL _playerPos;
-};
+		if (((speed _vehicle) > 1) || !(alive _vehicle)) then
+		{
+			player setPosASL _playerPos;
+		};
 
-// If the "old group" still exists re-join the player
-if (!(isNull _oldGroup)) then
-{
-	[player] joinSilent _oldGroup;
-}
-else
-{
-	// Else re-create the old group
-	_oldGroup = createGroup (side player);
-	_oldGroup deleteGroupWhenEmpty true;
-	[player] joinSilent _oldGroup;
+		// If the "old group" still exists re-join the player
+		if (!(isNull _oldGroup)) then
+		{
+			[player] joinSilent _oldGroup;
+		}
+		else
+		{
+			// Else re-create the old group
+			_oldGroup = createGroup (side player);
+			_oldGroup deleteGroupWhenEmpty true;
+			[player] joinSilent _oldGroup;
 
-	_oldGroup setGroupIdGlobal [_oldCallsign];
-};
+			_oldGroup setGroupIdGlobal [_oldCallsign];
+		};
 
-// Set support to finished, as player is now done
-missionNamespace setVariable [(format ["%1_Finished", _variableTag]), true, true];
+		// Set support to finished, as player is now done
+		missionNamespace setVariable [(format ["%1_Finished", _variableTag]), true, true];
 
-// Sort out player loadout
-player setUnitLoadout _loadout;
-[player, _face, "ace_novoice"] remoteExecCall ["BIS_fnc_setIdentity", 0, true];
+		// Sort out player loadout
+		player setUnitLoadout _loadout;
+		[player, _face, "ace_novoice"] remoteExecCall ["BIS_fnc_setIdentity", 0, true];
 
-// Black in the screen
-sleep 2;
+		// Black in the screen
+		sleep 2;
 
-cutText ["","BLACK IN",2];
+		cutText ["","BLACK IN",2];
 
-// Re-enable player damage
-sleep 5;
-player allowDamage true;
+		// Re-enable player damage
+		sleep 5;
+		player allowDamage true;
 	};
 };
 

@@ -489,48 +489,48 @@ if (toUpper _type == "HANDLERECURSION") exitWith
 		_startPosition = position _vehicle;
 
 		// Create a landing pad if one doesn't exist already
-_landingPadName = format ["%1_Start_LandingPad", (vehicleVarName _vehicle)];
-_landingPad = objNull;
+		_landingPadName = format ["%1_Start_LandingPad", (vehicleVarName _vehicle)];
+		_landingPad = objNull;
 
-if (isNil _landingPadName) then
-{
-	_landingPad = createVehicle ["Land_HelipadEmpty_F", _startPosition, [], 0, "CAN_COLLIDE"];
-	["GlobalRename", [_landingPad, _landingPadName]] call SAEF_VEH_fnc_RnR;
-}
-else
-{
-	_landingPad = (call compile _landingPadName);
-	_landingPad setPos _startPosition;
-};
+		if (isNil _landingPadName) then
+		{
+			_landingPad = createVehicle ["Land_HelipadEmpty_F", _startPosition, [], 0, "CAN_COLLIDE"];
+			["GlobalRename", [_landingPad, _landingPadName]] call SAEF_VEH_fnc_RnR;
+		}
+		else
+		{
+			_landingPad = (call compile _landingPadName);
+			_landingPad setPos _startPosition;
+		};
 
-// Wait until the vehicle has deployed
-waitUntil {
-	sleep 5;
-	((_vehicle getVariable ["SAEF_ASA_INS_InsertionComplete", false]) && ((_vehicle distance2D _startPosition) <= 150))
-};
+		// Wait until the vehicle has deployed
+		waitUntil {
+			sleep 5;
+			((_vehicle getVariable ["SAEF_ASA_INS_InsertionComplete", false]) && ((_vehicle distance2D _startPosition) <= 150))
+		};
 
-// Get the helicopter to land
-_vehicle land "LAND";
-_vehicle landAt _landingPad;
+		// Get the helicopter to land
+		_vehicle land "LAND";
+		_vehicle landAt _landingPad;
 
-// Wait until the vehicle has deployed
-waitUntil {
-	sleep 1;
-	((_vehicle getVariable ["SAEF_ASA_INS_InsertionComplete", false]) && ((_vehicle distance _startPosition) <= 5))
-};
+		// Wait until the vehicle has deployed
+		waitUntil {
+			sleep 1;
+			((_vehicle getVariable ["SAEF_ASA_INS_InsertionComplete", false]) && ((_vehicle distance _startPosition) <= 5))
+		};
 
-// Turn off the engine
-_vehicle engineOn false;
-_vehicle land "NONE";
+		// Turn off the engine
+		_vehicle engineOn false;
+		_vehicle land "NONE";
 
-// Reset vehicle variables
-_vehicle setVariable ["SAEF_ASA_INS_StartInsertion", nil, true];
-_vehicle setVariable ["SAEF_ASA_INS_InsertionComplete", nil, true];
-_vehicle setVariable ["SAEF_ASA_INS_FastRopeComplete", nil, true];
-_vehicle setVariable ["SAEF_ASA_INS_HelicopterOnApproach", nil, true];
+		// Reset vehicle variables
+		_vehicle setVariable ["SAEF_ASA_INS_StartInsertion", nil, true];
+		_vehicle setVariable ["SAEF_ASA_INS_InsertionComplete", nil, true];
+		_vehicle setVariable ["SAEF_ASA_INS_FastRopeComplete", nil, true];
+		_vehicle setVariable ["SAEF_ASA_INS_HelicopterOnApproach", nil, true];
 
-// Start up insertion again
-["Insertion", _this] call SAEF_ASA_INS_fnc_Helicopter;
+		// Start up insertion again
+		["Insertion", _this] call SAEF_ASA_INS_fnc_Helicopter;
 	};
 };
 
@@ -755,88 +755,88 @@ if (toUpper _type == "WAYPOINTS") exitWith
 				};
 
 				// Create a landing pad if one doesn't exist already
-		private
-		[
-			"_landingPadName"
-		];
+				private
+				[
+					"_landingPadName"
+				];
 
-		_landingPadName = format ["%1_LandingPad", (vehicleVarName _vehicle)];
+				_landingPadName = format ["%1_LandingPad", (vehicleVarName _vehicle)];
 
-		if (isNil _landingPadName) then
+				if (isNil _landingPadName) then
+				{
+					private
+					[
+						"_landingPad"
+					];
+
+					_landingPad = createVehicle ["Land_HelipadEmpty_F", [(_position select 0), (_position select 1), _height], [], 0, "CAN_COLLIDE"];
+					["GlobalRename", [_landingPad, _landingPadName]] call SAEF_VEH_fnc_RnR;
+				}
+				else
+				{
+					private
+					[
+						"_landingPad"
+					];
+
+					_landingPad = (call compile _landingPadName);
+					_landingPad setPos [(_position select 0), (_position select 1), _height];
+				};
+
+				if (_canDeployFastRope) then
+				{
+					["HandleFastRope", [_vehicle, _position, _maybeNotPilot, (call compile _landingPadName)]] spawn SAEF_ASA_INS_fnc_Helicopter;
+				}
+				else
+				{
+					["HandleLanding", [_vehicle, _position, _maybeNotPilot, (call compile _landingPadName)]] spawn SAEF_ASA_INS_fnc_Helicopter;
+				};
+			}
+			else
+			{
+				_waypoint setWaypointType "MOVE";
+			};
+		} forEach _waypoints;
+
+		// Create inverse waypoints
 		{
-			private
+			_x params 
 			[
-				"_landingPad"
+				"_position",
+				"_limited"
 			];
 
-			_landingPad = createVehicle ["Land_HelipadEmpty_F", [(_position select 0), (_position select 1), _height], [], 0, "CAN_COLLIDE"];
-			["GlobalRename", [_landingPad, _landingPadName]] call SAEF_VEH_fnc_RnR;
-		}
-		else
-		{
+			// Is last waypoint
 			private
 			[
-				"_landingPad"
+				"_isLastWaypoint"
+			];
+	
+			_isLastWaypoint = (_forEachIndex == ((count _inverseWaypoints) - 1));
+
+			private
+			[
+				"_waypoint"
 			];
 
-			_landingPad = (call compile _landingPadName);
-			_landingPad setPos [(_position select 0), (_position select 1), _height];
-		};
-
-		if (_canDeployFastRope) then
-		{
-			["HandleFastRope", [_vehicle, _position, _maybeNotPilot, (call compile _landingPadName)]] spawn SAEF_ASA_INS_fnc_Helicopter;
-		}
-		else
-		{
-			["HandleLanding", [_vehicle, _position, _maybeNotPilot, (call compile _landingPadName)]] spawn SAEF_ASA_INS_fnc_Helicopter;
-		};
-	}
-	else
-	{
-		_waypoint setWaypointType "MOVE";
-	};
-} forEach _waypoints;
-
-// Create inverse waypoints
-{
-	_x params 
-	[
-		"_position",
-		"_limited"
-	];
-
-	// Is last waypoint
-	private
-	[
-		"_isLastWaypoint"
-	];
+			_waypoint = (group _maybeNotPilot) addWaypoint [_position, _forEachIndex];
+			_waypoint setWaypointBehaviour "CARELESS";
+			_waypoint setWaypointType "MOVE";
 	
-	_isLastWaypoint = (_forEachIndex == ((count _inverseWaypoints) - 1));
+			if (_limited) then
+			{
+				_waypoint setWaypointSpeed "LIMITED";
+			}
+			else
+			{
+				_waypoint setWaypointSpeed "NORMAL";
+			};
 
-	private
-	[
-		"_waypoint"
-	];
-
-	_waypoint = (group _maybeNotPilot) addWaypoint [_position, _forEachIndex];
-	_waypoint setWaypointBehaviour "CARELESS";
-	_waypoint setWaypointType "MOVE";
-	
-	if (_limited) then
-	{
-		_waypoint setWaypointSpeed "LIMITED";
-	}
-	else
-	{
-		_waypoint setWaypointSpeed "NORMAL";
-	};
-
-	if (_isLastWaypoint) then
-	{
-		_waypoint setWaypointScript "A3\functions_f\waypoints\fn_wpLand.sqf";
-	};
-} forEach _inverseWaypoints;
+			if (_isLastWaypoint) then
+			{
+				_waypoint setWaypointScript "A3\functions_f\waypoints\fn_wpLand.sqf";
+			};
+		} forEach _inverseWaypoints;
 	};
 };
 

@@ -143,25 +143,25 @@ if (toUpper _type == "VALIDATION") exitWith
 		];
 
 		// Check Logic Objects that are nearby or sync'd
-private
-[
-	"_syncedObjects",
-	"_infoArray",
-	"_newConfigArray"
-];
+		private
+		[
+			"_syncedObjects",
+			"_infoArray",
+			"_newConfigArray"
+		];
 
-_syncedObjects = [_logic] call SAEF_AS_fnc_GetSynchronizedObjects;
+		_syncedObjects = [_logic] call SAEF_AS_fnc_GetSynchronizedObjects;
 
-_infoArray = [];
-_newConfigArray = [["", []],["", []],["", []],["", []]];
+		_infoArray = [];
+		_newConfigArray = [["", []],["", []],["", []],["", []]];
 
-if (_syncedObjects isEqualTo []) exitWith
-{
-	_infoArray pushBack [1, (format ["Cannot create configuration with no synchronised entities!"])];
-	[_newConfigArray, false, _infoArray]
-};
+		if (_syncedObjects isEqualTo []) exitWith
+		{
+			_infoArray pushBack [1, (format ["Cannot create configuration with no synchronised entities!"])];
+			[_newConfigArray, false, _infoArray]
+		};
 
-// Fetch information from sync'd objects
+		// Fetch information from sync'd objects
 		private
 		[
 			"_failed"
@@ -198,9 +198,9 @@ if (_syncedObjects isEqualTo []) exitWith
 				_classnames pushBack (typeOf (vehicle _object));
 
 				// After we've gotten the classname we need to pull this object out of the array
-		_childSyncedObjects = _childSyncedObjects - [_object];
+				_childSyncedObjects = _childSyncedObjects - [_object];
 
-		// If this isn't 3DEN then we need to delete these units
+				// If this isn't 3DEN then we need to delete these units
 				if (!is3DEN) then
 				{
 					// If this is a vehicle we need to delete the crew

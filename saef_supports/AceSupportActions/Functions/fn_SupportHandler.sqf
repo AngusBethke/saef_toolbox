@@ -174,80 +174,80 @@ if (toUpper _type == "SERVER") exitWith
 			};
 
 			// Make the pilot a captive (so that he doesn't get shot at when departing)
-	_group = createGroup [(side _unit), true];
-	_pilot = _group createUnit [_unitClassname, [0,0,0], [], 5, "NONE"];
-	_pilot setCaptive true;
+			_group = createGroup [(side _unit), true];
+			_pilot = _group createUnit [_unitClassname, [0,0,0], [], 5, "NONE"];
+			_pilot setCaptive true;
 
-	// Push the pilot into the vehicle
-	_pilot moveInDriver _vehicle;
-	_pilot allowDamage false;
-	_vehicle allowDamage false;
+			// Push the pilot into the vehicle
+			_pilot moveInDriver _vehicle;
+			_pilot allowDamage false;
+			_vehicle allowDamage false;
 
-	// Give the AI the pilot loadout if we have one
-	if (_pilotLoadout != "") then
-	{
-		[_pilot] execVM _pilotLoadout;
-	};
+			// Give the AI the pilot loadout if we have one
+			if (_pilotLoadout != "") then
+			{
+				[_pilot] execVM _pilotLoadout;
+			};
 
-	// Setup the vehicle and pilot to be deleted
-	[_group, _vehicle, _startPos] spawn 
-	{
-		params
-		[
-			"_group",
-			"_vehicle",
-			"_startPos"
-		];
+			// Setup the vehicle and pilot to be deleted
+			[_group, _vehicle, _startPos] spawn 
+			{
+				params
+				[
+					"_group",
+					"_vehicle",
+					"_startPos"
+				];
 
-		sleep 1;
+				sleep 1;
 
-		private
-		[
-			"_waypoint",
-			"_control"
-		];
+				private
+				[
+					"_waypoint",
+					"_control"
+				];
 
-		_waypoint = _group addWaypoint [_startPos, 0];
-		_waypoint setWaypointType "MOVE"; 
-		_waypoint setWaypointSpeed "NORMAL";
-		_waypoint setWaypointBehaviour "CARELESS";
+				_waypoint = _group addWaypoint [_startPos, 0];
+				_waypoint setWaypointType "MOVE"; 
+				_waypoint setWaypointSpeed "NORMAL";
+				_waypoint setWaypointBehaviour "CARELESS";
 
-		_control = 1;
-		waitUntil {
-			sleep 1;
-			_control = _control + 1;
+				_control = 1;
+				waitUntil {
+					sleep 1;
+					_control = _control + 1;
 
-			((((leader _group) distance2D _startPos) <= 200) || (_control >= 480))
+					((((leader _group) distance2D _startPos) <= 200) || (_control >= 480))
+				};
+
+				// Delete the pilot and the vehicle
+				{
+					deleteVehicle _x;
+				} forEach (units _group);
+		
+				deleteVehicle _vehicle;
+			};
+		}
+		else
+		{
+			missionNamespace setVariable [(format ["%1_Timer_Penalty", _variableTag]), (missionNamespace getVariable [(format ["%1_Timer", _variableTag]), 0]), true];
 		};
 
-		// Delete the pilot and the vehicle
-		{
-			deleteVehicle _x;
-		} forEach (units _group);
-		
-		deleteVehicle _vehicle;
-	};
-}
-else
-{
-	missionNamespace setVariable [(format ["%1_Timer_Penalty", _variableTag]), (missionNamespace getVariable [(format ["%1_Timer", _variableTag]), 0]), true];
-};
+		// Set the variable for time remaining until support is accessable
+		[
+			true, 
+			((missionNamespace getVariable [(format ["%1_Timer", _variableTag]), 0]) + (missionNamespace getVariable [(format ["%1_Timer_Penalty", _variableTag]), 0])), 
+			(format ["%1_Available_Time", _variableTag])
+		] call SAEF_ASA_fnc_TimeUntilGivenTime;
 
-// Set the variable for time remaining until support is accessable
-[
-	true, 
-	((missionNamespace getVariable [(format ["%1_Timer", _variableTag]), 0]) + (missionNamespace getVariable [(format ["%1_Timer_Penalty", _variableTag]), 0])), 
-	(format ["%1_Available_Time", _variableTag])
-] call SAEF_ASA_fnc_TimeUntilGivenTime;
+		// Sleep required time
+		sleep ((missionNamespace getVariable [(format ["%1_Timer", _variableTag]), 0]) + (missionNamespace getVariable [(format ["%1_Timer_Penalty", _variableTag]), 0]));
 
-// Sleep required time
-sleep ((missionNamespace getVariable [(format ["%1_Timer", _variableTag]), 0]) + (missionNamespace getVariable [(format ["%1_Timer_Penalty", _variableTag]), 0]));
+		// Reset Time Penalty
+		missionNamespace setVariable [(format ["%1_Timer_Penalty", _variableTag]), 0, true];
 
-// Reset Time Penalty
-missionNamespace setVariable [(format ["%1_Timer_Penalty", _variableTag]), 0, true];
-
-// Re-enable the air support
-missionNamespace setVariable [(format ["%1_Available", _variableTag]), true, true];
+		// Re-enable the air support
+		missionNamespace setVariable [(format ["%1_Available", _variableTag]), true, true];
 	};
 };
 

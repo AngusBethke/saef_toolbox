@@ -184,70 +184,70 @@ if (toUpper _type == "WAVERESPAWN") exitWith
 					};
 
 					// Now that we've used our penalty, reset it
-			missionNamespace setVariable ["SAEF_Respawn_WaveRespawn_PenaltyTime", 0, true];
+					missionNamespace setVariable ["SAEF_Respawn_WaveRespawn_PenaltyTime", 0, true];
 
-			// Allow tracking of penalty time left
-			[_currentPenaltyTime] spawn
-			{
-				params
-				[
-					"_currentPenaltyTime"
-				];
+					// Allow tracking of penalty time left
+					[_currentPenaltyTime] spawn
+					{
+						params
+						[
+							"_currentPenaltyTime"
+						];
 
-				while {_currentPenaltyTime > 0} do
+						while {_currentPenaltyTime > 0} do
+						{
+							missionNamespace setVariable ["SAEF_Respawn_WaveRespawn_PenaltyRespawnTimeLeft", _currentPenaltyTime, true];
+							_currentPenaltyTime = _currentPenaltyTime - 1;
+
+							sleep 1;
+						};
+					};
+
+					// Now we wait out the total penalty time
+					sleep _currentPenaltyTime;
+
+					// Enable spawns
+					missionNamespace setVariable ["RespawnEnabled", true, true];
+
+					// Hold spawn open for given seconds
+					sleep _holdTime;
+
+					// Disable spawns
+					missionNamespace setVariable ["RespawnEnabled", false, true];
+				}
+				else 
 				{
-					missionNamespace setVariable ["SAEF_Respawn_WaveRespawn_PenaltyRespawnTimeLeft", _currentPenaltyTime, true];
-					_currentPenaltyTime = _currentPenaltyTime - 1;
+					// Else we de-crement the respawn time
+					_respawnTime = _respawnTime - 1;
 
-					sleep 1;
+					missionNamespace setVariable ["SAEF_Respawn_WaveRespawn_PenaltyRespawnTimeLeft", (missionNamespace getVariable ["SAEF_Respawn_WaveRespawn_PenaltyTime", 0]), true];
+					missionNamespace setVariable ["SAEF_Respawn_WaveRespawn_RespawnTimeLeft", _respawnTime, true];
 				};
+
+				// We need to re-evaluate every second
+				sleep 1;
+			}
+			else
+			{
+				// Reset our respawn time
+				_respawnTime = _minTime;
+
+				missionNamespace setVariable ["SAEF_Respawn_WaveRespawn_PenaltyRespawnTimeLeft", (missionNamespace getVariable ["SAEF_Respawn_WaveRespawn_PenaltyTime", 0]), true];
+				missionNamespace setVariable ["SAEF_Respawn_WaveRespawn_RespawnTimeLeft", _respawnTime, true];
 			};
 
-			// Now we wait out the total penalty time
-			sleep _currentPenaltyTime;
-
-			// Enable spawns
-			missionNamespace setVariable ["RespawnEnabled", true, true];
-
-			// Hold spawn open for given seconds
-			sleep _holdTime;
-
-			// Disable spawns
-			missionNamespace setVariable ["RespawnEnabled", false, true];
-		}
-		else 
-		{
-			// Else we de-crement the respawn time
-			_respawnTime = _respawnTime - 1;
-
-			missionNamespace setVariable ["SAEF_Respawn_WaveRespawn_PenaltyRespawnTimeLeft", (missionNamespace getVariable ["SAEF_Respawn_WaveRespawn_PenaltyTime", 0]), true];
-			missionNamespace setVariable ["SAEF_Respawn_WaveRespawn_RespawnTimeLeft", _respawnTime, true];
+			// We run in 10 second cycles when not having to evaluate every second
+			if (_countWaitingPlayers <= 0) then
+			{
+				sleep 10;
+			};
 		};
 
-		// We need to re-evaluate every second
-		sleep 1;
-	}
-	else
-	{
-		// Reset our respawn time
-		_respawnTime = _minTime;
-
-		missionNamespace setVariable ["SAEF_Respawn_WaveRespawn_PenaltyRespawnTimeLeft", (missionNamespace getVariable ["SAEF_Respawn_WaveRespawn_PenaltyTime", 0]), true];
-		missionNamespace setVariable ["SAEF_Respawn_WaveRespawn_RespawnTimeLeft", _respawnTime, true];
-	};
-
-	// We run in 10 second cycles when not having to evaluate every second
-	if (_countWaitingPlayers <= 0) then
-	{
-		sleep 10;
-	};
-};
-
-// De-allocate variables
-missionNamespace setVariable ["SAEF_Respawn_RunWaveRespawn", nil, true];
-missionNamespace setVariable ["SAEF_Respawn_RunWaveRespawn_PenaltyHandler", nil, true];
-missionNamespace setVariable ["SAEF_Respawn_WaveRespawn_PenaltyTime", nil, true];
-missionNamespace setVariable ["SAEF_Respawn_WaveRespawn_MinTime", nil, true];
+		// De-allocate variables
+		missionNamespace setVariable ["SAEF_Respawn_RunWaveRespawn", nil, true];
+		missionNamespace setVariable ["SAEF_Respawn_RunWaveRespawn_PenaltyHandler", nil, true];
+		missionNamespace setVariable ["SAEF_Respawn_WaveRespawn_PenaltyTime", nil, true];
+		missionNamespace setVariable ["SAEF_Respawn_WaveRespawn_MinTime", nil, true];
 	};
 };
 

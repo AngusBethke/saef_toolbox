@@ -231,13 +231,13 @@ if (toUpper _type == "SWITCHINDIVIDUAL") exitWith
 			_weapon = _unit getVariable ["RS_Insurgency_HasWeapon", ""];
 
 			// Move the weapon to the unit's hands
-	_unit removeItemFromBackpack _weapon;
-	_unit addWeapon _weapon;
-};
+			_unit removeItemFromBackpack _weapon;
+			_unit addWeapon _weapon;
+		};
 
-/*
-	END
-*/
+		/*
+			END
+		*/
 	};
 };
 
