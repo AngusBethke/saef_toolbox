@@ -56,7 +56,9 @@ SAEF missions run on a dedicated server with clients and often a headless client
 - `remoteExec` targets are as narrow as possible; JIP flags are set only when a joining player needs
   the effect.
 - Join-in-progress: does a player who joins late get the same state (actions, tasks, respawn points)?
-- Broadcasts: `publicVariable` and `setVariable [..., true]` in loops are a finding.
+- Broadcasts: `publicVariable` and `setVariable [..., true]` in loops are a finding unless guarded by a
+  change check (`RS_fnc_SetVariableIfChanged`). `remoteExec` with JIP `true` for a per-object call is a
+  finding: key it to the object.
 
 ### 3. Scheduler
 

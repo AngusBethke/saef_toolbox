@@ -118,7 +118,7 @@ if (toUpper(_type) == "SPECTATOR") exitWith
 		};
 
 		// If we complete the loop, we need to ensure interrupt is no longer in progress
-		missionNamespace setVariable ["SAEF_SPTR_InterruptInProgress", false, true];
+		[missionNamespace, "SAEF_SPTR_InterruptInProgress", false] call RS_fnc_SetVariableIfChanged;
 	};
 
 	["SAEF_SPTR_fnc_Handler", 0, "Ending the spectator handler..."] call RS_fnc_LoggingHelper;
