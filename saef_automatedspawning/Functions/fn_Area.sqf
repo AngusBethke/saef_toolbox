@@ -443,7 +443,7 @@ if ((missionNamespace getVariable [_variable, true])) then
 		_condition = _condition 	+ "_valid = false; ";
 		_condition = _condition 	+ "_position = (position thisTrigger); ";
 		_condition = _condition 	+ "_size = ((((triggerArea thisTrigger) select 0) + ((triggerArea thisTrigger) select 1)) / 2); ";
-		_condition = _condition 	+ "_closePlayer = ["GetClosest", [_position, _size]] call RS_PLYR_fnc_Players; ";
+		_condition = _condition 	+ "_closePlayer = ['GetClosest', [_position, _size]] call RS_PLYR_fnc_Players; ";
 		_condition = _condition 	+ "if (!(_closePlayer isEqualTo [0,0,0])) then ";
 		_condition = _condition 	+ "{ ";
 		_condition = _condition 		+ "_valid = ((_closePlayer distance _position) < _size); ";

@@ -750,7 +750,7 @@ if (toUpper _type == "WAYPOINTS") exitWith
 				else
 				{
 					_waypoint setWaypointType "TR UNLOAD";
-					_waypoint setWaypointStatements ["(["NoPlayersInVehicle", [(vehicle this)]] call SAEF_ASA_INS_fnc_Helicopter)", "(vehicle this) setVariable ['SAEF_ASA_INS_InsertionComplete', true, true];"];
+					_waypoint setWaypointStatements ["(['NoPlayersInVehicle', [(vehicle this)]] call SAEF_ASA_INS_fnc_Helicopter)", "(vehicle this) setVariable ['SAEF_ASA_INS_InsertionComplete', true, true];"];
 					_height = 1.5;
 				};
 
