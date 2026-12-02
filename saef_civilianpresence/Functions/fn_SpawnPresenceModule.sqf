@@ -268,7 +268,7 @@ _townVariable = (format ["SAEF_CivilianPresence_%1", _sanAreaName]);
 missionNamespace setVariable [_townVariable, true, true];
 
 _onActStatement = format["if (!isServer) exitWith {}; [['Init', ['%1', true]], 'RS_CP_fnc_Core', 'call', (missionNamespace getVariable ['SAEF_CivilianPresence_ExecutionLocality', 'HC1'])] call RS_fnc_ExecScriptHandler;", _logicName];
-_onDeactStatement = format["if (!isServer) exitWith {}; ["Deactivation", ['%1']] call RS_CP_fnc_Core;", _logicName];
+_onDeactStatement = format["if (!isServer) exitWith {}; ['Deactivation', ['%1']] call RS_CP_fnc_Core;", _logicName];
 if (_debug) then
 {
 	_onActStatement = _onActStatement + "hint '[RS Civilian Presence] [INFO] Civilian Presence Spawn Triggered';";
