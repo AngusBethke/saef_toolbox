@@ -119,7 +119,7 @@ if (toUpper(_type) == "INIT") exitWith
 					params ["_target", "_player", "_params"];
 					_params params ["_attachmentClassName", "_attachmentManager"];
 
-					[player, _attachmentClassName, false] execVM _attachmentManager;
+					["Spawn", [_attachmentManager, [player, _attachmentClassName, false]]] call RS_fnc_MissionScript;
 				},
 				{true}, {}, [_attachmentClassName, _attachmentManager], [0,0,0], 100
 			] call ace_interact_menu_fnc_createAction;			
@@ -168,7 +168,7 @@ if (toUpper(_type) == "APPLYLOADOUT") exitWith
 		hint (format ["Grabbing Bergen, %1 remaining...", _currentBergenCount]);
 	};
 
-	_scriptHandle = [player, _loadout] execVM (missionNamespace getVariable ["SAEF_LRRP_LoadoutManager", "Loadouts\Core.sqf"]);
+	_scriptHandle = ["Spawn", [(missionNamespace getVariable ["SAEF_LRRP_LoadoutManager", "Loadouts\Core.sqf"]), [player, _loadout]]] call RS_fnc_MissionScript;
 
 	waitUntil {
 		sleep 0.1;

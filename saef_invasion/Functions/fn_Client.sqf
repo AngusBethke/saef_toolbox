@@ -463,7 +463,7 @@ if (toUpper _type == "MOVEIN") exitWith
 		// Run any additional scripts
 		{
 			_script = _x;
-			[_type, _unit] execVM _script;
+			["Spawn", [_script, [_type, _unit]]] call RS_fnc_MissionScript;
 		} forEach _scripts;
 
 		// We do some stuff based on the type given

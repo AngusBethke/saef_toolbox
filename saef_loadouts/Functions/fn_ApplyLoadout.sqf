@@ -97,9 +97,9 @@ private
 	"_scriptHandle"
 ];
 
-[_scriptTag, 3, (format ["Executing: %1 execVM '%2'", _params, _loadout])] call RS_fnc_LoggingHelper;
+[_scriptTag, 3, ["Executing: %1 with '%2'", _params, _loadout]] call RS_fnc_LoggingHelper;
 
-_scriptHandle = _params execVM _loadout;
+_scriptHandle = ["Spawn", [_loadout, _params]] call RS_fnc_MissionScript;
 waitUntil {
 	sleep 0.1;
 	((scriptDone _scriptHandle) || (isNull _scriptHandle))

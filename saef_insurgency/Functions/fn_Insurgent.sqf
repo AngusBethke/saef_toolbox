@@ -64,7 +64,7 @@ if (toUpper _type == "SPAWN") exitWith
 		// Group Specific Settings
 		{
 			// Add gear
-			_script = [_x, true] execVM _loadout;
+			_script = ["Spawn", [_loadout, [_x, true]]] call RS_fnc_MissionScript;
 			waitUntil {
 				sleep 1;
 				((scriptDone _script) || (isNull _script))

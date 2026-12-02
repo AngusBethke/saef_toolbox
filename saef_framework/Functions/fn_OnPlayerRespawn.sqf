@@ -13,7 +13,7 @@
 // Execute the loadout
 if (["Respawn_Loadout"] call SAEF_FMW_fnc_Enabled) then
 {
-	[player] execVM "Loadouts\Core.sqf";
+	["Spawn", ["Loadouts\Core.sqf", [player]]] call RS_fnc_MissionScript;
 };
 
 // Respawn

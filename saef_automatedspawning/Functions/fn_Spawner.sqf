@@ -224,7 +224,7 @@ if ((missionNamespace getVariable [_persistenceVariable, true]) || (_persistence
 
 	// Run custom scripts against the group
 	{
-		[_group] execVM _x;
+		["Spawn", [_x, [_group]]] call RS_fnc_MissionScript;
 	} forEach _customScripts;
 
 	// Set the ai up to de-spawn if the players leave the area again

@@ -31,6 +31,6 @@ if (!isNil "_scripts") then
 {
 	{
 		_script = _x;
-		[_unit] execVM _script;
+		["Spawn", [_script, [_unit]]] call RS_fnc_MissionScript;
 	} forEach _scripts;
 };

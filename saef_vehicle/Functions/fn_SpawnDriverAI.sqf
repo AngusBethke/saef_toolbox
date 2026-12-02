@@ -90,7 +90,7 @@ if (toUpper(_type) == "ADDDRIVER") exitWith
 		// Give the unit the correct loadout
 		if (_execLoadout) then
 		{
-			[_driver] execVM "Loadouts\Core.sqf";
+			["Spawn", ["Loadouts\Core.sqf", [_driver]]] call RS_fnc_MissionScript;
 		};
 	}
 	else
@@ -118,7 +118,7 @@ if (toUpper(_type) == "ADDDRIVER") exitWith
 				// Give the unit the correct loadout
 				if (_execLoadout) then
 				{
-					[_driver] execVM "Loadouts\Core.sqf";
+					["Spawn", ["Loadouts\Core.sqf", [_driver]]] call RS_fnc_MissionScript;
 				};
 			};
 		};

@@ -153,7 +153,7 @@ if (toUpper _type == "VEHICLEINTERACTION") exitWith
 		// Pilot loadout
 		if (_pilotLoadout != "") then
 		{
-			[player] execVM _pilotLoadout;
+			["Spawn", [_pilotLoadout, [player]]] call RS_fnc_MissionScript;
 		};
 
 		// Put the player in the vehicle
