@@ -64,20 +64,17 @@ missionNamespace setVariable [_variable, true, true];
 				"_client"
 			];
 
-			if ((_client in allPlayers) && !(_client getVariable ["RS_MQ_QueueCreator_Assigned", false])) then
+			// Target the headless client's machine by its id: until the client has taken over its slot the slot
+			// object is still local to the server, and a remoteExec to the object would start the queue here
+			if ((_client in allPlayers) && {(owner _client) > 2} && {!(_client getVariable ["RS_MQ_QueueCreator_Assigned", false])}) then
 			{
-				private
-				[
-					"_queueName"
-				];
+				private _queueName = format ["RS_MQ_QueueCreator_%1", (vehicleVarName _client)];
+				["Handler", [_queueName]] remoteExec ["RS_MQ_fnc_Message", (owner _client), false];
 
-				_queueName = (format ["RS_MQ_QueueCreator_%1", (vehicleVarName _client)]);
-				["Handler", [_queueName]] remoteExec ["RS_MQ_fnc_Message", _client, false];
-				
 				_client setVariable ["RS_MQ_QueueCreator_Assigned", true, true];
 			};
 		} forEach (entities "HeadlessClient_F");
 
-		sleep 120;
+		sleep 10;
 	};
 };

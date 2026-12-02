@@ -52,14 +52,22 @@ if (toUpper _type == "EVALUATE") exitWith
 			"_count"
 		];
 
-		// Count the AI
-		_count = _target getVariable ["SAEF_AI_StagedAICount", 0];
+		// The AI per machine, counted in one pass over allUnits at most once a second (the distributed handler
+		// evaluates every headless client for every message)
+		private _cache = missionNamespace getVariable ["SAEF_AS_AiCountCache", [-1, createHashMap]];
+		_cache params ["_countedAt", "_counts"];
+		if ((diag_tickTime - _countedAt) > 1) then
 		{
-			if ((owner _x) == (owner _target)) then
+			_counts = createHashMap;
 			{
-				_count = _count + 1;
-			};
-		} forEach allUnits;
+				private _owner = owner _x;
+				_counts set [_owner, (_counts getOrDefault [_owner, 0]) + 1];
+			} forEach allUnits;
+			missionNamespace setVariable ["SAEF_AS_AiCountCache", [diag_tickTime, _counts]];
+		};
+
+		// Staged (queued but not yet spawned) plus spawned AI
+		_count = (_target getVariable ["SAEF_AI_StagedAICount", 0]) + (_counts getOrDefault [owner _target, 0]);
 
 		// Return the AI count
 		_count
@@ -104,7 +112,8 @@ if (toUpper _type == "UPDATE") exitWith
 			_count = 0;
 		};
 
-		_target setVariable ["SAEF_AI_StagedAICount", _count, true];
+		// Only the server (the distributed handler) reads it
+		_target setVariable ["SAEF_AI_StagedAICount", _count];
 
 		// Return the AI count
 		_count
