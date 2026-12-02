@@ -46,6 +46,13 @@ code can be read and enhanced by a mission maker other than its original author.
 - Broadcast deliberately: `setVariable [..., true]` and `publicVariable` send to every machine and
   every JIP client. Only share what others need.
 - Log through `RS_fnc_LoggingHelper` with the function name, not bare `diag_log`.
+- Positions: always use `getPosASL` / `setPosASL`. Use `getPosATL` / `setPosATL` only where the
+  height above the terrain is the point (HALO and paradrop altitudes, placing something on the
+  ground). Never use `getPos` / `setPos`: they are slower and measure height above whatever surface
+  is below (a roof, a bridge), which puts spawns at odd heights.
+- Strings: use `in` or `find` (with `toLower` on both sides for a case-insensitive match), not
+  `BIS_fnc_inString`.
+- Types: use `isEqualType` (or the type list in `params`), not `typeName` comparisons.
 
 ## Names rules
 
