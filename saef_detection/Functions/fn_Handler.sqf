@@ -117,23 +117,40 @@ while {player getVariable ["SAEF_Detection_Run", false]} do
 				};
 			};
 			
-			_nearUnits = (nearestObjects [player, ["Man"], _radius]) select {(side _x) in _detSide};
-			if (count _nearUnits > 0) then
+			// A living enemy within the radius, on foot or crewing a vehicle (side group: crew report their real
+			// side). nearEntities only looks at simulated entities and doesn't sort; findIf stops at the first.
+			private _isHostile = { (alive _x) && {(side (group _x)) in _detSide} };
+			private _detected = ((player nearEntities ["CAManBase", _radius]) findIf _isHostile) >= 0;
+			if (!_detected) then
 			{
-				player setCaptive false;
-				player setVariable ["SAEF_Player_Detected", true, true];
-				
-				if (player getVariable "SAEF_Detection_Debug") then
+				_detected = ((player nearEntities [["Car", "Tank", "Air", "Ship", "StaticWeapon"], _radius]) findIf {
+					((crew _x) findIf _isHostile) >= 0
+				}) >= 0;
+			};
+
+			// Captive status and the broadcast only change when detection does (not every half second)
+			if (_detected) then
+			{
+				if (!(player getVariable ["SAEF_Player_Detected", false])) then
 				{
-					hint "[SAEF] [Detection] You are in the Detection Radius";
+					player setCaptive false;
+					player setVariable ["SAEF_Player_Detected", true, true];
+
+					if (player getVariable ["SAEF_Detection_Debug", false]) then
+					{
+						hint "[SAEF] [Detection] You are in the Detection Radius";
+					};
 				};
-				
+
 				sleep 60;
 			}
 			else
 			{
-				player setCaptive true;
-				player setVariable ["SAEF_Player_Detected", false, true];
+				if ((player getVariable ["SAEF_Player_Detected", false]) || !(captive player)) then
+				{
+					player setCaptive true;
+					player setVariable ["SAEF_Player_Detected", false, true];
+				};
 			};
 		};
 	};
