@@ -68,7 +68,8 @@ if (toUpper _type == "GETMISSIONCONFIG") exitWith
 	-- CLEAR --
 	-----------
 
-	Deletes every "SAEF Territory" layer and what it holds.
+	Deletes every "SAEF Territory" layer and what it holds, plus any stray saef_sh_territory_ markers
+	(an earlier build tried to rename baked markers, which makes Eden add copies outside the layer).
 */
 if (toUpper _type == "CLEAR") exitWith
 {
@@ -82,6 +83,8 @@ if (toUpper _type == "CLEAR") exitWith
 		delete3DENEntities (get3DENLayerEntities _x);
 		remove3DENLayer _x;
 	} forEach _bakedLayers;
+
+	delete3DENEntities (["MarkersNamed", ["saef_sh_territory_"]] call SAEF_SH_fnc_Territory);
 };
 
 /*
@@ -134,8 +137,6 @@ if (toUpper _type == "BAKE") exitWith
 				private _position = (["Centre", [_q, _r, _size, _flatTop]] call SAEF_SH_fnc_TerritoryHex) + [0];
 
 				private _marker = create3DENEntity ["Marker", "", _position];
-				// Same name as the hexes drawn at mission start
-				_marker set3DENAttribute ["markerName", format ["saef_sh_territory_hex_%1_%2", _q, _r]];
 				_marker set3DENAttribute ["markerType", 1];	// Eden reads this back as a number: 0 rectangle, 1 ellipse
 				_marker set3DENAttribute ["size2", [-_size, -_size]];
 				_marker set3DENAttribute ["rotation", ["Direction", [_flatTop]] call SAEF_SH_fnc_TerritoryHex];
