@@ -25,9 +25,9 @@
 
 if !(isServer) exitWith {};
 
+params [["_faction", "", [""]], ["_time", 120, [0]]];
+
 /* Some Variable Declarations */
-_faction = _this select 0;
-_time = _this select 1;
 _voicesArray = [];
 _default = false;
 
@@ -137,12 +137,16 @@ while {missionNamespace getVariable ["FN_Voices_Run", false]} do
 	*/
 	_allHPs = (["GetTrue", []] call RS_PLYR_fnc_Players);
 
-	/* Select Random Voice Clip */
-	_soundToPlay = selectRandom _voicesArray;
+	// Nobody to play near (no players connected yet, or all dead and spectating)
+	if (_allHPs isNotEqualTo []) then
+	{
+		/* Select Random Voice Clip */
+		_soundToPlay = selectRandom _voicesArray;
 
-	/* Play the Sound */
-	_sourceObject = selectRandom _allHPs;
-	playSound3D [_soundToPlay, _sourceObject, false, getPos _sourceObject, 5, 1, 80]; //Volume db+10, volume drops off to 0 at 50 meters from _sourceObject
+		/* Play the Sound */
+		_sourceObject = selectRandom _allHPs;
+		playSound3D [_soundToPlay, _sourceObject, false, getPosASL _sourceObject, 5, 1, 80]; //Volume db+10, volume drops off to 0 at 80 meters from _sourceObject
+	};
 
 	/* Sleep for '_time' before playing next sound */
 	sleep _time;

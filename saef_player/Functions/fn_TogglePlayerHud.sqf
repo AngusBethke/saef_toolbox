@@ -28,7 +28,7 @@ private
 ];
 
 _hudStatus = shownHUD;
-player setVariable ["RS_PlayerHudStatus", _hudStatus, true];
+player setVariable ["RS_PlayerHudStatus", _hudStatus];
  
 _action = ["rs_toggle_hud","Toggle HUD","",
 	{

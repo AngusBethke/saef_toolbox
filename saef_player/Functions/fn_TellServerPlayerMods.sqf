@@ -4,6 +4,7 @@
 	@method RS_PLYR_fnc_TellServerPlayerMods
 	@file fn_TellServerPlayerMods.sqf
 	@summary Gets a list of player mods and logs them on the server, for mod debug purposes.
+	@usage ```[] call RS_PLYR_fnc_TellServerPlayerMods;``` (from the player's debug console)
 
 **/
 

@@ -30,7 +30,6 @@ class CfgFunctions
 				postInit = 1;
 			};
 			class GetClosestMarker {};
-			class GetGridInfo {};
 			class Init 
 			{
 				postInit = 1;
