@@ -45,18 +45,19 @@ if (toUpper _type == "SAMPLEFIELD") exitWith
 {
 	_params params ["_step", "_aoClearance", "_sideGap"];
 
+	// Areas from SAEF_SH_fnc_Territory's MarkerArea, so this works on Eden's markers when baking
+	private _toAreas = { _this apply { ["MarkerArea", [_x]] call SAEF_SH_fnc_Territory } };
 	private _grownArea = {
-		params ["_marker", "_growth"];
-		(getMarkerSize _marker) params ["_halfA", "_halfB"];
-		private _isRectangle = (markerShape _marker) == "RECTANGLE";
-		[getMarkerPos _marker, _halfA + _growth, _halfB + _growth, markerDir _marker, _isRectangle]
+		params ["_area", "_growth"];
+		_area params ["_centre", "_halfA", "_halfB", "_direction", "_isRectangle"];
+		[_centre, _halfA + _growth, _halfB + _growth, _direction, _isRectangle]
 	};
 
 	private _regionsBySide = (["Sides"] call SAEF_SH_fnc_Territory) apply {
-		["MarkersNamed", [_x select 0]] call SAEF_SH_fnc_Territory
+		(["MarkersNamed", [_x select 0]] call SAEF_SH_fnc_Territory) call _toAreas
 	};
 	private _bufferedBySide = _regionsBySide apply { _x apply { [_x, _sideGap] call _grownArea } };
-	private _aoAreas = (["MarkersNamed", ["mkr_ao_"]] call SAEF_SH_fnc_Territory) apply {
+	private _aoAreas = ((["MarkersNamed", ["mkr_ao_"]] call SAEF_SH_fnc_Territory) call _toAreas) apply {
 		[_x, _aoClearance] call _grownArea
 	};
 
@@ -67,8 +68,8 @@ if (toUpper _type == "SAMPLEFIELD") exitWith
 	private _maxY = -1e9;
 	{
 		{
-			(getMarkerPos _x) params ["_markerX", "_markerY"];
-			(getMarkerSize _x) params ["_halfA", "_halfB"];
+			_x params ["_centre", "_halfA", "_halfB"];
+			_centre params ["_markerX", "_markerY"];
 			private _reach = sqrt ((_halfA ^ 2) + (_halfB ^ 2));
 			_minX = _minX min (_markerX - _reach);
 			_maxX = _maxX max (_markerX + _reach);

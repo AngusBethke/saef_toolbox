@@ -92,15 +92,15 @@ if (toUpper _type == "TESTPOINTS") exitWith
 	-- CANDIDATES --
 	----------------
 
-	Returns every axial [q, r] whose centre falls in the marker's bounding box.
+	Returns every axial [q, r] whose centre falls in the area's bounding box (_area from
+	SAEF_SH_fnc_Territory's MarkerArea).
 */
 if (toUpper _type == "CANDIDATES") exitWith
 {
-	_params params ["_marker", "_size", "_flatTop"];
+	_params params ["_area", "_size", "_flatTop"];
 
-	(getMarkerPos _marker) params ["_markerX", "_markerY"];
-	(getMarkerSize _marker) params ["_halfA", "_halfB"];
-	private _isRectangle = (markerShape _marker) == "RECTANGLE";
+	_area params ["_centre", "_halfA", "_halfB", "", "_isRectangle"];
+	_centre params ["_markerX", "_markerY"];
 	private _reach = [_halfA max _halfB, sqrt ((_halfA ^ 2) + (_halfB ^ 2))] select _isRectangle;
 	private _across = _size * sqrt 3;
 	private _rowStep = _size * 1.5;
@@ -140,13 +140,14 @@ if (toUpper _type == "FIND") exitWith
 {
 	(["GetConfig"] call SAEF_SH_fnc_Territory) params ["", "_size", "_flatTop"];
 
-	private _aoMarkers = ["MarkersNamed", ["mkr_ao_"]] call SAEF_SH_fnc_Territory;
+	private _toAreas = { _this apply { ["MarkerArea", [_x]] call SAEF_SH_fnc_Territory } };
+	private _aoAreas = (["MarkersNamed", ["mkr_ao_"]] call SAEF_SH_fnc_Territory) call _toAreas;
 	private _innerRadius = _size * (sqrt 3) / 2;
 	private _owners = createHashMap;	// [q, r] -> side index, -1 when contested
 
 	{
 		private _sideIndex = _forEachIndex;
-		private _regions = ["MarkersNamed", [_x select 0]] call SAEF_SH_fnc_Territory;
+		private _regions = (["MarkersNamed", [_x select 0]] call SAEF_SH_fnc_Territory) call _toAreas;
 		private _tested = createHashMap;
 
 		{
@@ -165,8 +166,8 @@ if (toUpper _type == "FIND") exitWith
 					}) < 0;
 					private _touchesAo = ((_points findIf {
 						private _point = _x;
-						(_aoMarkers findIf { _point inArea _x }) >= 0
-					}) >= 0) || { (_aoMarkers findIf { ((getMarkerPos _x) distance2D _centre) < _innerRadius }) >= 0 };
+						(_aoAreas findIf { _point inArea _x }) >= 0
+					}) >= 0) || { (_aoAreas findIf { ((_x select 0) distance2D _centre) < _innerRadius }) >= 0 };
 
 					if (_inside && !_touchesAo) then
 					{

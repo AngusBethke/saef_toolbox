@@ -3,7 +3,7 @@
 	@class Territory
 	@method SAEF_SH_fnc_Territory
 	@file fn_Territory.sqf
-	@summary Side territory on the map from Eden region markers: SetConfig, GetConfig, Sides, MarkersNamed, Start, HideSourceMarkers
+	@summary Side territory on the map from Eden region markers: SetConfig, GetConfig, Sides, MarkersNamed, MarkerArea, Start, HideSourceMarkers
 
 	@param string _type The method
 	@param ?array _params The method's parameters
@@ -105,6 +105,38 @@ if (toUpper _type == "MARKERSNAMED") exitWith
 
 	private _markers = [allMapMarkers, all3DENEntities select 5] select is3DEN;
 	_markers select { ((toLower _x) find (toLower _prefix)) == 0 }
+};
+
+/*
+	----------------
+	-- MARKERAREA --
+	----------------
+
+	Returns the marker as an inArea area: [[x, y, 0], a, b, direction, isRectangle]. Marker commands
+	don't see Eden's markers, so in Eden this reads the marker's Eden attributes instead. Every territory
+	geometry method works on these areas, so baking and the running mission share one path.
+*/
+if (toUpper _type == "MARKERAREA") exitWith
+{
+	_params params [["_marker", "", [""]]];
+
+	if (is3DEN) exitWith
+	{
+		((_marker get3DENAttribute "position") param [0, [0, 0, 0]]) params ["_markerX", "_markerY"];
+		((_marker get3DENAttribute "size2") param [0, [0, 0]]) params ["_halfA", "_halfB"];
+		private _shape = (_marker get3DENAttribute "markerType") param [0, ""];
+		[
+			[_markerX, _markerY, 0],
+			abs _halfA,
+			abs _halfB,
+			(_marker get3DENAttribute "rotation") param [0, 0],
+			(toUpper _shape) == "RECTANGLE"
+		]
+	};
+
+	(getMarkerPos _marker) params ["_markerX", "_markerY"];
+	(getMarkerSize _marker) params ["_halfA", "_halfB"];
+	[[_markerX, _markerY, 0], abs _halfA, abs _halfB, markerDir _marker, (markerShape _marker) == "RECTANGLE"]
 };
 
 /*
