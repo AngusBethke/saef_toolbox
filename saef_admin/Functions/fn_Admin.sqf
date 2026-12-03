@@ -155,14 +155,8 @@ if (toUpper _type == "CHECKADMIN") exitWith
 
 		while {missionNamespace getVariable "RS_RunCheckAdmin"} do
 		{
-			if ((serverCommandAvailable "#logout") || (isServer) || (player getVariable ["RS_AdminOverride", false])) then
-			{
-				player setVariable ["RS_IsAdmin", true, true];
-			}
-			else
-			{
-				player setVariable ["RS_IsAdmin", false, true];
-			};
+			// Broadcast only when admin status changes (this runs every minute for every player)
+			[player, "RS_IsAdmin", ((serverCommandAvailable "#logout") || (isServer) || (player getVariable ["RS_AdminOverride", false]))] call RS_fnc_SetVariableIfChanged;
 
 			sleep 60;
 		};

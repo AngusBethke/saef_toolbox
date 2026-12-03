@@ -64,7 +64,7 @@ while { (_unit getVariable [_variable, false]) && (alive _unit) } do
 		// Reset Radiation Damage
 		{
 			_hitPoint = format ["RS_Rad_Damage_%1", _x];
-			_unit setVariable [_hitPoint, 0, true];
+			_unit setVariable [_hitPoint, 0];
 		} forEach _selections;
 
 		// Light Radiation Zone
@@ -80,7 +80,7 @@ while { (_unit getVariable [_variable, false]) && (alive _unit) } do
 					{
 						_hitPoint = format ["RS_Rad_Damage_%1", _x];
 						_damage = (_unit getVariable [_hitPoint, 0]) + 0.1;
-						_unit setVariable [_hitPoint, _damage, true];
+						_unit setVariable [_hitPoint, _damage];
 						
 						[_unit, _damage, _x, "backblast"] call ace_medical_fnc_addDamageToUnit;
 					} forEach _selections;
@@ -121,7 +121,7 @@ while { (_unit getVariable [_variable, false]) && (alive _unit) } do
 						{
 							_hitPoint = format ["RS_Rad_Damage_%1", _x];
 							_damage = (_unit getVariable [_hitPoint, 0]) + 0.25;
-							_unit setVariable [_hitPoint, _damage, true];
+							_unit setVariable [_hitPoint, _damage];
 							
 							[_unit, _damage, _x, "backblast"] call ace_medical_fnc_addDamageToUnit;
 						} forEach _selections;
@@ -132,7 +132,7 @@ while { (_unit getVariable [_variable, false]) && (alive _unit) } do
 						{
 							_hitPoint = format ["RS_Rad_Damage_%1", _x];
 							_damage = (_unit getVariable [_hitPoint, 0]) + 0.1;
-							_unit setVariable [_hitPoint, _damage, true];
+							_unit setVariable [_hitPoint, _damage];
 							
 							[_unit, _damage, _x, "backblast"] call ace_medical_fnc_addDamageToUnit;
 						} forEach _selections;
@@ -173,7 +173,7 @@ while { (_unit getVariable [_variable, false]) && (alive _unit) } do
 							{
 								_hitPoint = format ["RS_Rad_Damage_%1", _x];
 								_damage = (_unit getVariable [_hitPoint, 0]) + 1;
-								_unit setVariable [_hitPoint, _damage, true];
+								_unit setVariable [_hitPoint, _damage];
 								
 								[_unit, _damage, _x, "backblast"] call ace_medical_fnc_addDamageToUnit;
 							} forEach _selections;
@@ -184,7 +184,7 @@ while { (_unit getVariable [_variable, false]) && (alive _unit) } do
 							{
 								_hitPoint = format ["RS_Rad_Damage_%1", _x];
 								_damage = (_unit getVariable [_hitPoint, 0]) + 0.5;
-								_unit setVariable [_hitPoint, _damage, true];
+								_unit setVariable [_hitPoint, _damage];
 								
 								[_unit, _damage, _x, "backblast"] call ace_medical_fnc_addDamageToUnit;
 							} forEach _selections;

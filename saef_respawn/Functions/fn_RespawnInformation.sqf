@@ -41,12 +41,18 @@ _hintStr = "--------------------\n";
 _hintStr = _hintStr + "Respawn Information:\n";
 _hintStr = _hintStr + "--------------------\n\n";
 
-_wr_RespawnTimeLeft = missionNamespace getVariable ["SAEF_Respawn_WaveRespawn_RespawnTimeLeft", 0];
-_wr_PenaltyRespawnTimeLeft = missionNamespace getVariable ["SAEF_Respawn_WaveRespawn_PenaltyRespawnTimeLeft", 0];
+// A time left is either seconds (a fixed value) or [end time] on CBA_missionTime (a running countdown)
+private _secondsLeft = {
+	params ["_value"];
+	if (_value isEqualType []) then { round (((_value select 0) - CBA_missionTime) max 0) } else { _value }
+};
+
+_wr_RespawnTimeLeft = [missionNamespace getVariable ["SAEF_Respawn_WaveRespawn_RespawnTimeLeft", 0]] call _secondsLeft;
+_wr_PenaltyRespawnTimeLeft = [missionNamespace getVariable ["SAEF_Respawn_WaveRespawn_PenaltyRespawnTimeLeft", 0]] call _secondsLeft;
 _wr_MinTime = missionNamespace getVariable ["SAEF_Respawn_WaveRespawn_MinTime", 0];
 _wr_PenaltyTime = missionNamespace getVariable ["SAEF_Respawn_WaveRespawn_PenaltyTime", 0];
 
-_tr_RespawnTimeLeft = missionNamespace getVariable ["SAEF_Respawn_TimedRespawn_RespawnTimeLeft", 0];
+_tr_RespawnTimeLeft = [missionNamespace getVariable ["SAEF_Respawn_TimedRespawn_RespawnTimeLeft", 0]] call _secondsLeft;
 _tr_WaitTime = missionNamespace getVariable ["SAEF_Respawn_TimedRespawn_WaitTime", 0];
 
 if ((_isAdmin || _adminOverride) && !(_skipAdminInfo)) then

@@ -53,7 +53,12 @@ code can be read and enhanced by a mission maker other than its original author.
 - Know where code runs. Check `isServer`, `hasInterface` and `local` at the top of anything that
   must run on one machine; use `remoteExec`/`remoteExecCall` with the narrowest target.
 - Broadcast deliberately: `setVariable [..., true]` and `publicVariable` send to every machine and
-  every JIP client. Only share what others need.
+  every JIP client. Only share what others need. Inside a loop, never broadcast a value without checking
+  it changed: use `[_target, _name, _value] call RS_fnc_SetVariableIfChanged`. For a countdown,
+  broadcast the end time once (`[CBA_missionTime + _seconds]`) and let clients work out the time left.
+- `remoteExec` JIP: key a per-object call to its object (`remoteExec [..., 0, _object]`), not `true`,
+  so the JIP entry is dropped when the object is deleted. An object holds one JIP entry, so several
+  calls for one object become one method that does them all.
 - Log through `RS_fnc_LoggingHelper` with the function name, not bare `diag_log`.
 - Positions: always use `getPosASL` / `setPosASL`. Use `getPosATL` / `setPosATL` only where the
   height above the terrain is the point (HALO and paradrop altitudes, placing something on the

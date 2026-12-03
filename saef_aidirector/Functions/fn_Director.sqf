@@ -100,7 +100,8 @@ if (toUpper(_type) == "HANDLE") exitWith
 			_newRecDifficulties pushBack toUpper(_recDifficulty);
 		};
 
-		missionNamespace setVariable ["SAEF_AID_RecommendedDifficulties", _newRecDifficulties, true];
+		// Only the server reads the recommendations, so they stay local
+		missionNamespace setVariable ["SAEF_AID_RecommendedDifficulties", _newRecDifficulties];
 
 		// Now we take the most prevalent recommended difficulty and set the difficulty to that
 		["SetByRecommended", [_newRecDifficulties]] call SAEF_AID_fnc_Difficulty;

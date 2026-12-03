@@ -61,22 +61,9 @@ if (toUpper _type == "TIMEDRESPAWN") exitWith
 			// Wait given seconds
 			sleep _waitTime;
 
-			// Allow tracking of respawn time left
-			[_waitTime] spawn
-			{
-				params
-				[
-					"_waitTime"
-				];
-
-				while {_waitTime > 0} do
-				{
-					missionNamespace setVariable ["SAEF_Respawn_TimedRespawn_RespawnTimeLeft", _waitTime, true];
-					_waitTime = _waitTime - 1;
-
-					sleep 1;
-				};
-			};
+			// Allow tracking of respawn time left: one broadcast of when the countdown ends ([end time] on
+			// CBA_missionTime); clients work out the seconds left themselves
+			missionNamespace setVariable ["SAEF_Respawn_TimedRespawn_RespawnTimeLeft", [CBA_missionTime + _waitTime], true];
 
 			// Enable spawns
 			missionNamespace setVariable ["RespawnEnabled", true, true];
@@ -174,7 +161,7 @@ if (toUpper _type == "WAVERESPAWN") exitWith
 				{
 					// Reset our respawn time
 					_respawnTime = _minTime;
-					missionNamespace setVariable ["SAEF_Respawn_WaveRespawn_RespawnTimeLeft", 0, true];
+					[missionNamespace, "SAEF_Respawn_WaveRespawn_RespawnTimeLeft", 0] call RS_fnc_SetVariableIfChanged;
 
 					// Evaluate our penalty time and shorten it if necessary
 					_currentPenaltyTime = (missionNamespace getVariable ["SAEF_Respawn_WaveRespawn_PenaltyTime", 0]);
@@ -186,22 +173,8 @@ if (toUpper _type == "WAVERESPAWN") exitWith
 					// Now that we've used our penalty, reset it
 					missionNamespace setVariable ["SAEF_Respawn_WaveRespawn_PenaltyTime", 0, true];
 
-					// Allow tracking of penalty time left
-					[_currentPenaltyTime] spawn
-					{
-						params
-						[
-							"_currentPenaltyTime"
-						];
-
-						while {_currentPenaltyTime > 0} do
-						{
-							missionNamespace setVariable ["SAEF_Respawn_WaveRespawn_PenaltyRespawnTimeLeft", _currentPenaltyTime, true];
-							_currentPenaltyTime = _currentPenaltyTime - 1;
-
-							sleep 1;
-						};
-					};
+					// Allow tracking of penalty time left: one broadcast of when it ends ([end time])
+					missionNamespace setVariable ["SAEF_Respawn_WaveRespawn_PenaltyRespawnTimeLeft", [CBA_missionTime + _currentPenaltyTime], true];
 
 					// Now we wait out the total penalty time
 					sleep _currentPenaltyTime;
@@ -220,8 +193,16 @@ if (toUpper _type == "WAVERESPAWN") exitWith
 					// Else we de-crement the respawn time
 					_respawnTime = _respawnTime - 1;
 
-					missionNamespace setVariable ["SAEF_Respawn_WaveRespawn_PenaltyRespawnTimeLeft", (missionNamespace getVariable ["SAEF_Respawn_WaveRespawn_PenaltyTime", 0]), true];
-					missionNamespace setVariable ["SAEF_Respawn_WaveRespawn_RespawnTimeLeft", _respawnTime, true];
+					// Broadcast only on a change: the penalty when one is added, and the countdown's end time when it
+					// starts or drifts by more than a second (not every tick)
+					[missionNamespace, "SAEF_Respawn_WaveRespawn_PenaltyRespawnTimeLeft", (missionNamespace getVariable ["SAEF_Respawn_WaveRespawn_PenaltyTime", 0])] call RS_fnc_SetVariableIfChanged;
+
+					private _respawnEnd = CBA_missionTime + _respawnTime;
+					private _publishedEnd = missionNamespace getVariable ["SAEF_Respawn_WaveRespawn_RespawnTimeLeft", 0];
+					if (!(_publishedEnd isEqualType []) || {abs ((_publishedEnd select 0) - _respawnEnd) > 1}) then
+					{
+						missionNamespace setVariable ["SAEF_Respawn_WaveRespawn_RespawnTimeLeft", [_respawnEnd], true];
+					};
 				};
 
 				// We need to re-evaluate every second
@@ -232,8 +213,8 @@ if (toUpper _type == "WAVERESPAWN") exitWith
 				// Reset our respawn time
 				_respawnTime = _minTime;
 
-				missionNamespace setVariable ["SAEF_Respawn_WaveRespawn_PenaltyRespawnTimeLeft", (missionNamespace getVariable ["SAEF_Respawn_WaveRespawn_PenaltyTime", 0]), true];
-				missionNamespace setVariable ["SAEF_Respawn_WaveRespawn_RespawnTimeLeft", _respawnTime, true];
+				[missionNamespace, "SAEF_Respawn_WaveRespawn_PenaltyRespawnTimeLeft", (missionNamespace getVariable ["SAEF_Respawn_WaveRespawn_PenaltyTime", 0])] call RS_fnc_SetVariableIfChanged;
+				[missionNamespace, "SAEF_Respawn_WaveRespawn_RespawnTimeLeft", _respawnTime] call RS_fnc_SetVariableIfChanged;
 			};
 
 			// We run in 10 second cycles when not having to evaluate every second
