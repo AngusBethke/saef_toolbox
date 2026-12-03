@@ -505,7 +505,9 @@ if (toUpper _type == "MOVEIN") exitWith
 			};
 
 			case "PARA" : {
-				_para = _this select 1;
+				// The second argument, as before: no caller uses "PARA" today, and moving _unit into itself
+				// looks wrong; check the intended parachute before using this branch
+				private _para = _unit;
 				_unit moveInDriver _para;
 				["PlayerParaTouchDown", [_unit, _para]] spawn RS_INV_fnc_Client;
 

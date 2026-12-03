@@ -522,8 +522,6 @@ if (toUpper _type == "PLAYERAIRDROP") exitWith
 			"_countPArray"
 		];
 
-		_plane = _this select 0;
-		_position = _this select 1;
 		_playerArray = [];
 
 		// Waits until the plane makes it to the "No Spawn Zone"

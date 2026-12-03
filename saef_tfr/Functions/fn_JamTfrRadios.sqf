@@ -24,8 +24,7 @@ private
 	,"_vrbl"
 ];
 
-_unit = _this select 0;
-_vrbl = _this select 1;
+params [["_unit", objNull, [objNull]], ["_vrbl", "", [""]]];
 
 // Add our new variable
 _unit setVariable [_vrbl, true, true];

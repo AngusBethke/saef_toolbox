@@ -284,7 +284,7 @@ if (toUpper _type == "CREATERESPAWNPOS") exitWith
 		];
 
 		// Variable Decleration
-		_unit = _this select 0;
+		params [["_unit", objNull, [objNull]]];
 		_side = side _unit;
 		_marker = "";
 		_msg = "";
@@ -569,8 +569,7 @@ if (toUpper _type == "RUNSCRIPTONSERVER") exitWith
 			"_script"
 		];
 
-		_params = _this select 0;
-		_script = _this select 1;
+		params ["_params", ["_script", "", [""]]];
 
 		[_params, _script] remoteExec ["execVM", 2, false];
 	};
