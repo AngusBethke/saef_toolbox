@@ -76,87 +76,87 @@ if (toUpper _type == "HANDLER") exitWith
 				_uid = (getPlayerUID _x);
 
 				// Don't add this more than once for each player
-		if (!(_uid in _variable)) then
-		{
-			_variable pushBack _uid;
-			_actionName = (format ["SAEF_ForceRespawn_%1", _uid]);
-
-			// Enable Respawn Hints
-			_action = [_actionName, _name, "",
+				if (!(_uid in _variable)) then
 				{
-					params ["_target", "_player", "_params"];
-					_params params ["_uid"];
+					_variable pushBack _uid;
+					_actionName = (format ["SAEF_ForceRespawn_%1", _uid]);
 
-					private
-					[
-						"_unit"
-					];
-					
-					_unit = objNull;
-					{
-						if (_uid == (getPlayerUID _x)) then
+					// Enable Respawn Hints
+					_action = [_actionName, _name, "",
 						{
-							_unit = _x;
-						};
-					} forEach (["GetTrue", [true, true]] call RS_PLYR_fnc_Players);
+							params ["_target", "_player", "_params"];
+							_params params ["_uid"];
 
-					if (_unit == objNull) exitWith 
-					{
-						[
-							"RS_fnc_RespawnPlayer (Handler)", 
-							2, 
-							(format ["Unit with uid [%1] not returned by allPlayers!", _uid])
-						] call RS_fnc_LoggingHelper;
-					};
-
-					// Execution Code Block
-					_unit setVariable ["SAEF_Player_ForceRespawnEnabled", true, true];
-				}, 
-				{
-					params ["_target", "_player", "_params"];
-					_params params ["_uid"];
-
-					private
-					[
-						"_unit"
-					];
+							private
+							[
+								"_unit"
+							];
 					
-					_unit = objNull;
-					{
-						if (_uid == (getPlayerUID _x)) then
+							_unit = objNull;
+							{
+								if (_uid == (getPlayerUID _x)) then
+								{
+									_unit = _x;
+								};
+							} forEach (["GetTrue", [true, true]] call RS_PLYR_fnc_Players);
+
+							if (_unit == objNull) exitWith 
+							{
+								[
+									"RS_fnc_RespawnPlayer (Handler)", 
+									2, 
+									(format ["Unit with uid [%1] not returned by allPlayers!", _uid])
+								] call RS_fnc_LoggingHelper;
+							};
+
+							// Execution Code Block
+							_unit setVariable ["SAEF_Player_ForceRespawnEnabled", true, true];
+						}, 
 						{
-							_unit = _x;
-						};
-					} forEach (["GetTrue", [true, true]] call RS_PLYR_fnc_Players);
+							params ["_target", "_player", "_params"];
+							_params params ["_uid"];
 
-					if (_unit == objNull) exitWith 
-					{
-						[
-							"RS_fnc_RespawnPlayer (Handler)", 
-							2, 
-							(format ["Unit with uid [%1] not returned by allPlayers!", _uid])
-						] call RS_fnc_LoggingHelper;
+							private
+							[
+								"_unit"
+							];
+					
+							_unit = objNull;
+							{
+								if (_uid == (getPlayerUID _x)) then
+								{
+									_unit = _x;
+								};
+							} forEach (["GetTrue", [true, true]] call RS_PLYR_fnc_Players);
 
-						// Return false
-						false
-					};
+							if (_unit == objNull) exitWith 
+							{
+								[
+									"RS_fnc_RespawnPlayer (Handler)", 
+									2, 
+									(format ["Unit with uid [%1] not returned by allPlayers!", _uid])
+								] call RS_fnc_LoggingHelper;
 
-					// Condition Code Block
-					(_unit getVariable ["SAEF_Respawn_AwaitingRespawn", false])
-				},
-				{},
-				[_uid]
-			] call ace_interact_menu_fnc_createAction;
+								// Return false
+								false
+							};
+
+							// Condition Code Block
+							(_unit getVariable ["SAEF_Respawn_AwaitingRespawn", false])
+						},
+						{},
+						[_uid]
+					] call ace_interact_menu_fnc_createAction;
 			
-			// Add the action to the Player
-			[player, 1, _actionParent, _action, true] call ace_interact_menu_fnc_addActionToObject;
+					// Add the action to the Player
+					[player, 1, _actionParent, _action, true] call ace_interact_menu_fnc_addActionToObject;
+				};
+			} forEach (["GetTrue", [true, true]] call RS_PLYR_fnc_Players);
+
+			player setVariable ["SAEF_ForceRespawn_Player_ActionAdded", _variable, true];
+
+			sleep 10;
 		};
-	} forEach (["GetTrue", [true, true]] call RS_PLYR_fnc_Players);
-
-	player setVariable ["SAEF_ForceRespawn_Player_ActionAdded", _variable, true];
-
-	sleep 10;
-};
 	};
 };
 

@@ -44,77 +44,77 @@ if (toUpper _type == "APPLYDAMAGE") exitWith
 		/*
 			fn_PFH_ApplyDamage.sqf
 			Description: Re-applies damage... Barring some things: we stop bleeding if necessary and we don't re-apply pain
-	Author: Angus Bethke (a.k.a. Rabid Squirrel)
-*/
+			Author: Angus Bethke (a.k.a. Rabid Squirrel)
+		*/
 
-private
-[
-	"_debug",
-	"_target",
-	"_selectionName",
-	"_hasPain",
-	"_isBleeding",
-	"_openWounds",
-	"_bandagedWounds",
-	"_internalWounds"
-];
+		private
+		[
+			"_debug",
+			"_target",
+			"_selectionName",
+			"_hasPain",
+			"_isBleeding",
+			"_openWounds",
+			"_bandagedWounds",
+			"_internalWounds"
+		];
 
-// Set Variables
-_debug = (missionNamespace getVariable "PFH_Debug");
-_target = _this select 0;
-_selectionName = _this select 1;
+		// Set Variables
+		_debug = (missionNamespace getVariable "PFH_Debug");
+		_target = _this select 0;
+		_selectionName = _this select 1;
 
-// Check if the target is in pain and bleeding (this is so that we don't accidentally fix stuff that's still broken)
-_hasPain = _target getVariable QGVAR(hasPain);
-_isBleeding = _target getVariable QGVAR(isBleeding);
+		// Check if the target is in pain and bleeding (this is so that we don't accidentally fix stuff that's still broken)
+		_hasPain = _target getVariable QGVAR(hasPain);
+		_isBleeding = _target getVariable QGVAR(isBleeding);
 
-// Pain
-_pain = _target getVariable QGVAR(pain);
+		// Pain
+		_pain = _target getVariable QGVAR(pain);
 
-// Wounds and Injuries
-_openWounds = _target getVariable QGVAR(openWounds);
+		// Wounds and Injuries
+		_openWounds = _target getVariable QGVAR(openWounds);
 
-if (_debug) then
-{
-	private
-	[
-		"_debugText"
-	];
+		if (_debug) then
+		{
+			private
+			[
+				"_debugText"
+			];
 
-	_debugText = format [("Re-apply damage for %1" 
-						+ " | Is the target in pain? %2" 
-						+ " | Is the target bleeding? %3"
-						+ " | What is the Pain Level? %4"
-						+ " | Are there open wounds? %5"), 
-						_target, _hasPain, _isBleeding, _pain, _openWounds];
+			_debugText = format [("Re-apply damage for %1" 
+								+ " | Is the target in pain? %2" 
+								+ " | Is the target bleeding? %3"
+								+ " | What is the Pain Level? %4"
+								+ " | Are there open wounds? %5"), 
+								_target, _hasPain, _isBleeding, _pain, _openWounds];
 
-	["Prevent Full Heal", 3, _debugText] call RS_fnc_LoggingHelper;
-};
+			["Prevent Full Heal", 3, _debugText] call RS_fnc_LoggingHelper;
+		};
 
-// Re-apply the Damage
-[_target, 1, _selectionName, "bullet"] call ace_medical_fnc_addDamageToUnit;
+		// Re-apply the Damage
+		[_target, 1, _selectionName, "bullet"] call ace_medical_fnc_addDamageToUnit;
 
-// Apply status effects for basic medical status
-_target setVariable [QGVAR(isBleeding), _isBleeding, true];
-_target setVariable [QGVAR(hasPain), _hasPain, true];
+		// Apply status effects for basic medical status
+		_target setVariable [QGVAR(isBleeding), _isBleeding, true];
+		_target setVariable [QGVAR(hasPain), _hasPain, true];
 
-// Pain
-_target setVariable [QGVAR(pain), _pain, true];
+		// Pain
+		_target setVariable [QGVAR(pain), _pain, true];
 
-// Wounds and Injuries
-if !(_isBleeding) then
-{
-	_target setVariable [QGVAR(openWounds), [], true];
-};
+		// Wounds and Injuries
+		if !(_isBleeding) then
+		{
+			_target setVariable [QGVAR(openWounds), [], true];
+		};
 
-/*
-_bandagedWounds = _target setVariable [QGVAR(bandagedWounds), [], true];
-_internalWounds = _target setVariable [QGVAR(internalWounds), [], true];
-*/
+		/*
+		_bandagedWounds = _target setVariable [QGVAR(bandagedWounds), [], true];
+		_internalWounds = _target setVariable [QGVAR(internalWounds), [], true];
+		*/
 
-/*
-	END
-*/
+		/*
+			END
+		*/
 	};
 };
 
@@ -166,9 +166,9 @@ if (toUpper _type == "PREVENT") exitWith
 			_className = _this select 3;
 
 			// Figure out if you're a medic or not
-	_isMedic = [_caller] call ace_medical_fnc_isMedic;
+			_isMedic = [_caller] call ace_medical_fnc_isMedic;
 
-	// If you're not a medic, we want to inflict the damage again
+			// If you're not a medic, we want to inflict the damage again
 			if (!_isMedic) then
 			{
 				// Get the current hitpoint damage
@@ -176,17 +176,17 @@ if (toUpper _type == "PREVENT") exitWith
 				_damageVal = _damageVar select ([_selectionName] call ace_medical_fnc_selectionNameToNumber);
 
 				// If the current damage is 0 and we've bandaged then re-apply damage to the hitpoint
-		if ((_damageVal == 0) && (_className == "Bandage")) then
-		{
-			["ServerDamageDistribution", [_target, _selectionName]] remoteExecCall ["RS_fnc_PreventFullHeal", 2, false];
+				if ((_damageVal == 0) && (_className == "Bandage")) then
+				{
+					["ServerDamageDistribution", [_target, _selectionName]] remoteExecCall ["RS_fnc_PreventFullHeal", 2, false];
 			
-			if (_debug) then
-			{
-				["Prevent Full Heal", 3, (format ["Preventing full heal for %1", _target])] call RS_fnc_LoggingHelper;
+					if (_debug) then
+					{
+						["Prevent Full Heal", 3, (format ["Preventing full heal for %1", _target])] call RS_fnc_LoggingHelper;
+					};
+				};
 			};
 		};
-	};
-};
 	};
 };
 

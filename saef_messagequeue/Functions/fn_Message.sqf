@@ -116,16 +116,16 @@ if (toUpper _type == "ENQUEUE") exitWith
 			,_queueName					// The name of the queue that this message is being added to
 			,_validation				// Optional: The custom validation code block that can be used to ignore processing until a condition is met
 			,_validationRequeueDelay	// Optional: The requeue delay for validation failure (in case we'd prefer not to check it again only in 60 seconds)
-];
+		];
 
-missionNamespace setVariable [_queueName, _messages, true];
-missionNamespace setVariable [(format ["%1_MessageCount", _queueName]), _messageCount, true];
+		missionNamespace setVariable [_queueName, _messages, true];
+		missionNamespace setVariable [(format ["%1_MessageCount", _queueName]), _messageCount, true];
 
-[_logName, 4, (format ["Message [%2: %3] added to queue [%1]", _queueName, _messageCount, _script])] call RS_fnc_LoggingHelper;
+		[_logName, 4, (format ["Message [%2: %3] added to queue [%1]", _queueName, _messageCount, _script])] call RS_fnc_LoggingHelper;
 
-/*
-	END
-*/
+		/*
+			END
+		*/
 	};
 };
 
@@ -164,66 +164,66 @@ if (toUpper _type == "EXECUTER") exitWith
 		_condition = _params call _validation;
 
 		// Remove the message from the queue (this is so that we don't process the same message twice)
-["Dequeue", _this] call RS_MQ_fnc_Message;
+		["Dequeue", _this] call RS_MQ_fnc_Message;
 
-// If we pass validation, execute the script
-if (_condition) then
-{
-	// Run the message
-	if ([".SQF", toUpper(_script)] call BIS_fnc_InString) then
-	{
-		_handle = _params execVM _script;
-
-		// Wait for message completion
-		waitUntil {
-			sleep 0.1;
-			((scriptDone _handle) || (isNull _handle))
-		};
-	}
-	else
-	{
-		if (!isNil _script) then
+		// If we pass validation, execute the script
+		if (_condition) then
 		{
-			_code = (call compile _script);
-			_handle = _params spawn _code;
+			// Run the message
+			if ([".SQF", toUpper(_script)] call BIS_fnc_InString) then
+			{
+				_handle = _params execVM _script;
 
-			// Wait for message completion
-			waitUntil {
-				sleep 0.1;
-				((scriptDone _handle) || (isNull _handle))
+				// Wait for message completion
+				waitUntil {
+					sleep 0.1;
+					((scriptDone _handle) || (isNull _handle))
+				};
+			}
+			else
+			{
+				if (!isNil _script) then
+				{
+					_code = (call compile _script);
+					_handle = _params spawn _code;
+
+					// Wait for message completion
+					waitUntil {
+						sleep 0.1;
+						((scriptDone _handle) || (isNull _handle))
+					};
+				}
+				else
+				{
+					[_logName, 1, (format ["Function not Found! Queue [%1] message [%2: %3] will not be processed...", _queueName, _messageId, _script])] call RS_fnc_LoggingHelper;
+				};
 			};
+
+			[_logName, 4, (format ["Message Handler processing queue [%1] for message [%2: %3] complete...", _queueName, _messageId, _script])] call RS_fnc_LoggingHelper;
 		}
 		else
 		{
-			[_logName, 1, (format ["Function not Found! Queue [%1] message [%2: %3] will not be processed...", _queueName, _messageId, _script])] call RS_fnc_LoggingHelper;
-		};
-	};
-
-	[_logName, 4, (format ["Message Handler processing queue [%1] for message [%2: %3] complete...", _queueName, _messageId, _script])] call RS_fnc_LoggingHelper;
-}
-else
-{
-	// If validation fails, requeue the message after 60 seconds
-	[_logName, 2, (format ["Message Handler processing queue [%1] for message [%2: %3] failed validation, will be added back into the queue in 60 seconds...", _queueName, _messageId, _script])] call RS_fnc_LoggingHelper;
+			// If validation fails, requeue the message after 60 seconds
+			[_logName, 2, (format ["Message Handler processing queue [%1] for message [%2: %3] failed validation, will be added back into the queue in 60 seconds...", _queueName, _messageId, _script])] call RS_fnc_LoggingHelper;
 	
-	[_queueName, _params, _script, _validation] spawn {
-		params
-		[
-			"_queueName"
-			,"_params"
-			,"_script"
-			,"_validation"
-		];
+			[_queueName, _params, _script, _validation] spawn {
+				params
+				[
+					"_queueName"
+					,"_params"
+					,"_script"
+					,"_validation"
+				];
 
-		sleep 60;
+				sleep 60;
 		
-		["Enqueue", [_queueName, _params, _script, _validation]] call RS_MQ_fnc_Message;
-	};
-};
+				["Enqueue", [_queueName, _params, _script, _validation]] call RS_MQ_fnc_Message;
+			};
+		};
 
-/*
-	END
-*/
+		/*
+			END
+		*/
 	};
 };
 

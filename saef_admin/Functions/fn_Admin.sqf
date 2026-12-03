@@ -495,55 +495,55 @@ if (toUpper _type == "MISSIONMAKERHELPER") exitWith
 		} forEach _systems;
 
 		// If we can't find one, log it
-if (_virtualSpectators isEqualTo []) then
-{
-	_text = "The Virtual Spectator entity is missing from your mission.";
-	["SAEF Toolbox Mission Maker Helper", 2, _text] call RS_fnc_LoggingHelper;
-	_errorStr = _errorStr + "<br/>[SAEF Toolbox Mission Maker Helper] " + _text;
-};
-
-// Ensure the virtual spectator has the right attributes
-{
-	private
-	[
-		"_virtualSpectator"
-	];
-
-	_virtualSpectator = _x;
-
-	{
-		_x params
-		[
-			"_virtualSpectatorAttribute",
-			"_virtualSpectatorExpectedValue"
-		];
-
-		(_virtualSpectator get3DENAttribute _virtualSpectatorAttribute) params ["_virtualSpectatorActualValue"];
-
-		if (!(_virtualSpectatorActualValue isEqualTo _virtualSpectatorExpectedValue)) then
+		if (_virtualSpectators isEqualTo []) then
 		{
-			_text = (format ["The Virtual Spectator attribute [%1] is currently [%2] but should be [%3]", _virtualSpectatorAttribute, _virtualSpectatorActualValue, _virtualSpectatorExpectedValue]);
+			_text = "The Virtual Spectator entity is missing from your mission.";
 			["SAEF Toolbox Mission Maker Helper", 2, _text] call RS_fnc_LoggingHelper;
 			_errorStr = _errorStr + "<br/>[SAEF Toolbox Mission Maker Helper] " + _text;
 		};
-	} forEach _virtualSpectatorAttributes;
-} forEach _virtualSpectators;
 
-private
-[
-	"_zeusFound"
-];
+		// Ensure the virtual spectator has the right attributes
+		{
+			private
+			[
+				"_virtualSpectator"
+			];
 
-// Look for a Zeus Module
-_zeusFound = false;
-{
-	if (((_x get3DENAttribute "itemClass") select 0) == "ModuleCurator_F") then
-	{
-		_zeusFound = true;
-	};
-} forEach _systems;
+			_virtualSpectator = _x;
 
-// If we can't find one, log it
+			{
+				_x params
+				[
+					"_virtualSpectatorAttribute",
+					"_virtualSpectatorExpectedValue"
+				];
+
+				(_virtualSpectator get3DENAttribute _virtualSpectatorAttribute) params ["_virtualSpectatorActualValue"];
+
+				if (!(_virtualSpectatorActualValue isEqualTo _virtualSpectatorExpectedValue)) then
+				{
+					_text = (format ["The Virtual Spectator attribute [%1] is currently [%2] but should be [%3]", _virtualSpectatorAttribute, _virtualSpectatorActualValue, _virtualSpectatorExpectedValue]);
+					["SAEF Toolbox Mission Maker Helper", 2, _text] call RS_fnc_LoggingHelper;
+					_errorStr = _errorStr + "<br/>[SAEF Toolbox Mission Maker Helper] " + _text;
+				};
+			} forEach _virtualSpectatorAttributes;
+		} forEach _virtualSpectators;
+
+		private
+		[
+			"_zeusFound"
+		];
+
+		// Look for a Zeus Module
+		_zeusFound = false;
+		{
+			if (((_x get3DENAttribute "itemClass") select 0) == "ModuleCurator_F") then
+			{
+				_zeusFound = true;
+			};
+		} forEach _systems;
+
+		// If we can't find one, log it
 		if (!_zeusFound) then
 		{
 			_text = "The Zeus Game Master Module is missing from your mission.";

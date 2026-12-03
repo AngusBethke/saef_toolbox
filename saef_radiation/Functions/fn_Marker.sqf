@@ -108,49 +108,49 @@ if (toUpper _type == "HANDLER") exitWith
 		while {_unit getVariable ["RS_RadiationZone_Run_RadiationMarkerHandler", false]} do
 		{
 			// Make sure we don't do the marker check every time
-	if !(_control isEqualTo (_unit getVariable ["RS_RadiationZone_ShowMarkers", false])) then
-	{
-		_control = (_unit getVariable ["RS_RadiationZone_ShowMarkers", false]);
+			if !(_control isEqualTo (_unit getVariable ["RS_RadiationZone_ShowMarkers", false])) then
+			{
+				_control = (_unit getVariable ["RS_RadiationZone_ShowMarkers", false]);
 		
-		if (_unit getVariable ["RS_RadiationZone_ShowMarkers", false]) then
-		{
-			{
-				_marker = _x;
-				
-				if ((markerAlpha _marker) == 0) then
+				if (_unit getVariable ["RS_RadiationZone_ShowMarkers", false]) then
 				{
-					// Derive some information about the marker
-					_mArr = _marker splitString "-";
-					_mArr = _mArr - [(_mArr select ((count _mArr) - 1))];
-					_mMarker = _mArr joinString "_";
-					
-					_useSize = _size;
-					if ((count _mArr) == 4) then
 					{
-						_useSize = parseNumber (_mArr select 2);
-					};
-					
-					// Show the marker
-					_marker setMarkerAlphaLocal 0.25;
-				};
-			} forEach _markerList;
-		}
-		else
-		{
-			{
-				_marker = _x;
+						_marker = _x;
 				
-				if ((markerAlpha _marker) != 0) then
+						if ((markerAlpha _marker) == 0) then
+						{
+							// Derive some information about the marker
+							_mArr = _marker splitString "-";
+							_mArr = _mArr - [(_mArr select ((count _mArr) - 1))];
+							_mMarker = _mArr joinString "_";
+					
+							_useSize = _size;
+							if ((count _mArr) == 4) then
+							{
+								_useSize = parseNumber (_mArr select 2);
+							};
+					
+							// Show the marker
+							_marker setMarkerAlphaLocal 0.25;
+						};
+					} forEach _markerList;
+				}
+				else
 				{
-					// Hide the marker
-					_marker setMarkerAlphaLocal 0;
+					{
+						_marker = _x;
+				
+						if ((markerAlpha _marker) != 0) then
+						{
+							// Hide the marker
+							_marker setMarkerAlphaLocal 0;
+						};
+					} forEach _markerList;
 				};
-			} forEach _markerList;
-		};
-	};
+			};
 	
-	sleep 5;
-};
+			sleep 5;
+		};
 	};
 };
 

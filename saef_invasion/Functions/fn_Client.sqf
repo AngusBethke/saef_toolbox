@@ -402,43 +402,43 @@ if (toUpper _type == "MOUNTPLAYER") exitWith
 		if (isNull _plane) exitWith
 		{
 			// This should never happen, but it's a safety check
-	["RS_INV_fnc_Client (MountPlayer)", 1, (format ["Player [%1] Plane NULL", player])] call RS_fnc_LoggingHelper;
-	hint "[RS] [INVASION] [ERROR] Aircraft doesn't exist! Please attempt the drop again...";
+			["RS_INV_fnc_Client (MountPlayer)", 1, (format ["Player [%1] Plane NULL", player])] call RS_fnc_LoggingHelper;
+			hint "[RS] [INVASION] [ERROR] Aircraft doesn't exist! Please attempt the drop again...";
 	
-	// Make the active plane null
-	missionNamespace setVariable ["RS_INV_ActivePlane", [false, objNull], true];
+			// Make the active plane null
+			missionNamespace setVariable ["RS_INV_ActivePlane", [false, objNull], true];
 
-	// Function Unlock Mechanism Section
-	missionNamespace setVariable [_functionLockVariable, false, true];
-};
+			// Function Unlock Mechanism Section
+			missionNamespace setVariable [_functionLockVariable, false, true];
+		};
 
-["Invasion", 3, (format ["%1 Assigned Plane %2", player, _plane])] call RS_fnc_LoggingHelper;
+		["Invasion", 3, (format ["%1 Assigned Plane %2", player, _plane])] call RS_fnc_LoggingHelper;
 
-if (_isActive) then
-{
-	// Gracefully cover up the movement
-	["Screen", []] spawn RS_INV_fnc_Client;
-	sleep 2.5;
+		if (_isActive) then
+		{
+			// Gracefully cover up the movement
+			["Screen", []] spawn RS_INV_fnc_Client;
+			sleep 2.5;
 	
-	// Assign the player to this plane then move them into it
-	_freeCargoPositions = _plane emptyPositions "cargo";
-	_index = (15 - _freeCargoPositions);
-	player setVariable ["RS_INV_AssignedPlane", [_plane, _index], true];
-	["MoveIn", ["plane", player]] spawn RS_INV_fnc_Client;
-}
-else
-{
-	// Safety catch for if the returned plane is not active
-	["RS_INV_fnc_Client (MountPlayer)", 1, (format ["Player [%1] Unable to Execute Script", player])] call RS_fnc_LoggingHelper;
-	hint "[RS] [INVASION] [ERROR] No aircraft is active! Please attempt the drop again...";
-};
+			// Assign the player to this plane then move them into it
+			_freeCargoPositions = _plane emptyPositions "cargo";
+			_index = (15 - _freeCargoPositions);
+			player setVariable ["RS_INV_AssignedPlane", [_plane, _index], true];
+			["MoveIn", ["plane", player]] spawn RS_INV_fnc_Client;
+		}
+		else
+		{
+			// Safety catch for if the returned plane is not active
+			["RS_INV_fnc_Client (MountPlayer)", 1, (format ["Player [%1] Unable to Execute Script", player])] call RS_fnc_LoggingHelper;
+			hint "[RS] [INVASION] [ERROR] No aircraft is active! Please attempt the drop again...";
+		};
 
-// Function Unlock Mechanism Section
-missionNamespace setVariable [_functionLockVariable, false, true];
+		// Function Unlock Mechanism Section
+		missionNamespace setVariable [_functionLockVariable, false, true];
 
-/*
-	END
-*/
+		/*
+			END
+		*/
 	};
 };
 

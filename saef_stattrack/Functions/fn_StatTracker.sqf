@@ -67,33 +67,33 @@ if (toUpper _type == "DEATHS") exitWith
 					};
 
 			// If the AI isn't friendly, and was killed by a player track the kill
-	if (!(_civilian) && ((isPlayer _killer) && (!isPlayer _killed))) then
-	{
-		_killCount = missionNamespace getVariable "ST_KillCount";
-		_killCount = _killCount + 1;
-		missionNamespace setVariable ["ST_KillCount", _killCount, true];
-	};
+			if (!(_civilian) && ((isPlayer _killer) && (!isPlayer _killed))) then
+			{
+				_killCount = missionNamespace getVariable "ST_KillCount";
+				_killCount = _killCount + 1;
+				missionNamespace setVariable ["ST_KillCount", _killCount, true];
+			};
 	
-	// If the AI is civilian, and was killed by a player track the kill
-	if (_civilian && ((isPlayer _killer) && (!isPlayer _killed))) then
-	{
-		_civKillCount = missionNamespace getVariable "ST_CivKillCount";
-		_civKillCount = _civKillCount + 1;
-		missionNamespace setVariable ["ST_CivKillCount", _civKillCount, true];
-	};
+			// If the AI is civilian, and was killed by a player track the kill
+			if (_civilian && ((isPlayer _killer) && (!isPlayer _killed))) then
+			{
+				_civKillCount = missionNamespace getVariable "ST_CivKillCount";
+				_civKillCount = _civKillCount + 1;
+				missionNamespace setVariable ["ST_CivKillCount", _civKillCount, true];
+			};
 	
-	// If a player was killed by another player, track the kill
-	if ((isPlayer _killer) && (isPlayer _killed)) then
-	{
-		_ffCount = missionNamespace getVariable "ST_FriendlyFire";
-		_ffCount = _ffCount + 1;
-		missionNamespace setVariable ["ST_FriendlyFire", _ffCount, true];
-	};
-}];
+			// If a player was killed by another player, track the kill
+			if ((isPlayer _killer) && (isPlayer _killed)) then
+			{
+				_ffCount = missionNamespace getVariable "ST_FriendlyFire";
+				_ffCount = _ffCount + 1;
+				missionNamespace setVariable ["ST_FriendlyFire", _ffCount, true];
+			};
+		}];
 
-/*
-	END
-*/
+		/*
+			END
+		*/
 	};
 };
 
@@ -116,99 +116,99 @@ if (toUpper _type == "PLAYERS") exitWith
 			_playerNew = true;
 
 			// Make sure the player doesn't already exist
-	{
-		if (_uid == _x) then
-		{
-			_playerNew = false;
-		};
-	} forEach _uidArray;
+			{
+				if (_uid == _x) then
+				{
+					_playerNew = false;
+				};
+			} forEach _uidArray;
 	
-	// Make sure the connected client isn't the server
+			// Make sure the connected client isn't the server
 			if (_id == 2) then
 			{
 				_playerNew = false;
 			};
 
 			// Make sure the connected client isn't the headless client or the virtual spectator
-	if ((["headlessclient", _name] call BIS_fnc_InString) || (["waypoint machine", _name] call BIS_fnc_InString)) then
-	{
-		_playerNew = false;
-	};
+			if ((["headlessclient", _name] call BIS_fnc_InString) || (["waypoint machine", _name] call BIS_fnc_InString)) then
+			{
+				_playerNew = false;
+			};
 	
-	if (_playerNew) then
-	{
-		// Add the UID to the UID Array
-		["ST_TrackUIDs", _uid] call RS_ST_fnc_Incrementer;
+			if (_playerNew) then
+			{
+				// Add the UID to the UID Array
+				["ST_TrackUIDs", _uid] call RS_ST_fnc_Incrementer;
 		
-		// Increase the Total Player Count
-		["ST_TotalPlayerCount", 1, true] call RS_ST_fnc_Incrementer;
+				// Increase the Total Player Count
+				["ST_TotalPlayerCount", 1, true] call RS_ST_fnc_Incrementer;
 		
-		// Add Player Name to the Array of Joined Players
-		_jsonAttendee = ["BuildItems", [["ArmaName", _name], ["ArmaUID", _uid]]] call SAEF_LOG_fnc_JsonLogger;
-		["ST_MissionAttendees", _jsonAttendee] call RS_ST_fnc_Incrementer;
-	};
-}];
+				// Add Player Name to the Array of Joined Players
+				_jsonAttendee = ["BuildItems", [["ArmaName", _name], ["ArmaUID", _uid]]] call SAEF_LOG_fnc_JsonLogger;
+				["ST_MissionAttendees", _jsonAttendee] call RS_ST_fnc_Incrementer;
+			};
+		}];
 
-while {missionNamespace getVariable ["ST_TrackPlayers", false]} do
-{
-	sleep 120;
-
-	{
-		private
-		[
-			"_player",
-			"_uid",
-			"_name",
-			"_jsonAttendee",
-			"_uidArray",
-			"_playerArray"
-		];
-
-		_player = _x;
-		_uid = getPlayerUID _player;
-		_name = name _player;
-		_jsonAttendee = ["BuildItems", [["ArmaName", _name], ["ArmaUID", _uid]]] call SAEF_LOG_fnc_JsonLogger;
-
-		_uidArray = missionNamespace getVariable ["ST_TrackUIDs", []];
-		_playerArray = missionNamespace getVariable ["ST_MissionAttendees", []];
-
-		if (!(_uid in _uidArray)) then
+		while {missionNamespace getVariable ["ST_TrackPlayers", false]} do
 		{
-			// Add the UID to the UID Array
-			["ST_TrackUIDs", _uid] call RS_ST_fnc_Incrementer;
+			sleep 120;
+
+			{
+				private
+				[
+					"_player",
+					"_uid",
+					"_name",
+					"_jsonAttendee",
+					"_uidArray",
+					"_playerArray"
+				];
+
+				_player = _x;
+				_uid = getPlayerUID _player;
+				_name = name _player;
+				_jsonAttendee = ["BuildItems", [["ArmaName", _name], ["ArmaUID", _uid]]] call SAEF_LOG_fnc_JsonLogger;
+
+				_uidArray = missionNamespace getVariable ["ST_TrackUIDs", []];
+				_playerArray = missionNamespace getVariable ["ST_MissionAttendees", []];
+
+				if (!(_uid in _uidArray)) then
+				{
+					// Add the UID to the UID Array
+					["ST_TrackUIDs", _uid] call RS_ST_fnc_Incrementer;
+				};
+
+				if (!(_jsonAttendee in _playerArray)) then
+				{
+					// Add Player Name to the Array of Joined Players
+					["ST_MissionAttendees", _jsonAttendee] call RS_ST_fnc_Incrementer;
+				};
+		
+				if (!(_uid in _uidArray) && !(_jsonAttendee in _playerArray)) then
+				{
+					// Increase the Total Player Count
+					["ST_TotalPlayerCount", 1, true] call RS_ST_fnc_Incrementer;
+				};
+		
+			} forEach (["GetTrue", [true, true]] call RS_PLYR_fnc_Players);
+
+			private
+			[
+				"_uidFullArray"
+			];
+
+			_uidFullArray = missionNamespace getVariable "ST_TrackUIDs";
+			_totalPlayerCount = missionNamespace getVariable "ST_TotalPlayerCount";
+
+			if (_totalPlayerCount != (count _uidFullArray)) then
+			{
+				missionNamespace setVariable ["ST_TotalPlayerCount", (count _uidFullArray), true];
+			};
 		};
 
-		if (!(_jsonAttendee in _playerArray)) then
-		{
-			// Add Player Name to the Array of Joined Players
-			["ST_MissionAttendees", _jsonAttendee] call RS_ST_fnc_Incrementer;
-		};
-		
-		if (!(_uid in _uidArray) && !(_jsonAttendee in _playerArray)) then
-		{
-			// Increase the Total Player Count
-			["ST_TotalPlayerCount", 1, true] call RS_ST_fnc_Incrementer;
-		};
-		
-	} forEach (["GetTrue", [true, true]] call RS_PLYR_fnc_Players);
-
-	private
-	[
-		"_uidFullArray"
-	];
-
-	_uidFullArray = missionNamespace getVariable "ST_TrackUIDs";
-	_totalPlayerCount = missionNamespace getVariable "ST_TotalPlayerCount";
-
-	if (_totalPlayerCount != (count _uidFullArray)) then
-	{
-		missionNamespace setVariable ["ST_TotalPlayerCount", (count _uidFullArray), true];
-	};
-};
-
-/*
-	END
-*/
+		/*
+			END
+		*/
 	};
 };
 

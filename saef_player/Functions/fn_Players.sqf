@@ -318,41 +318,41 @@ if (toUpper _type == "GETMARKERNEAR") exitWith
 			} forEach _spawnMarkers;
 
 			// If any aren't locked, use them
-	if (!(_filteredMarkers isEqualTo [])) then
-	{
-		_spawnMarkers = _filteredMarkers;
-	};
-};
+			if (!(_filteredMarkers isEqualTo [])) then
+			{
+				_spawnMarkers = _filteredMarkers;
+			};
+		};
 
-// If we have some markers after all the tests, then grab a random one
-_marker = selectRandom _spawnMarkers;
+		// If we have some markers after all the tests, then grab a random one
+		_marker = selectRandom _spawnMarkers;
 
-// Ensure that we lock the markers, then release the lock after 30 seconds
-if (_useMarkerFilter) then
-{
-	private
-	[
-		"_markerVariable"
-	];
+		// Ensure that we lock the markers, then release the lock after 30 seconds
+		if (_useMarkerFilter) then
+		{
+			private
+			[
+				"_markerVariable"
+			];
 
-	_markerVariable = (format ["SAEF_PLYR_MarkerLocked_%1", _marker]);
+			_markerVariable = (format ["SAEF_PLYR_MarkerLocked_%1", _marker]);
 
-	missionNamespace setVariable [_markerVariable, true, true];
+			missionNamespace setVariable [_markerVariable, true, true];
 
-	[_markerVariable] spawn {
-		params
-		[
-			"_markerVariable"
-		];
+			[_markerVariable] spawn {
+				params
+				[
+					"_markerVariable"
+				];
 
-		sleep 30;
+				sleep 30;
 
-		missionNamespace setVariable [_markerVariable, nil, true];
-	};
-};
+				missionNamespace setVariable [_markerVariable, nil, true];
+			};
+		};
 
-// Return the Marker
-_marker
+		// Return the Marker
+		_marker
 	};
 };
 
