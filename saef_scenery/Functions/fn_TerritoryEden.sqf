@@ -134,6 +134,8 @@ if (toUpper _type == "BAKE") exitWith
 				private _position = (["Centre", [_q, _r, _size, _flatTop]] call SAEF_SH_fnc_TerritoryHex) + [0];
 
 				private _marker = create3DENEntity ["Marker", "", _position];
+				// Same name as the hexes drawn at mission start
+				_marker set3DENAttribute ["markerName", format ["saef_sh_territory_hex_%1_%2", _q, _r]];
 				_marker set3DENAttribute ["markerType", 1];	// Eden reads this back as a number: 0 rectangle, 1 ellipse
 				_marker set3DENAttribute ["size2", [-_size, -_size]];
 				_marker set3DENAttribute ["rotation", ["Direction", [_flatTop]] call SAEF_SH_fnc_TerritoryHex];
@@ -146,6 +148,7 @@ if (toUpper _type == "BAKE") exitWith
 		};
 
 		private _logic = create3DENEntity ["Logic", "Logic", _logicPosition];
+		_logic set3DENAttribute ["Name", "SAEF_SH_Territory_Logic"];
 		_logic set3DENAttribute ["Init", _initLines joinString endl];
 		_logic set3DENLayer _layer;
 
