@@ -14,6 +14,7 @@ These functions are for mission makers and admins to call directly; nothing in t
 | `SAEF_AS_fnc_Variable` | saef_automatedspawning | Spawner gate: holds a queued spawn until a mission variable is `true` (a sibling of `SAEF_AS_fnc_Radius`) | `[_spawnParams, "SAEF_AS_fnc_Spawner", "MyMission_Phase2"] spawn SAEF_AS_fnc_Variable;` then `missionNamespace setVariable ["MyMission_Phase2", true, true];` |
 | `RS_LD_fnc_AddBalancedItems` | saef_loadouts | In a loadout: spreads items over uniform, vest and backpack up to a cap | `[_unit, _type, ["ACE_fieldDressing"], 10] call RS_LD_fnc_AddBalancedItems;` |
 | `RS_fnc_ForceRespawnSelf` | saef_respawn | Admin: force-respawn yourself | `[] call RS_fnc_ForceRespawnSelf;` |
+| `RS_fnc_ExecScriptHandler` | saef_headless | One-off: run a function on a headless client (named, or the least loaded), or the server if none is connected; server only. For spawn waves use a distributed message queue | `[[_group, _area], "SAEF_AS_fnc_HunterKiller"] call RS_fnc_ExecScriptHandler;` |
 | `RS_fnc_TransferOwnershipToHeadless` | saef_headless | Debug console: move units' groups to the headless client `HC1` | `[unit_1, unit_2] call RS_fnc_TransferOwnershipToHeadless;` |
 | `RS_PLYR_fnc_TellServerPlayerMods` | saef_player | Mod debugging: logs your loaded mods in the server RPT | `[] call RS_PLYR_fnc_TellServerPlayerMods;` |
 | `RS_PLYR_fnc_TogglePlayerHud` | saef_player | Adds a Tools self-action to hide and restore the HUD; framework missions switch it on with `SAEF_FMW_Player_HudToggle = 1;` | `[] call RS_PLYR_fnc_TogglePlayerHud;` |

@@ -48,7 +48,7 @@ if (_var_SAEF_CivilianPresence_Enabled) exitWith
 	[("SAEF_CivilianPresence_CustomLocations" call CBA_settings_fnc_get)] params [["_var_SAEF_CivilianPresence_CustomLocations", "", ["STRING"]]];
 	[("SAEF_CivilianPresence_MaxUnitCount" call CBA_settings_fnc_get)] params [["_var_SAEF_CivilianPresence_MaxUnitCount", 24, [0]]];
 	[("SAEF_CivilianPresence_MaxTotalUnitCount" call CBA_settings_fnc_get)] params [["_var_SAEF_CivilianPresence_MaxTotalUnitCount", 48, [0]]];
-	[("SAEF_CivilianPresence_ExecutionLocality" call CBA_settings_fnc_get)] params [["_var_SAEF_CivilianPresence_ExecutionLocality", "HC1", ["STRING"]]];
+	[("SAEF_CivilianPresence_ExecutionLocality" call CBA_settings_fnc_get)] params [["_var_SAEF_CivilianPresence_ExecutionLocality", "<any>", ["STRING"]]];
 
 	// Notify that we've launched
 	[
