@@ -211,50 +211,31 @@ if (_activated) then
 	_vehicle = (_vehicles select 1) select 0;
 	_object = (_objects select 1) select 0;
 
-	// Get ourselves a safe vehicle varname
-	private
-	[
-		"_vehString",
-		"_objString",
-		"_vehVarNameSeed",
-		"_notFound",
-		"_control"
-	];
+	// Get ourselves a safe vehicle varname: free as a variable (Eden names are global variables) and as any
+	// object's vehicleVarName, for both the vehicle and its pad. Modules run one at a time through the queue,
+	// so this only has to avoid names that already exist.
+	private _isTaken = {
+		params ["_name"];
+		!(isNil _name) || {((allMissionObjects "") findIf {(vehicleVarName _x) == _name}) >= 0}
+	};
 
-	_vehString = "";
-	_vehVarNameSeed = "saef_vehicle";
-	_notFound = true;
-	_control = 1;
+	private _vehString = "";
+	private _control = 1;
 
-	while {_notFound} do
+	while {_vehString == ""} do
 	{
-		private
-		[
-			"_newVarName",
-			"_found"
-		];
+		private _candidate = format ["saef_vehicle_%1", _control];
 
-		_newVarName = (format ["%1_%2", _vehVarNameSeed, _control]);
-		_found = false;
-
+		if (!([_candidate] call _isTaken) && {!([format ["%1_pad", _candidate]] call _isTaken)}) then
 		{
-			if ((vehicleVarName _x) == _newVarName) then
-			{
-				_found = true;
-			};
-		} forEach vehicles;
-
-		if (!_found) exitWith
-		{
-			_notFound = false;
-			_vehString = _newVarName;
+			_vehString = _candidate;
 		};
 
 		_control = _control + 1;
 	};
 
 	// Once we have our vehicle var name, we can set it
-	_objString = (format ["%1_pad", _vehString]);
+	private _objString = (format ["%1_pad", _vehString]);
 
 	// Re-set the vehicle varname
 	["GlobalRename", [_vehicle, _vehString]] call SAEF_VEH_fnc_RnR;
