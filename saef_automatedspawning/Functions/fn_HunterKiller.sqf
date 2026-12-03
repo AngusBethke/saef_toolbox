@@ -272,7 +272,7 @@ if (_count > 0) then
 
 	// Run custom scripts against the group
 	{
-		[_group] execVM _x;
+		["Spawn", [_x, [_group]]] call RS_fnc_MissionScript;
 	} forEach _customScripts;
 };
 

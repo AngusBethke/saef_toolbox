@@ -172,7 +172,7 @@ if (toUpper _type == "EXECUTER") exitWith
 			// Run the message
 			if ([".SQF", toUpper(_script)] call BIS_fnc_InString) then
 			{
-				_handle = _params execVM _script;
+				_handle = ["Spawn", [_script, _params]] call RS_fnc_MissionScript;
 
 				// Wait for message completion
 				waitUntil {

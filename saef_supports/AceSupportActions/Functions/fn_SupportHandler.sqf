@@ -90,7 +90,7 @@ if (toUpper _type == "PLAYER") exitWith
 
 			_params = [_vehicle] + _params;
 
-			_params execVM _script;
+			["Spawn", [_script, _params]] call RS_fnc_MissionScript;
 		} forEach _scripts;
 
 		// Get the callsign
@@ -186,7 +186,7 @@ if (toUpper _type == "SERVER") exitWith
 			// Give the AI the pilot loadout if we have one
 			if (_pilotLoadout != "") then
 			{
-				[_pilot] execVM _pilotLoadout;
+				["Spawn", [_pilotLoadout, [_pilot]]] call RS_fnc_MissionScript;
 			};
 
 			// Setup the vehicle and pilot to be deleted

@@ -472,7 +472,7 @@ if (toUpper _type == "REARM") exitWith
 					_params = [_vehicle] + _params;
 
 					// Execute the script
-					_params execVM _script;
+					["Spawn", [_script, _params]] call RS_fnc_MissionScript;
 				} forEach _additionalScripts;
 			};
 
@@ -561,7 +561,7 @@ if (toUpper _type == "RESPAWN") exitWith
 				_params = [_vehicle] + _params;
 
 				// Execute the script
-				_params execVM _script;
+				["Spawn", [_script, _params]] call RS_fnc_MissionScript;
 			} forEach _additionalScripts;
 		};
 
@@ -655,7 +655,7 @@ if (toUpper _type == "SETUP") exitWith
 				_params = [_vehicle] + _params;
 
 				// Execute the script
-				_params execVM _script;
+				["Spawn", [_script, _params]] call RS_fnc_MissionScript;
 			} forEach _additionalScripts;
 		};
 

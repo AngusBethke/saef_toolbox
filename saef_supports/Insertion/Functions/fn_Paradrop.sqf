@@ -74,7 +74,7 @@ if (toUpper _type == "CARGO") exitWith
 				"_script"
 			];
 
-			([_cargoItem] + _scriptParams) execVM _script;
+			["Spawn", [_script, ([_cargoItem] + _scriptParams)]] call RS_fnc_MissionScript;
 
 		} forEach _additionalScripts;
 

@@ -62,7 +62,7 @@ if (isServer && hasInterface) then
 		_x params ["_unit"];
 		if (_unit != player) then
 		{
-			private _scriptHandle = [_unit] execVM "Loadouts\Core.sqf";
+			private _scriptHandle = ["Spawn", ["Loadouts\Core.sqf", [_unit]]] call RS_fnc_MissionScript;
 			waitUntil {
 				sleep 0.1;
 				((scriptDone _scriptHandle) || (isNull _scriptHandle))
@@ -74,7 +74,7 @@ if (isServer && hasInterface) then
 // Execute the loadout
 if (["Player_Loadout"] call SAEF_FMW_fnc_Enabled) then
 {
-	[player] execVM "Loadouts\Core.sqf";
+	["Spawn", ["Loadouts\Core.sqf", [player]]] call RS_fnc_MissionScript;
 };
 
 // Toolbox

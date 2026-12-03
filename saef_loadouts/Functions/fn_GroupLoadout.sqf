@@ -20,5 +20,5 @@ params
 {
 	_x params ["_unit"];
 
-	[_unit] execVM "Loadouts\Core.sqf";
+	["Spawn", ["Loadouts\Core.sqf", [_unit]]] call RS_fnc_MissionScript;
 } forEach (units _group);
