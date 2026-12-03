@@ -44,7 +44,8 @@ if (toUpper _type == "INSERTION") exitWith
 			"_deploymentLocationName",
 			["_repeatInsertion", false],
 			["_allowDamage", true],
-			["_flightHeight", 30]
+			["_flightHeight", 30],
+			["_mode", "AUTO", [""]]		// "AUTO": fast-rope when the helicopter can take FRIES, else land; "LAND"; "FASTROPE"
 		];
 
 		// Is this a helicopter
@@ -70,6 +71,17 @@ if (toUpper _type == "INSERTION") exitWith
 			{
 				["SAEF Helicopter Insertion", 2, (format ["Cannot equip vehicle [%1] with FRIES", _vehicle])] call RS_fnc_LoggingHelper;
 			};
+		};
+
+		// The mission can ask for a landing even where fast-roping is possible
+		if (toUpper _mode == "LAND") then
+		{
+			_canDeployFastRope = false;
+		};
+
+		if ((toUpper _mode == "FASTROPE") && !_canDeployFastRope) then
+		{
+			["SAEF Helicopter Insertion", 2, (format ["Vehicle [%1] can't fast-rope (no FRIES), it will land instead", _vehicle])] call RS_fnc_LoggingHelper;
 		};
 
 		// Crew the vehicle
@@ -476,7 +488,8 @@ if (toUpper _type == "HANDLERECURSION") exitWith
 			"_deploymentLocationName",
 			["_repeatInsertion", false],
 			["_allowDamage", true],
-			["_flightHeight", 30]
+			["_flightHeight", 30],
+			["_mode", "AUTO", [""]]
 		];
 
 		private
@@ -499,7 +512,7 @@ if (toUpper _type == "HANDLERECURSION") exitWith
 		}
 		else
 		{
-			_landingPad = (call compile _landingPadName);
+			_landingPad = (missionNamespace getVariable [_landingPadName, objNull]);
 			_landingPad setPos _startPosition;
 		};
 
@@ -652,7 +665,7 @@ if (toUpper _type == "WAYPOINTS") exitWith
 
 		if (isNil _waypointObjectString) exitWith
 		{
-			["SAEF Helicopter Insertion", 4, (format ["Object [%1] does not exist! Cannot generate waypoints!", _waypointObjectString])] call RS_fnc_LoggingHelper;
+			["SAEF Helicopter Insertion", 1, (format ["Object [%1] does not exist! Cannot generate waypoints!", _waypointObjectString])] call RS_fnc_LoggingHelper;
 		};
 
 		private
@@ -661,7 +674,7 @@ if (toUpper _type == "WAYPOINTS") exitWith
 			"_waypoints"
 		];
 
-		_waypointObject = (call compile _waypointObjectString);
+		_waypointObject = missionNamespace getVariable [_waypointObjectString, objNull];
 		_waypoints =
 		[
 			[
@@ -779,17 +792,17 @@ if (toUpper _type == "WAYPOINTS") exitWith
 						"_landingPad"
 					];
 
-					_landingPad = (call compile _landingPadName);
+					_landingPad = (missionNamespace getVariable [_landingPadName, objNull]);
 					_landingPad setPos [(_position select 0), (_position select 1), _height];
 				};
 
 				if (_canDeployFastRope) then
 				{
-					["HandleFastRope", [_vehicle, _position, _maybeNotPilot, (call compile _landingPadName)]] spawn SAEF_ASA_INS_fnc_Helicopter;
+					["HandleFastRope", [_vehicle, _position, _maybeNotPilot, (missionNamespace getVariable [_landingPadName, objNull])]] spawn SAEF_ASA_INS_fnc_Helicopter;
 				}
 				else
 				{
-					["HandleLanding", [_vehicle, _position, _maybeNotPilot, (call compile _landingPadName)]] spawn SAEF_ASA_INS_fnc_Helicopter;
+					["HandleLanding", [_vehicle, _position, _maybeNotPilot, (missionNamespace getVariable [_landingPadName, objNull])]] spawn SAEF_ASA_INS_fnc_Helicopter;
 				};
 			}
 			else
