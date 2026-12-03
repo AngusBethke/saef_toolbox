@@ -47,6 +47,12 @@ if (["Server_Weather"] call SAEF_FMW_fnc_Enabled) then
 	[] spawn SAEF_ENV_fnc_WeatherHandler;
 };
 
+// The Rift (optional)
+if (["Rift", 0] call SAEF_FMW_fnc_Enabled) then
+{
+	["Init"] call SAEF_RIFT_fnc_Rift;
+};
+
 // WW2 ambient voices (optional)
 if (["Server_AmbientVoices", 0] call SAEF_FMW_fnc_Enabled) then
 {

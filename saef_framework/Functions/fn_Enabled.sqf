@@ -15,6 +15,7 @@
 				Respawn_Loadout, Respawn_Respawn
 		Optional (default 0):
 				Player_HudToggle		ACE self-action under Tools to hide and restore the HUD
+				Rift					The Rift (SAEF_RIFT_fnc_Rift): started on the server and every player
 				Server_AmbientVoices	WW2 ambient voice lines near players (SAEF_AB_fnc_Voices); also set
 										SAEF_FMW_AmbientVoices_Faction = "us";	// "us", "uk", "ger", "rus" or "jap"
 										SAEF_FMW_AmbientVoices_Interval = 120;	// seconds between lines, at least 30

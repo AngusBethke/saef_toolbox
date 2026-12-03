@@ -89,6 +89,12 @@ if (["Player_SupportActions"] call SAEF_FMW_fnc_Enabled) then
 	[] call SAEF_ASA_fnc_InitPlayer;
 };
 
+// The Rift (optional)
+if (["Rift", 0] call SAEF_FMW_fnc_Enabled) then
+{
+	["Init"] call SAEF_RIFT_fnc_Rift;
+};
+
 // HUD toggle (optional)
 if (["Player_HudToggle", 0] call SAEF_FMW_fnc_Enabled) then
 {
