@@ -20,8 +20,8 @@
 		Each patch of territory becomes one closed POLYLINE marker; each fill line is a two-point
 		POLYLINE drawn fainter. Polyline width is fixed by the engine.
 
-		Clearances (in grid steps, 50 m at the default size): 3 from AO markers, 2 from other sides'
-		regions (so neighbouring lines never touch), and fill lines stop 2 inside the edge.
+		Clearances are fixed in metres, whatever the size: 150 m from AO markers, 100 m from other
+		sides' regions (so neighbouring lines never touch), and fill lines stop 50 m inside the edge.
 
 	How to Call:
 		(["Find", [50, 200]] call SAEF_SH_fnc_TerritoryFrontLine) params ["_lines", "_hatches"];	// server
@@ -337,7 +337,12 @@ if (toUpper _type == "FIND") exitWith
 {
 	_params params [["_step", 50, [0]], ["_hatchSpacing", 200, [0]]];
 
-	private _field = ["SampleField", [_step, _step * 3, _step * 2]] call SAEF_SH_fnc_TerritoryFrontLine;
+	// Fixed in metres so a coarser sample step doesn't widen the gaps
+	private _aoClearance = 150;
+	private _sideGap = 100;
+	private _hatchPadding = 50;
+
+	private _field = ["SampleField", [_step, _aoClearance, _sideGap]] call SAEF_SH_fnc_TerritoryFrontLine;
 	private _roundPoints = { _this apply { [round (_x select 0), round (_x select 1)] } };
 	private _lines = [];
 	private _hatches = [];
@@ -354,8 +359,7 @@ if (toUpper _type == "FIND") exitWith
 
 		if (_hatchSpacing > 0) then
 		{
-			private _padding = _step * 2;
-			private _segments = ["HatchLines", [_field, _sideIndex, _hatchSpacing, _padding]]
+			private _segments = ["HatchLines", [_field, _sideIndex, _hatchSpacing, _hatchPadding]]
 				call SAEF_SH_fnc_TerritoryFrontLine;
 			{ _hatches pushBack [_sideIndex, _x call _roundPoints] } forEach _segments;
 		};
