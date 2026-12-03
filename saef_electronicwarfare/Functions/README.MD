@@ -77,7 +77,9 @@ seconds, cluster size and minutes, warning strikes, cooldown) and the optional-t
 
 - Drones fly on the engine's own waypoints. Each drone's logic runs on a timer (every 0.5 to 2 seconds), not every
   frame, and only on the machine that owns it.
-- The final dive is handed to the engine's missile guidance (`setMissileTarget`), so a slow frame cannot make it
-  miss. Only the fallback steering and interceptors run per frame, and only for a few seconds.
+- The final dive is offered to the engine's missile guidance (`setMissileTarget`). Where the engine refuses it (it
+  refuses scripted munitions on the current build), the munition is steered every frame for its last seconds, with
+  an arrival radius that grows with frame time so a slow frame cannot carry it past. Only that steering and
+  interceptors run per frame, and only for a few seconds.
 - Jammers and air-defence sites are short lists broadcast when they change; clients check distance against them.
 - Launches stop while the owning machine is under the load-guard FPS, and each side has a cap per drone kind.

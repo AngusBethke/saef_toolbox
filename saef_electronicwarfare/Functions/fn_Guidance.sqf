@@ -16,12 +16,12 @@
 	Description:
 		Two ways to put something on a target without depending on the frame rate:
 
-		- Missile: creates a munition and hands it to the engine's own guidance with setMissileTarget (an object) or
-		  setMissileTargetPos (a position). The engine homes at full rate. If the engine refuses the target, it falls
-		  back to Steer.
+		- Missile: creates a munition and, for an object target, hands it to the engine's own guidance with
+		  setMissileTarget, so the engine homes at full rate. A position target, or an object the engine refuses (it
+		  refused scripted munitions in server tests), is flown with Steer.
 		- Steer: sets the object's velocity towards the target every frame, for a few seconds at most. The engine moves
 		  it smoothly between ticks, and the arrival radius grows with speed times the last frame's length, so a slow
-		  frame cannot carry it past the target. Used only for the short final seconds of an attack.
+		  frame cannot carry it past the target. Used for the last seconds of a dive and for scripted strikes.
 
 		Both run where they are called; the munition or object must be local there.
 
@@ -48,13 +48,13 @@ if (toUpper _type == "MISSILE") exitWith
 	_missile setVectorDirAndUp [_direction, ["Up", [_direction]] call SAEF_EW_fnc_Guidance];
 	_missile setVelocity (_direction vectorMultiply _speed);
 
-	private _locked = if (_target isEqualType objNull) then
+	// The engine can home on an object. setMissileTargetPos returns nothing on the current build, so whether it took
+	// can't be told: a position target is always steered.
+	private _locked = false;
+	if (_target isEqualType objNull) then
 	{
-		_missile setMissileTarget _target
-	}
-	else
-	{
-		_missile setMissileTargetPos (ASLToATL _target)
+		_locked = _missile setMissileTarget _target;
+		if (isNil "_locked") then { _locked = false; };
 	};
 
 	if !(_locked isEqualTo true) then
