@@ -124,13 +124,16 @@ if (toUpper _type == "MARKERAREA") exitWith
 	{
 		((_marker get3DENAttribute "position") param [0, [0, 0, 0]]) params ["_markerX", "_markerY"];
 		((_marker get3DENAttribute "size2") param [0, [0, 0]]) params ["_halfA", "_halfB"];
-		private _shape = (_marker get3DENAttribute "markerType") param [0, ""];
+		// Eden reports the shape as a number (0 rectangle, 1 ellipse); accept the class name too
+		private _shape = (_marker get3DENAttribute "markerType") param [0, -1];
+		private _isRectangle = (_shape isEqualTo 0)
+			|| { (_shape isEqualType "") && { (toUpper _shape) == "RECTANGLE" } };
 		[
 			[_markerX, _markerY, 0],
 			abs _halfA,
 			abs _halfB,
 			(_marker get3DENAttribute "rotation") param [0, 0],
-			(toUpper _shape) == "RECTANGLE"
+			_isRectangle
 		]
 	};
 

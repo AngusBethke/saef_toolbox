@@ -134,7 +134,7 @@ if (toUpper _type == "BAKE") exitWith
 				private _position = (["Centre", [_q, _r, _size, _flatTop]] call SAEF_SH_fnc_TerritoryHex) + [0];
 
 				private _marker = create3DENEntity ["Marker", "", _position];
-				_marker set3DENAttribute ["markerType", "ELLIPSE"];	// Eden's shape attribute is ICON/ELLIPSE/RECTANGLE
+				_marker set3DENAttribute ["markerType", 1];	// Eden reads this back as a number: 0 rectangle, 1 ellipse
 				_marker set3DENAttribute ["size2", [-_size, -_size]];
 				_marker set3DENAttribute ["rotation", ["Direction", [_flatTop]] call SAEF_SH_fnc_TerritoryHex];
 				_marker set3DENAttribute ["brush", _brush];
