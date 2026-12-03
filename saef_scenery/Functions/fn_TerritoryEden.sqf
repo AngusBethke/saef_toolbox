@@ -69,7 +69,8 @@ if (toUpper _type == "GETMISSIONCONFIG") exitWith
 	-----------
 
 	Deletes every "SAEF Territory" layer and what it holds, plus any saef_sh_territory_ marker left
-	outside it (setting "markerName" adds a blank copy instead of renaming, as an earlier build did).
+	outside it (an earlier build renamed markers before setting their other attributes, which left
+	blank copies outside the layer).
 */
 if (toUpper _type == "CLEAR") exitWith
 {
@@ -145,7 +146,7 @@ if (toUpper _type == "BAKE") exitWith
 				_marker set3DENAttribute ["alpha", ["Alpha", [_q, _r, _varyAlpha]] call SAEF_SH_fnc_TerritoryHex];
 				_marker set3DENLayer _layer;
 				// Last: the marker is addressed by its name, so the old one stops working after this
-				_marker set3DENAttribute ["Name", format ["saef_sh_territory_hex_%1_%2", _q, _r]];
+				_marker set3DENAttribute ["markerName", format ["saef_sh_territory_hex_%1_%2", _q, _r]];
 				_logicPosition = _position;
 			} forEach (["Find"] call SAEF_SH_fnc_TerritoryHex);
 		};
