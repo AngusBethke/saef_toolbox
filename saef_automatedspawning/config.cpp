@@ -14,6 +14,7 @@ class CfgPatches
 			,"SAEF_ModuleSpawnAreaConfigLightVehicles"
 			,"SAEF_ModuleSpawnAreaConfigHeavyVehicles"
 			,"SAEF_ModuleSpawnAreaConfigParaVehicles"
+			,"SAEF_ModuleSpawnDroneTeam"
 		};
 		weapons[]={};
 		author="Rabid Squirrel";
@@ -24,6 +25,7 @@ class CfgPatches
 			"SAEF_TOOLBOX_PLAYER",
 			"SAEF_TOOLBOX_MESSAGEQUEUE",
 			"SAEF_TOOLBOX_DIAGNOSTICS",
+			"SAEF_TOOLBOX_ELECTRONICWARFARE",
 			"A3_Modules_F"
 		};
 	};
@@ -54,6 +56,7 @@ class CfgFunctions
 			class ModuleSpawnArea {};
 			class ModuleSpawnAreaConfigCore {};
 			class ModuleSpawnAreaVehicle {};
+			class ModuleSpawnDroneTeam {};
 			class ModuleSpawnHunterKiller {};
 			class ModuleSpawnHunterKillerPosition {};
 			class Persistence {};
@@ -729,6 +732,98 @@ class CfgVehicles
 				optional = 0;
 				duplicate = 0;
 			};
+		};
+	};
+
+	class SAEF_ModuleSpawnDroneTeam: Module_F
+	{
+		scope = 2;
+		scopeCurator = 0;
+		displayName = "AI Spawn Drone Operator Team";
+		category = "SAEF_Modules";
+
+		function = "SAEF_AS_fnc_ModuleSpawnDroneTeam";
+		functionPriority = 1;
+		isGlobal = 0;
+		isTriggerActivated = 1;
+		isDisposable = 1;
+		is3DEN = 0;
+
+		class Attributes: AttributesBase
+		{
+			class Tag: Edit
+			{
+				property = "SAEF_ModuleSpawnDroneTeam_Tag";
+				displayName = "Spawn Tag";
+				tooltip = "Tag to create the team under, this will correspond to your mission configuration";
+				defaultValue = "(((missionNamespace getVariable [""SAEF_AreaMarkerTags"", [[""tag""]]]) select 0) select 0)";
+			};
+			class Kind: Combo
+			{
+				property = "SAEF_ModuleSpawnDroneTeam_Kind";
+				displayName = "Drone";
+				tooltip = "What the team flies";
+				typeName = "STRING";
+				defaultValue = """FPV""";
+				class Values
+				{
+					class Spotter	{ name = "Spotter (ISR)";		value = "SPOTTER"; };
+					class Fpv		{ name = "FPV attack";			value = "FPV"; };
+					class Grenade	{ name = "Grenade drop";		value = "GRENADE"; };
+					class Loiter	{ name = "Loitering munition";	value = "LOITER"; };
+				};
+			};
+			class Count: Edit
+			{
+				property = "SAEF_ModuleSpawnDroneTeam_Count";
+				displayName = "Team size";
+				typeName = "NUMBER";
+				defaultValue = "3";
+			};
+			class Activation: Edit
+			{
+				property = "SAEF_ModuleSpawnDroneTeam_Activation";
+				displayName = "Activation distance (m)";
+				tooltip = "The team spawns when a player comes this close";
+				typeName = "NUMBER";
+				defaultValue = "2000";
+			};
+			class Interval: Edit
+			{
+				property = "SAEF_ModuleSpawnDroneTeam_Interval";
+				displayName = "Launch interval (s)";
+				typeName = "NUMBER";
+				defaultValue = "120";
+			};
+			class Stock: Edit
+			{
+				property = "SAEF_ModuleSpawnDroneTeam_Stock";
+				displayName = "Stock";
+				tooltip = "How many drones the team launches in total (-1 for no limit)";
+				typeName = "NUMBER";
+				defaultValue = "-1";
+			};
+			class Relocate: Edit
+			{
+				property = "SAEF_ModuleSpawnDroneTeam_Relocate";
+				displayName = "Move after launch (m)";
+				tooltip = "How far the team moves after each launch (0 stays put)";
+				typeName = "NUMBER";
+				defaultValue = "300";
+			};
+			class Fibre: Checkbox
+			{
+				property = "SAEF_ModuleSpawnDroneTeam_Fibre";
+				displayName = "Fibre-optic";
+				tooltip = "Fibre-optic drones ignore jammers";
+				defaultValue = "false";
+			};
+			class ModuleDescription: ModuleDescription{};
+		};
+
+		class ModuleDescription: ModuleDescription
+		{
+			description = "Spawns an enemy drone operator team here when players come near. The team launches drones until it is killed (needs saef_electronicwarfare)";
 		};
 	};
 };
