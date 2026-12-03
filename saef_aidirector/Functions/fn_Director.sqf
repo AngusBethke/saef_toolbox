@@ -41,7 +41,8 @@ if (toUpper(_type) == "HANDLE") exitWith
 			"_recDifficulty"
 		];
 
-		(["GetOverallStatusFactor", [true]] call SAEF_AID_fnc_Player) params
+		// The status JSON is only built when INFO is logged
+		(["GetOverallStatusFactor", [((missionNamespace getVariable ["RS_Global_LogLevel", 2]) >= 3)]] call SAEF_AID_fnc_Player) params
 		[
 			"_statusFactor",
 			["_jsonResult", ""]
