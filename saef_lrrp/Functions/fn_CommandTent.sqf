@@ -122,11 +122,9 @@ if (toUpper(_type) == "DEPLOY") exitWith
 	// Move respawn point
 	(missionNamespace getVariable ["SAEF_LRRP_CommandTent_Marker", "respawn"]) setMarkerPos (getPos _commandTent);
 
-	// Add actions
-	["RETRIEVE_ACTION_GLOBAL", [_commandTent]] call SAEF_LRRP_fnc_CommandTent;
-	["RETURN_BERGEN_ACTION_GLOBAL", [_commandTent]] call SAEF_LRRP_fnc_CommandTent;
-	["LOADOUT_ACTION_GLOBAL", [_commandTent]] call SAEF_LRRP_fnc_CommandTent;
-	["SUPPORTS_ACTION_GLOBAL", [_commandTent]] call SAEF_LRRP_fnc_CommandTent;
+	// Add actions on every machine, and for late joiners while the tent exists (one remote call keyed to the
+	// tent, so its JIP entry goes when the tent is packed up)
+	["ACTIONS_LOCAL", [_commandTent]] remoteExecCall ["SAEF_LRRP_fnc_CommandTent", 0, _commandTent];
 
 	// Persistence
 	["PERSIST_SERVER", [(getPos _commandTent), (getDir _commandTent), _bergenCount]] call SAEF_LRRP_fnc_CommandTent;
@@ -213,56 +211,24 @@ if (toUpper(_type) == "MARKER") exitWith
 };
 
 /*
-	----------------------------
-	-- RETRIEVE_ACTION_GLOBAL --
-	----------------------------
+	-------------------
+	-- ACTIONS_LOCAL --
+	-------------------
 
-	This method is a global caller for the RETRIEVE_ACTION method
+	Adds the command tent's actions on this machine: retrieve a bergen, return a bergen, the loadout actions
+	and the mobile support object. Called on every machine (and late joiners) by the tent's set-up.
 */
-if (toUpper(_type) == "RETRIEVE_ACTION_GLOBAL") exitWith 
-{
-	["RETRIEVE_ACTION", _params] remoteExecCall ["SAEF_LRRP_fnc_CommandTent", 0, true];
-};
-
-/*
-	---------------------------------
-	-- RETURN_BERGEN_ACTION_GLOBAL --
-	---------------------------------
-
-	This method is a global caller for the RETRIEVE_ACTION method
-*/
-if (toUpper(_type) == "RETURN_BERGEN_ACTION_GLOBAL") exitWith 
-{
-	["RETURN_BERGEN_ACTION", _params] remoteExecCall ["SAEF_LRRP_fnc_CommandTent", 0, true];
-};
-
-/*
-	---------------------------
-	-- LOADOUT_ACTION_GLOBAL --
-	---------------------------
-
-	This method is a global caller to the loadout function to add all of the loadout actions to the command tent
-*/
-if (toUpper(_type) == "LOADOUT_ACTION_GLOBAL") exitWith 
-{
-	["INIT", _params] remoteExecCall ["SAEF_LRRP_fnc_Loadout", 0, true];
-};
-
-/*
-	---------------------------
-	-- SUPPORTS_ACTION_GLOBAL --
-	---------------------------
-
-	This method is a global caller to the ace supports toolbox to add the option to get a mobile supports object
-*/
-if (toUpper(_type) == "SUPPORTS_ACTION_GLOBAL") exitWith 
+if (toUpper(_type) == "ACTIONS_LOCAL") exitWith 
 {
 	_params params
 	[
 		"_commandTent"
 	];
 
-	["GetAction", _commandTent] remoteExecCall ["SAEF_ASA_fnc_MobileSupportObject", 0, true];
+	["RETRIEVE_ACTION", _params] call SAEF_LRRP_fnc_CommandTent;
+	["RETURN_BERGEN_ACTION", _params] call SAEF_LRRP_fnc_CommandTent;
+	["INIT", _params] call SAEF_LRRP_fnc_Loadout;
+	["GetAction", _commandTent] call SAEF_ASA_fnc_MobileSupportObject;
 };
 
 /*

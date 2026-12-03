@@ -107,7 +107,7 @@ if (toUpper _type == "CREATEUNIT") exitWith
 		        _unit setUnitLoadout (getUnitloadout (configFile >> "Cfgvehicles" >> _customClass));
 
 		        ([_unit, _customClass] call RS_CP_fnc_GetCompatiblefacesfromConfig) params ["_face", "_voice"];
-		        [_unit, _face, _voice] remoteExecCall ["BIS_fnc_setIdentity", 0, true];
+		        [_unit, _face, _voice] remoteExecCall ["BIS_fnc_setIdentity", 0, _unit];
 		    };
 		};
 

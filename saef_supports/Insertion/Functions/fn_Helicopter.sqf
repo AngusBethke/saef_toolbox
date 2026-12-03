@@ -119,7 +119,7 @@ if (toUpper _type == "INSERTION") exitWith
 		};
 
 		// Add the handlers for starting the insertion
-		["AddAction", [_vehicle, _deploymentLocationName]] remoteExecCall ["SAEF_ASA_INS_fnc_Helicopter", 0, true];
+		["AddAction", [_vehicle, _deploymentLocationName]] remoteExecCall ["SAEF_ASA_INS_fnc_Helicopter", 0, _vehicle];
 		["WaitForStart", [_vehicle, _waypointObjectString, _maybeNotPilot, _canDeployFastRope]] spawn SAEF_ASA_INS_fnc_Helicopter;
 		["EnsureDoorsAreOpen", [_vehicle]] spawn SAEF_ASA_INS_fnc_Helicopter;
 

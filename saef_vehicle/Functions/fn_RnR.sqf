@@ -256,7 +256,7 @@ if (toUpper _type == "GLOBALRENAME") exitWith
 		// Recursive call that will globally execute this function if the parameter is not set
 		if (!_isGlobal) then
 		{
-			["GlobalRename", [_vehicle, _vehVarName, true]] remoteExecCall ["SAEF_VEH_fnc_RnR", 0, true];
+			["GlobalRename", [_vehicle, _vehVarName, true]] remoteExecCall ["SAEF_VEH_fnc_RnR", 0, _vehicle];
 		};
 	};
 };
@@ -536,7 +536,7 @@ if (toUpper _type == "RESPAWN") exitWith
 			// Reset the variable name
 			_vehVarName = vehicleVarName _vehicle;
 			_vehicle setVehicleVarName "";
-			[_vehicle, ""] remoteExecCall ["setVehicleVarName", 0, true];
+			[_vehicle, ""] remoteExecCall ["setVehicleVarName", 0, _vehicle];
 
 			sleep 5;
 		};
