@@ -64,36 +64,9 @@ switch toUpper(_target) do
 			["Enqueue", ["RS_MQ_QueueCreator", [_queueName, _distributedQueueEvaluationFunctions], "RS_MQ_fnc_DistributedHandler"]] call RS_MQ_fnc_Message;
 		};
 
-		// Create a queue for the server (as a fallback for the distributed handler)
+		// Create a queue for the server (as a fallback for the distributed handler). The distributed handler
+		// creates each headless client's queue the first time it sees that client connected.
 		[(format ["%1_Server", _queueName])] call RS_MQ_fnc_CreateQueue;
-
-		// Create queues for all the connected headless clients
-		private
-		[
-			"_targets"
-		];
-
-		_targets = [];
-		{
-			_x params ["_headlessClient"];
-
-			if (isPlayer _headlessClient) then
-			{
-				private
-				[
-					"_headlessQueueName"
-				];
-
-				_headlessQueueName = (format ["%1_%2", _queueName, (vehicleVarName _headlessClient)]);
-
-				[_headlessQueueName, (vehicleVarName _headlessClient), false] call RS_MQ_fnc_CreateQueue;
-
-				_targets pushBack (vehicleVarName _headlessClient);
-			};
-		} forEach (entities "HeadlessClient_F");
-
-		// Register the targets for this queue
-		missionNamespace setVariable [(format ["%1_Targets", _queueName]), _targets, true];
 	};
 	case "":
 	{
