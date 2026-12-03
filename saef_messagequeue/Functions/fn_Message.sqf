@@ -90,7 +90,7 @@ if (toUpper _type == "ENQUEUE") exitWith
 		];
 
 		// Need to update via our update function to correctly distribute
-		if (_target != objNull) then
+		if (!isNull _target) then
 		{
 			[_target, (_params select _evaluationParameterIndex)] call _updateFunction;
 		};

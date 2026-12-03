@@ -246,7 +246,7 @@ switch _mode do {
 
 		_hPad = _logic getVariable ["LocalPad", objNull];
 
-		if (_hPad != objNull) then
+		if (!isNull _hPad) then
 		{
 			deleteVehicle _hPad;
 		};

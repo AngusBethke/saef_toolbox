@@ -45,7 +45,7 @@ if (!(missionNamespace getVariable [_activeVar, false])) then
 		_vehicle = missionNamespace getVariable [_activeVar_Vehicle, objNull];
 		_control = _control + 1;
 
-		((_vehicle != objNull) || (_control >= 100))
+		((!isNull _vehicle) || (_control >= 100))
 	};
 };
 
@@ -53,7 +53,7 @@ sleep 5;
 
 _vehicle = missionNamespace getVariable [_activeVar_Vehicle, objNull];
 
-if ((_vehicle == objNull) || (isNull _vehicle)) exitWith
+if (isNull _vehicle) exitWith
 {
 	["SAEF Handle Insertion", 1, format ["Vehicle is NULL! Params: %1", _this]] call RS_fnc_LoggingHelper;
 };

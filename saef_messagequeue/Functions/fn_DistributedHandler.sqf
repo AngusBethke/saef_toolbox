@@ -172,7 +172,7 @@ while {missionNamespace getVariable [_queueProcessVariable, false]} do
 						["_variable", ""]
 					];
 
-					if (_target != objNull) then
+					if (!isNull _target) then
 					{
 						private
 						[

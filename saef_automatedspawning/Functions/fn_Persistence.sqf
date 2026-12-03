@@ -93,7 +93,7 @@ _groupCount = 0;
 	};
 	
 	// We don't need to do this if the group is null, or they are actively hunting
-	if ((_group != grpNull) && !(_group getVariable ["RS_DS_HunterKiller_Active", false])) then
+	if ((!isNull _group) && !(_group getVariable ["RS_DS_HunterKiller_Active", false])) then
 	{
 		{
 			if ((vehicle _x) != _x) then
