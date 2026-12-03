@@ -50,7 +50,7 @@ if (toUpper _type == "SETCONFIG") exitWith
 	_params params
 	[
 		["_style", "HEX", [""]],		// "HEX" (modern) or "FRONTLINE" (historic)
-		["_size", 250, [0]],			// hex corner radius in metres; FRONTLINE samples every fifth of this
+		["_size", 250, [0]],			// HEX: hex corner radius; FRONTLINE: corner rounding radius (metres)
 		["_flatTop", true, [true]],		// flat hex edges at top and bottom
 		["_brush", "DiagGrid", [""]],	// hex marker brush
 		["_varyAlpha", true, [true]],	// alternate hex opacity so neighbouring hexes stay distinct
@@ -159,7 +159,7 @@ if (toUpper _type == "START") exitWith
 
 	if (_style == "FRONTLINE") exitWith
 	{
-		(["Find", [_size / 5, _hatchSpacing]] call SAEF_SH_fnc_TerritoryFrontLine) params ["_lines", "_hatches"];
+		(["Find", [_size, _hatchSpacing]] call SAEF_SH_fnc_TerritoryFrontLine) params ["_lines", "_hatches"];
 		[_scriptTag, 3, ["[START] Sending %1 front lines and %2 fill lines", count _lines, count _hatches]]
 			call RS_fnc_LoggingHelper;
 		["Draw", [_lines, _hatches]] remoteExec ["SAEF_SH_fnc_TerritoryFrontLine", 0, "SAEF_SH_Territory_Draw"];

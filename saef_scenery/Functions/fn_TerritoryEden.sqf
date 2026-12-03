@@ -118,7 +118,7 @@ if (toUpper _type == "BAKE") exitWith
 
 		if (_style == "FRONTLINE") then
 		{
-			private _frontLines = ["Find", [_size / 5, _hatchSpacing]] call SAEF_SH_fnc_TerritoryFrontLine;
+			private _frontLines = ["Find", [_size, _hatchSpacing]] call SAEF_SH_fnc_TerritoryFrontLine;
 			// Concatenation rather than format, which caps its output length
 			_initLines pushBack ('["Draw", ' + (str _frontLines) + '] call SAEF_SH_fnc_TerritoryFrontLine;');
 

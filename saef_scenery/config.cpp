@@ -42,7 +42,7 @@ class CfgFunctions
 			file = "saef_scenery\Functions";
 			class Territory {};				// SetConfig, GetConfig, Sides, MarkersNamed, MarkerArea, Start, HideSourceMarkers
 			class TerritoryHex {};			// Centre, Corners, TestPoints, Candidates, Find, Draw, Direction, Alpha
-			class TerritoryFrontLine {};	// SampleField, ContourLoops, Smooth, HatchLines, Find, Draw
+			class TerritoryFrontLine {};	// Context, AreaDistance, FieldValues, SampleField, ContourLoops, Smooth, Project, Simplify, HatchLines, Find, Draw
 			class TerritoryEden {};			// GetMissionConfig, Clear, Bake
 		};
 	};
