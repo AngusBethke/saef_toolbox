@@ -189,8 +189,8 @@ if (toUpper(_type) == "ADD") exitWith
 	// Increment the tracked value
 	_trackedValue = _trackedValue + _value;
 
-	// Set the tracked variable
-	missionNamespace setVariable [_trackedVariable, _trackedValue, true];
+	// Set the tracked variable (server-local: only the server's director reads it)
+	missionNamespace setVariable [_trackedVariable, _trackedValue];
 };
 
 /*
@@ -217,8 +217,8 @@ if (toUpper(_type) == "SET") exitWith
 	// Increment the tracked value
 	_trackedValue = _value;
 
-	// Set the tracked variable
-	missionNamespace setVariable [_trackedVariable, _trackedValue, true];
+	// Set the tracked variable (server-local: only the server's director reads it)
+	missionNamespace setVariable [_trackedVariable, _trackedValue];
 };
 
 /*
