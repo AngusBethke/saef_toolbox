@@ -160,15 +160,17 @@ if (_areaOfOperation <= 1000) then
 };
 /* -- End of Long Range QRF Region -- */
 
+// Persistence leaves hunting groups alone (set once: it never changes back)
+_groupHunt setVariable ["RS_DS_HunterKiller_Active", true, true];
+
 /*	While "Hunter" Group is alive, Move to the Closest Player	*/
 while {({alive _x} count units _groupHunt) > 0} do
 {
-	_groupHunt setVariable ["RS_DS_HunterKiller_Active", true, true];
 	_closestPlayerPos = ["GetClosest", [(getPos (leader _groupHunt)), _areaOfOperation, _validCode]] call RS_PLYR_fnc_Players;
 	
 	if (missionNamespace getVariable ["SAEF_DynaSpawn_ExtendedLogging", false]) then
 	{
-		["DynaSpawn", 4, (format ["[HunterKiller] Closest Player: %2", _closestPlayerPos])] call RS_fnc_LoggingHelper;
+		["DynaSpawn", 4, ["[HunterKiller] Closest Player: %1", _closestPlayerPos]] call RS_fnc_LoggingHelper;
 	};
 
 	// If no player position was found, increment the count
