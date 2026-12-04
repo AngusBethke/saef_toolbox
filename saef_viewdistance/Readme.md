@@ -30,8 +30,10 @@ changing. Everything after start-up is local: nothing is broadcast.
 | Enclosed Areas | on | Lower the view distance in towns and forest |
 | Haze and Dust | on | Show haze and dust when the view distance is lowered |
 
-`SAEF_ViewDistance_TerrainDistanceOverride` (a number in `missionNamespace` on the server, set before the
-module runs) still fixes the terrain view distance.
+`SAEF_ViewDistance_TerrainDistanceOverride` (a number in `missionNamespace`) fixes the terrain view
+distance. Set it on the server before the module runs, or change it during the mission with
+`publicVariable`. Clients pick up a change at their next sample, within 2 seconds. Set it to 0 or less to
+go back to the adaptive terrain view distance.
 
 ## Functions
 ```sqf

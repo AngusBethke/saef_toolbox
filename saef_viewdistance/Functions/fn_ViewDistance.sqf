@@ -267,7 +267,9 @@ if (toUpper _type == "GETTARGET") exitWith
 	// Whole steps, so walking along a street doesn't start a new blend every sample
 	_objectTarget = (round (_objectTarget / _targetStep)) * _targetStep;
 
-	private _terrainOverride = _settings get "TerrainOverride";
+	// Read on every sample, so a mission can change it mid-game (publicVariable it to reach every client)
+	private _terrainOverride = missionNamespace getVariable
+		["SAEF_ViewDistance_TerrainDistanceOverride", _settings get "TerrainOverride"];
 	private _terrainTarget = _objectTarget max (_settings get "BaseTerrain");
 	if (_objectTarget < _baseObject) then
 	{
