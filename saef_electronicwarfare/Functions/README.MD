@@ -79,8 +79,8 @@ seconds, cluster size and minutes, warning strikes, cooldown) and the optional-t
   frame, and only on the machine that owns it.
 - Nothing runs every frame. Missiles are pointed at their target and handed to the engine's own guidance, which
   homes at full rate: `setMissileTarget` for vehicles and aircraft, `setMissileTargetPos` (ATL) for a position with
-  `manualControl` ammo, and a laser spot at the position for cruise missiles and guided bombs. Anything the engine
-  refuses, interceptors and steered drone dives are flown by setting their velocity on a timer (0.1 to 0.5 seconds,
+  `manualControl` ammo. Cruise missiles, bombs and rockets (no manual control), anything the engine refuses,
+  interceptors and steered drone dives are flown by setting their velocity on a timer (0.1 to 0.5 seconds,
   leading a moving target); they go off on impact, and a timed fuse covers the arrival so a slow frame cannot carry
   them past.
 - Jammers and air-defence sites are short lists broadcast when they change; clients check distance against them.

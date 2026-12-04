@@ -18,8 +18,8 @@
 
 		- Missile: creates a munition pointing and moving at the target (the engine only locks inside the missile's
 		  cone), then hands it to the engine's own guidance, which homes at full rate: setMissileTarget for an object;
-		  setMissileTargetPos (ATL) for a position with manualControl ammo; otherwise a laser spot placed at the
-		  position. Only a munition the engine refuses is flown with Steer.
+		  setMissileTargetPos (ATL) for a position with manualControl ammo. Anything else, or a munition the engine
+		  refuses, is flown with Steer.
 		- Steer: re-aims the object on a timer (every few tenths of a second), leading a moving target. Between ticks
 		  the engine carries it in a straight line. Munitions go off by themselves when they hit something; when the
 		  object is less than one tick from the target, a timed fuse is set for its arrival (for an airburst, or a
@@ -51,10 +51,11 @@ if (toUpper _type == "MISSILE") exitWith
 	_missile setVelocity (_direction vectorMultiply _speed);
 
 	// The engine locks only on what is inside the missile's cone, so it is pointed at the target first (above).
-	// Tested on the current build: setMissileTarget returns true and hits; setMissileTargetPos returns nothing but
-	// hits for manualControl ammo when given ATL (ASL misses by kilometres).
+	// Tested on the current build: setMissileTarget returns true and hits when it takes (not on a vehicle spawned
+	// a moment ago); setMissileTargetPos returns nothing but hits for manualControl ammo given ATL (ASL misses by
+	// kilometres). Other position targets (cruise missiles, bombs, rockets) are steered: a laser spot lock never took
+	// for cruise missiles and made glide bombs miss by 30 m, against 1-2 m steered.
 	private _locked = false;
-	private _lockObject = objNull;
 
 	if (_target isEqualType objNull) then
 	{
@@ -66,14 +67,6 @@ if (toUpper _type == "MISSILE") exitWith
 		{
 			_missile setMissileTargetPos (ASLToATL _target);
 			_locked = true;
-		}
-		else
-		{
-			// No manual control (cruise missiles, guided bombs): lock onto a laser spot placed at the point
-			_lockObject = createVehicle ["LaserTargetW", ASLToAGL _target, [], 0, "CAN_COLLIDE"];
-			_lockObject setPosASL _target;
-			_locked = _missile setMissileTarget _lockObject;
-			[{ deleteVehicle _this; }, _lockObject, _maxTime] call CBA_fnc_waitAndExecute;
 		};
 	};
 	if (isNil "_locked") then { _locked = false; };
