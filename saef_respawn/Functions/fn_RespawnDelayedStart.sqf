@@ -38,9 +38,8 @@ if (!(missionNamespace getVariable ["RespawnEnabled", true])) then
 {
 	if (missionNamespace getVariable ["ST_AllowLogging", false]) then
 	{
-		_casCount = missionNamespace getVariable "ST_Casualties";
-		_casCount = _casCount - 1;
-		missionNamespace setVariable ["ST_Casualties", _casCount, true];
+		// The death below isn't a casualty; the stats live on the server
+		["ST_Casualties", -1, true] remoteExecCall ["RS_ST_fnc_Incrementer", 2];
 	};
 	
 	player setDamage 1;
