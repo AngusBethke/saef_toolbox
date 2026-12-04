@@ -248,7 +248,8 @@ if (!(_unitTypes isEqualTo [])) then
 };
 
 // Set up the triggers
-_trigger = createTrigger ["EmptyDetector", [(_pos select 0), (_pos select 1), _meanHeight]];
+// Server-local: the statements only act on the server, so clients have no reason to evaluate it
+_trigger = createTrigger ["EmptyDetector", [(_pos select 0), (_pos select 1), _meanHeight], false];
 _trigger setTriggerArea [(_sizeLoc select 0), (_sizeLoc select 1), 0, false, _trigHeight];
 _trigger setTriggerActivation ["ANYPLAYER", "PRESENT", true];
 _trigger setTriggerInterval 10;

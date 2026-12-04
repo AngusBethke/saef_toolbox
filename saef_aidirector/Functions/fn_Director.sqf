@@ -144,48 +144,13 @@ if (toUpper(_type) == "SETMINMAX") exitWith
 		"_areaSize"
 	];
 
-	switch toUpper(_areaSize) do
+	private _areaParams = ["GetAreaParams", [_areaSize]] call SAEF_AID_fnc_Difficulty;
+	if (_areaParams isEqualTo []) exitWith
 	{
-		case "SML": {
-			(missionNamespace getVariable ["SAEF_AreaSpawner_Small_Params", []]) params
-			[
-				["_tBaseAICount", 4],
-				["_tBaseAreaSize", 40],
-				["_tBaseActivationRange", 500],
-				["_tBaseAICountMinMax", [2, 4]]
-			];
-			
-			["Enqueue", ["SAEF_AID_ProcessQueue", ["Set", [(format ["AreaMinMax_%1", _areaSize]), _tBaseAICountMinMax]], "SAEF_AID_fnc_Track"]] call RS_MQ_fnc_Message;
-		};
-
-		case "MED": {
-			(missionNamespace getVariable ["SAEF_AreaSpawner_Medium_Params", []]) params
-			[
-				["_tBaseAICount", 8],
-				["_tBaseAreaSize", 50],
-				["_tBaseActivationRange", 500],
-				["_tBaseAICountMinMax", [4, 12]]
-			];
-
-			["Enqueue", ["SAEF_AID_ProcessQueue", ["Set", [(format ["AreaMinMax_%1", _areaSize]), _tBaseAICountMinMax]], "SAEF_AID_fnc_Track"]] call RS_MQ_fnc_Message;
-		};
-
-		case "LRG": {
-			(missionNamespace getVariable ["SAEF_AreaSpawner_Large_Params", []]) params
-			[
-				["_tBaseAICount", 12],
-				["_tBaseAreaSize", 60],
-				["_tBaseActivationRange", 500],
-				["_tBaseAICountMinMax", [12, 20]]
-			];
-
-			["Enqueue", ["SAEF_AID_ProcessQueue", ["Set", [(format ["AreaMinMax_%1", _areaSize]), _tBaseAICountMinMax]], "SAEF_AID_fnc_Track"]] call RS_MQ_fnc_Message;
-		};
-
-		default {
-			[_scriptTag, 1, (format ["[SETMINMAX] Unrecognised area size [%1], value cannot be set!", _areaSize])] call RS_fnc_LoggingHelper;
-		};
+		[_scriptTag, 1, ["[SETMINMAX] Unrecognised area size [%1], value cannot be set!", _areaSize]] call RS_fnc_LoggingHelper;
 	};
+
+	["Enqueue", ["SAEF_AID_ProcessQueue", ["Set", [(format ["AreaMinMax_%1", _areaSize]), (_areaParams select 3)]], "SAEF_AID_fnc_Track"]] call RS_MQ_fnc_Message;
 };
 
 // Log warning if type is not recognised
