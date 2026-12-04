@@ -379,7 +379,7 @@ _infoString = _infoString + _tInfoHolder;
 // Hint the message to Zeus
 if (missionNamespace getVariable ["SAEF_AutomatedSpawning_ZeusHint", false]) then
 {
-	[_infoString] remoteExecCall ["SAEF_AS_fnc_CuratorHint", 0, false];
+	[_infoString, true] call SAEF_AS_fnc_CuratorHint;
 };
 
 // We are going to cleanup the module at this point
