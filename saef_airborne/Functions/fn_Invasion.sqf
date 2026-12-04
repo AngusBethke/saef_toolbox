@@ -40,7 +40,8 @@
 			[true, true, true]									// flak, misdrop, hide the HUD until landing
 		], true];
 
-		Start it from a server-only trigger: ["Start"] spawn SAEF_ABN_fnc_Invasion;
+		Framework missions get a "Start Invasion" admin action. Elsewhere, start it on the server (a server-only
+		trigger): ["Start"] spawn SAEF_ABN_fnc_Invasion;
 		Stop the AA fire and ambient planes: missionNamespace setVariable ["SAEF_ABN_Invasion_Stop", true, true];
 
 	How to Call:

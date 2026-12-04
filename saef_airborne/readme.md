@@ -52,7 +52,8 @@ missionNamespace setVariable ["SAEF_ABN_Invasion", [
 ], true];
 ```
 
-Start it from a server-only trigger with `["Start"] spawn SAEF_ABN_fnc_Invasion;` and stop the AA fire and
+In a framework mission an admin starts it with the "Start Invasion" admin action once everyone is ready;
+anywhere else, run `["Start"] spawn SAEF_ABN_fnc_Invasion;` on the server (a server-only trigger). Stop the AA fire and
 ambient planes with `missionNamespace setVariable ["SAEF_ABN_Invasion_Stop", true, true];`. Swap the C-47 for a
 modern transport (and drop the IFA3 guns) for a modern mass drop.
 

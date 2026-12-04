@@ -349,7 +349,7 @@ variables, renamed as follows. See `saef_airborne\readme.md`.
 | `SAEF_ASA_INS_fnc_Paradrop` (`Player`) | `["Board", ...]` and `["Jump", ...]` of `SAEF_ABN_fnc_Passenger`, sent by the flight |
 | `SAEF_ASA_INS_fnc_Paradrop` (`Cargo`) | `["Drop", [_aircraft, _class, _scripts]] spawn SAEF_ABN_fnc_Cargo` |
 | `SAEF_ASA_INS_fnc_Helicopter` (every method) | the same method of `SAEF_ABN_fnc_Helicopter`; `EnsureDoorsAreOpen` is `["Doors", [_vehicle]] spawn SAEF_ABN_fnc_Aircraft` |
-| `RS_INV_fnc_Server` `Invasion` and the mission's `Invasion_Start_Server.sqf` | `["Start"] spawn SAEF_ABN_fnc_Invasion` |
+| `RS_INV_fnc_Server` `Invasion` and the mission's `Invasion_Start_Server.sqf` | `["Start"] spawn SAEF_ABN_fnc_Invasion` (framework missions: the "Start Invasion" admin action) |
 | `RS_INV_fnc_Client` `Invasion` and the mission's `Invasion_Start_Client.sqf` | (nothing: the server moves each player aboard) |
 | `RS_INV_fnc_Client` `AddDropAction` | `["AddBoardAction", [_object]]` of `SAEF_ABN_fnc_Invasion` (from the config's board objects) |
 | `RS_INV_fnc_Client` `MountPlayer` | `["JoinLate", [player]] remoteExecCall ["SAEF_ABN_fnc_Invasion", 2]` |
