@@ -64,25 +64,15 @@ if (_unitType == "INF") then
 {
 	if ((_usePara) && !((_type == "CA") OR (_type == "HK"))) then
 	{
-		["DynaSpawn", 2, (format ["[SpawnerGroup] Parachute Insertion may not be used with waypoint type %1!", _type])] call RS_fnc_LoggingHelper;
+		["DynaSpawn", 2, ["[SpawnerGroup] Parachute Insertion may not be used with waypoint type %1!", _type]] call RS_fnc_LoggingHelper;
 		_usePara = false;
 	};
 
-	private
-	[
-		"_posArr"
-	];
-	_posArr = [_secondPos, _area, (count _faction)] call RS_DS_fnc_GetGarrisonPositions;
+	private _posArr = [_secondPos, _area, (count _faction)] call RS_DS_fnc_GetGarrisonPositions;
 	
 	// Spawn the Group
 	{
-		private
-		[
-			"_tempSpawnPos",
-			"_unit"
-		];
-
-		_tempSpawnPos = _spawnPos;
+		private _tempSpawnPos = _spawnPos;
 
 		// If we have garrison positions available we're just gonna spawn them right there, less overhead
 		if (!(_posArr isEqualTo [])) then
@@ -90,30 +80,33 @@ if (_unitType == "INF") then
 			_tempSpawnPos = (_posArr select _forEachIndex);
 		};
 
-		_unit = _group createUnit [_x, _tempSpawnPos, [], 0, "NONE"];
-		
-		waitUntil {
-			sleep 0.1;
-			!(isNull _unit)
-		};
+		// createUnit returns the unit straight away, or objNull if it failed (a bad class or a null group)
+		private _unit = _group createUnit [_x, _tempSpawnPos, [], 0, "NONE"];
 
-		_unit setSkill (selectRandom [0.1, 0.15, 0.2, 0.25, 0.3, 0.35]);
-
-		// Ensure the AI aren't killed as they load in
-		["SpawnProtection", [_unit]] spawn RS_DS_fnc_UnitHelper;
-
-		if (_type == "GAR") then
+		if (isNull _unit) then
 		{
-			_unit setUnitPos (selectRandom ["UP", "MIDDLE"]);
-			_unit disableAI "PATH";
-			_unit setDir (random(360));
+			["DynaSpawn", 1, ["[SpawnerGroup] Unable to create unit [%1] in group [%2], skipping it", _x, _group]] call RS_fnc_LoggingHelper;
 		}
 		else
 		{
-			// Force the units to move a bit so they don't stand in a clump
-			if ((_type in ["PAT", "CA", "HK"]) && !_usePara) then
+			_unit setSkill (selectRandom [0.1, 0.15, 0.2, 0.25, 0.3, 0.35]);
+
+			// Ensure the AI aren't killed as they load in
+			["SpawnProtection", [_unit]] spawn RS_DS_fnc_UnitHelper;
+
+			if (_type == "GAR") then
 			{
-				["EnsureUnitMoves", [_unit]] spawn RS_DS_fnc_UnitHelper;
+				_unit setUnitPos (selectRandom ["UP", "MIDDLE"]);
+				_unit disableAI "PATH";
+				_unit setDir (random(360));
+			}
+			else
+			{
+				// Force the units to move a bit so they don't stand in a clump
+				if ((_type in ["PAT", "CA", "HK"]) && !_usePara) then
+				{
+					["EnsureUnitMoves", [_unit]] spawn RS_DS_fnc_UnitHelper;
+				};
 			};
 		};
 	} forEach _faction;
