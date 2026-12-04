@@ -259,45 +259,20 @@ if (toUpper(_type) == "GETCONDITION") exitWith
 		"_unit"
 	];
 
-	private
-	[
-		"_condition",
-		"_liveState",
-		"_ammoStatus"
-	];
-
-	_condition = 0;
-	_liveState = 0;
-	_ammoStatus = 0;
+	private _condition = 0;
+	private _liveState = 0;
+	private _ammoStatus = 0;
 
 	// If the unit is alive
 	if (alive _unit) then
 	{
-		if (_unit in (["GetTrue", [true, true]] call RS_PLYR_fnc_Players)) then
+		if (isPlayer _unit) then
 		{
 			// Check if this unit is unconscious - will be zero if they're unconscious
 			if (!(_unit getVariable ["ACE_isUnconscious", false])) then
 			{
-				// Raise to good condition
-				_condition = 1;
-
-				// Incrementally lower status based on open wounds
-				private
-				[
-					"_openWounds"
-				];
-
-				_openWounds = _unit getVariable ["ace_medical_openWounds", []];
-
-				{
-					_condition = _condition - 0.05;
-				} forEach _openWounds;
-
-				// Condition cannot be worse than 0.05 if the unit is still conscious
-				if (_condition < 0.05) then
-				{
-					_condition - 0.05;
-				};
+				// Lower the condition by 0.05 per open wound, but not below 0.05 while the unit is conscious
+				_condition = (1 - ((["CountOpenWounds", [_unit]] call SAEF_AID_fnc_Player) * 0.05)) max 0.05;
 			};
 		}
 		else
@@ -315,6 +290,37 @@ if (toUpper(_type) == "GETCONDITION") exitWith
 
 	// Return our conditions
 	[_condition, _liveState, _ammoStatus]
+};
+
+/*
+	---------------------
+	-- COUNTOPENWOUNDS --
+	---------------------
+
+	The number of open wounds on a unit. ACE keeps ace_medical_openWounds as a hashmap of body part to a list of
+	[classID, amountOf, bleeding, damage], where amountOf is how many wounds of that kind are open (it drops as they
+	are bandaged). Older ACE kept a flat array with one entry per wound.
+*/
+if (toUpper(_type) == "COUNTOPENWOUNDS") exitWith
+{
+	_params params
+	[
+		["_unit", objNull, [objNull]]
+	];
+
+	private _openWounds = _unit getVariable ["ace_medical_openWounds", createHashMap];
+
+	if (_openWounds isEqualType []) exitWith { count _openWounds };
+
+	private _count = 0;
+	{
+		{
+			_x params ["", ["_amountOf", 0]];
+			_count = _count + (_amountOf max 0);
+		} forEach _y;
+	} forEach _openWounds;
+
+	_count
 };
 
 /*
@@ -396,7 +402,7 @@ if (toUpper(_type) == "GETWEAPONAMMOFACTOR") exitWith
 		"_weaponAmmoFactor"
 	];
 
-	[_scriptTag, 4, (format ["[GETWEAPONAMMOFACTOR] Weapon [%1], current ammo [%2], recommended ammo [%3]", _weaponClassName, _weaponCurrentAmmo, _weaponAmmo])] call RS_fnc_LoggingHelper;
+	[_scriptTag, 4, ["[GETWEAPONAMMOFACTOR] Weapon [%1], current ammo [%2], recommended ammo [%3]", _weaponClassName, _weaponCurrentAmmo, _weaponAmmo]] call RS_fnc_LoggingHelper;
 
 	_weaponAmmoFactor = (_weaponCurrentAmmo / _weaponAmmo);
 
@@ -651,12 +657,7 @@ if (toUpper(_type) == "GETAMMOFROMCONTAINER") exitWith
 		[_weaponClassName, _weaponCurrentAmmo, _weaponMagazines]
 	};
 
-	private
-	[
-		"_containerItemParams"
-	];
-
-	_containerItemParams = 
+	private _containerItemParams = 
 	[
 		"_containerItemClassName",
 		"_containerItemCount",
@@ -669,28 +670,51 @@ if (toUpper(_type) == "GETAMMOFROMCONTAINER") exitWith
 		"_containerItems"
 	];
 
+	private _compatibleMagazines = ["GetCompatibleMagazines", [_weaponClassName]] call SAEF_AID_fnc_Player;
+
 	{
 		_x params _containerItemParams;
 
-		if (_containerItemAmmoCount > 0) then
+		if ((_containerItemAmmoCount > 0) && {(toLower _containerItemClassName) in _compatibleMagazines}) then
 		{
-			private
-			[
-				"_compatibleMagazines"
-			];
-
-			_compatibleMagazines = ([_weaponClassName] call BIS_fnc_compatibleMagazines);
-
-			if (toLower(_containerItemClassName) in _compatibleMagazines) then
-			{
-				_weaponCurrentAmmo = _weaponCurrentAmmo + (_containerItemCount * _containerItemAmmoCount);
-				_weaponMagazines pushBackUnique toLower(_containerItemClassName);
-			};
+			_weaponCurrentAmmo = _weaponCurrentAmmo + (_containerItemCount * _containerItemAmmoCount);
+			_weaponMagazines pushBackUnique (toLower _containerItemClassName);
 		};
 	} forEach _containerItems;
 
 	// Return weapon
 	[_weaponClassName, _weaponCurrentAmmo, _weaponMagazines]
+};
+
+/*
+	----------------------------
+	-- GETCOMPATIBLEMAGAZINES --
+	----------------------------
+
+	A weapon's compatible magazines (lower case), cached per weapon for the mission: the director checks every
+	player's containers on every tick, and the list never changes.
+*/
+if (toUpper(_type) == "GETCOMPATIBLEMAGAZINES") exitWith
+{
+	_params params
+	[
+		["_weaponClassName", "", [""]]
+	];
+
+	private _cache = missionNamespace getVariable "SAEF_AID_CompatibleMagazines";
+	if (isNil "_cache") then
+	{
+		_cache = createHashMap;
+		missionNamespace setVariable ["SAEF_AID_CompatibleMagazines", _cache];
+	};
+
+	private _key = toLower _weaponClassName;
+	if !(_key in _cache) then
+	{
+		_cache set [_key, ((compatibleMagazines _weaponClassName) apply { toLower _x })];
+	};
+
+	_cache get _key
 };
 
 /*
@@ -752,51 +776,109 @@ if (toUpper(_type) == "GETPLAYERGROUP") exitWith
 	-- GETALLPLAYERGROUPS --
 	------------------------
 
-	Gets all player groups (players within 69 meters of one another)
+	Gets all player groups (players within 69 meters of one another), each as
+	[groupId, units, groupLength (the widest spread), groupCenter, averageDirection].
+	The result is cached for SAEF_AID_PlayerGroupsCacheTime seconds (default 5), because every spawn asks for it.
 */
 if (toUpper(_type) == "GETALLPLAYERGROUPS") exitWith
 {
-	// Singleplayer debug
-	private
-	[
-		"_players"
-	];
+	(missionNamespace getVariable ["SAEF_AID_PlayerGroupsCache", [-1, []]]) params ["_cachedAt", "_cachedGroups"];
 
-	_players = (["GetTrue", [true, true]] call RS_PLYR_fnc_Players);
-
-	if (isServer && hasInterface) then
+	if ((_cachedAt >= 0) && {time < (_cachedAt + (missionNamespace getVariable ["SAEF_AID_PlayerGroupsCacheTime", 5]))}) exitWith
 	{
-		_players = [];
-
-		{
-			if ((side _x) == (side player)) then
-			{
-				_players pushBackUnique _x;
-			};
-		} forEach allUnits;
+		_cachedGroups
 	};
 
-	// Get the first pass of units and create a dictionary for them
-	(["PlayerGroupsFirstPass", [_players]] call SAEF_AID_fnc_Player) params
-	[
-		"_separateUnits",
-		"_unitKeys"
-	];
+	private _players = (["GetTrue", [true, true]] call RS_PLYR_fnc_Players);
 
-	// Second pass array joining
-	(["PlayerGroupsSecondPass", [_separateUnits, _unitKeys]] call SAEF_AID_fnc_Player) params
-	[
-		"_secondPassSeparateUnits"
-	];
+	// Singleplayer debug
+	if (isServer && hasInterface) then
+	{
+		_players = allUnits select { (side _x) == (side player) };
+	};
 
-	// Get the player groups after array passes
-	(["GetPlayerGroupsWithPasses", [_secondPassSeparateUnits, _unitKeys]] call SAEF_AID_fnc_Player) params
-	[
-		"_playerGroups"
-	];
+	private _playerGroups = [];
+
+	{
+		private _units = _x;
+
+		private _highestDistance = 0;
+		private _lowest = [99999999999, 99999999999, 99999999999];
+		private _highest = [-99999999999, -99999999999, -99999999999];
+		private _directionVector = [0, 0, 0];
+
+		{
+			private _unit = _x;
+			private _position = getPosATL _unit;
+
+			{
+				_lowest set [_forEachIndex, (_lowest select _forEachIndex) min _x];
+				_highest set [_forEachIndex, (_highest select _forEachIndex) max _x];
+			} forEach _position;
+
+			// Headings are averaged as unit vectors, so 350 and 10 average to 0, not 180
+			private _direction = getDir _unit;
+			_directionVector = _directionVector vectorAdd [sin _direction, cos _direction, 0];
+
+			{
+				_highestDistance = _highestDistance max (_unit distance _x);
+			} forEach _units;
+		} forEach _units;
+
+		private _groupCenter = (_lowest vectorAdd _highest) vectorMultiply 0.5;
+
+		_directionVector params ["_east", "_north"];
+		private _averageDirection = if ((_east == 0) && (_north == 0)) then { 0 } else { ((_east atan2 _north) + 360) mod 360 };
+
+		_playerGroups pushBack [(_forEachIndex + 1), _units, _highestDistance, _groupCenter, _averageDirection];
+	} forEach (["GroupPlayers", [_players]] call SAEF_AID_fnc_Player);
+
+	missionNamespace setVariable ["SAEF_AID_PlayerGroupsCache", [time, _playerGroups]];
 
 	// Return the player groups
 	_playerGroups
+};
+
+/*
+	------------------
+	-- GROUPPLAYERS --
+	------------------
+
+	Splits units into groups: units within 69 m of any member of a group (directly or through a chain of members)
+	are in that group.
+
+	["GroupPlayers", [allPlayers]] call SAEF_AID_fnc_Player;	// [[unit, unit], [unit]]
+*/
+if (toUpper(_type) == "GROUPPLAYERS") exitWith
+{
+	_params params
+	[
+		["_players", [], [[]]]
+	];
+
+	private _remaining = +_players;
+	private _groups = [];
+
+	while {_remaining isNotEqualTo []} do
+	{
+		private _group = [_remaining deleteAt 0];
+
+		// The group grows as members are found; each new member pulls in the units near it
+		private _index = 0;
+		while {_index < (count _group)} do
+		{
+			private _member = _group select _index;
+			private _near = _remaining select { (_x distance _member) <= 69 };
+
+			_remaining = _remaining - _near;
+			_group append _near;
+			_index = _index + 1;
+		};
+
+		_groups pushBack _group;
+	};
+
+	_groups
 };
 
 /*
@@ -804,38 +886,16 @@ if (toUpper(_type) == "GETALLPLAYERGROUPS") exitWith
 	-- PLAYERGROUPSFIRSTPASS --
 	---------------------------
 
-	Does the first array pass for sorting player groups
+	Deprecated: use GroupPlayers. Kept so existing callers keep working.
 */
 if (toUpper(_type) == "PLAYERGROUPSFIRSTPASS") exitWith
 {
 	_params params
 	[
-		"_players"
-	];
-	
-	private
-	[
-		"_separateUnits",
-		"_unitKeys"
+		["_players", [], [[]]]
 	];
 
-	_separateUnits = [];
-	_unitKeys = [];
-
-	{
-		private
-		[
-			"_unit"
-		];
-
-		_unit = _x;
-
-		_separateUnits pushBackUnique (format ["%1", _unit]);
-		_unitKeys pushBackUnique [(format ["%1", _unit]), _unit];
-	} forEach _players;
-
-	// Return our items
-	[_separateUnits, _unitKeys]
+	[_players, []]
 };
 
 /*
@@ -843,317 +903,16 @@ if (toUpper(_type) == "PLAYERGROUPSFIRSTPASS") exitWith
 	-- PLAYERGROUPSSECONDPASS --
 	----------------------------
 
-	Does the second array pass for sorting player groups
+	Deprecated: use GroupPlayers. Kept so existing callers keep working.
 */
 if (toUpper(_type) == "PLAYERGROUPSSECONDPASS") exitWith
 {
 	_params params
 	[
-		"_separateUnits",
-		"_unitKeys"
+		["_players", [], [[]]]
 	];
 
-	private
-	[
-		"_secondPassSeparateUnits"
-	];
-
-	_secondPassSeparateUnits = [];
-
-	// Each pass removes at least its starting player; the cap only guards against a future change spinning here
-	private _passes = 0;
-	while {!(_separateUnits isEqualTo []) && {_passes < 500}} do
-	{
-		_passes = _passes + 1;
-
-		private
-		[
-			"_groupOfUnits"
-		];
-
-		_groupOfUnits = ["PlayerGroupsSecondPass_UOW", [[(_separateUnits select 0)], _separateUnits, _unitKeys]] call SAEF_AID_fnc_Player;
-		_separateUnits = _separateUnits - _groupOfUnits;
-
-		_groupOfUnits sort true;
-		_secondPassSeparateUnits pushBack _groupOfUnits;
-	};
-
-	// Return the units
-	[_secondPassSeparateUnits]
-};
-
-/*
-	--------------------------------
-	-- PLAYERGROUPSSECONDPASS_UOW --
-	--------------------------------
-
-	Conducts the recursive unit of work for the second pass
-*/
-if (toUpper(_type) == "PLAYERGROUPSSECONDPASS_UOW") exitWith
-{
-	_params params
-	[
-		"_groupOfUnits",
-		"_players",
-		"_unitKeys"
-	];
-
-	private
-	[
-		"_controlGroup"
-	];
-
-	// A copy: pushBackUnique below grows _groupOfUnits, and the recursion check compares against the start
-	_controlGroup = +_groupOfUnits;
-
-	{
-		// Setup player object
-		private
-		[
-			"_player",
-			"_playerObject"
-		];
-
-		_player = _x;
-		_playerObject = ["GetItemFromDictionary", [_player, _unitKeys]] call SAEF_AID_fnc_Player;
-
-		// Alter the given players to ensure we don't test against duplicates
-		_players = _players - _groupOfUnits;
-
-		{
-			private
-			[
-				"_tempPlayer"
-			];
-
-			_tempPlayer = _x;
-
-			// Fetch the actual object
-			private
-			[
-				"_tempPlayerObject"
-			];
-
-			_tempPlayerObject = ["GetItemFromDictionary", [_tempPlayer, _unitKeys]] call SAEF_AID_fnc_Player;
-
-			// Evaluate distance
-			if ((_tempPlayerObject distance _playerObject) <= 69) then
-			{
-				_groupOfUnits pushBackUnique _tempPlayer;
-			};
-		} forEach _players;
-	} forEach _groupOfUnits;
-
-	// Recursive call
-	if (!(_groupOfUnits isEqualTo _controlGroup)) then
-	{	
-		_groupOfUnits = ["PlayerGroupsSecondPass_UOW", [_groupOfUnits, _players, _unitKeys]] call SAEF_AID_fnc_Player;
-	};
-
-	// Return the group of units
-	_groupOfUnits
-};
-
-/*
-	-------------------------------
-	-- GETPLAYERGROUPSWITHPASSES --
-	-------------------------------
-
-	Gets the player groups once all passes are complete
-*/
-if (toUpper(_type) == "GETPLAYERGROUPSWITHPASSES") exitWith
-{
-	_params params
-	[
-		"_secondPassSeparateUnits",
-		"_unitKeys"
-	];
-
-	private
-	[
-		"_groupUnits"
-	];
-
-	_groupUnits = (_secondPassSeparateUnits arrayIntersect _secondPassSeparateUnits);
-
-	// Turn them into the groups
-	private
-	[
-		"_playerGroups"
-	];
-
-	_playerGroups = [];
-
-	{
-		private
-		[
-			"_objects"
-		];
-
-		_objects = [];
-
-		{
-			private
-			[
-				"_unitString"
-			];
-
-			_objects pushBackUnique (["GetItemFromDictionary", [_x, _unitKeys]] call SAEF_AID_fnc_Player);
-		} forEach _x;
-
-		private
-		[
-			"_highestDistance",
-			"_highestX",
-			"_highestY",
-			"_highestZ",
-			"_lowestX",
-			"_lowestY",
-			"_lowestZ",
-			"_totalDirection"
-		];
-
-		_highestDistance = 0;
-		_highestX = 0;
-		_highestY = 0;
-		_highestZ = 0;
-
-		_lowestX = 99999999999;
-		_lowestY = 99999999999;
-		_lowestZ = 99999999999;
-
-		_totalDirection = 0;
-
-		{
-			private
-			[
-				"_outerObject"
-			];
-
-			_outerObject = _x;
-			(getPos _outerObject) params
-			[
-				"_objectX",
-				"_objectY",
-				"_objectZ"
-			];
-
-			_totalDirection = _totalDirection + (getDir _outerObject);
-
-			if (_objectX > _highestX) then
-			{
-				_highestX = _objectX;
-			};
-
-			if (_objectY > _highestY) then
-			{
-				_highestY = _objectY;
-			};
-
-			if (_objectZ > _highestZ) then
-			{
-				_highestZ = _objectZ;
-			};
-
-			if (_objectX < _lowestX) then
-			{
-				_lowestX = _objectX;
-			};
-
-			if (_objectY < _lowestY) then
-			{
-				_lowestY = _objectY;
-			};
-
-			if (_objectZ < _lowestZ) then
-			{
-				_lowestZ = _objectZ;
-			};
-
-			{
-				private
-				[
-					"_innerObject"
-				];
-
-				_innerObject = _x;
-
-				if (_outerObject != _innerObject) then
-				{
-					private
-					[
-						"_objectDistance"
-					];
-
-					_objectDistance = (_outerObject distance _innerObject);
-
-					if (_objectDistance > _highestDistance) then
-					{
-						_highestDistance = _objectDistance;
-					};
-				};
-			} forEach _objects;
-		} forEach _objects;
-
-		private
-		[
-			"_groupCenter",
-			"_averageDirection"
-		];
-
-		_groupCenter = 
-		[
-			(_lowestX + ((_highestX - _lowestX) / 2)),
-			(_lowestY + ((_highestY - _lowestY) / 2)),
-			(_lowestZ + ((_highestZ - _lowestZ) / 2))
-		];
-
-		_averageDirection = (_totalDirection / (count _objects));
-
-		_playerGroups pushBack [(_foreachIndex + 1), _objects, _highestDistance, _groupCenter, _averageDirection];
-	} forEach _groupUnits;
-
-	// Return the player groups
-	[_playerGroups]
-};
-
-/*
-	---------------------------
-	-- GETITEMFROMDICTIONARY --
-	---------------------------
-
-	Gets an item from the given dictionary based on the key
-*/
-if (toUpper(_type) == "GETITEMFROMDICTIONARY") exitWith
-{
-	_params params
-	[
-		"_key",
-		"_array"
-	];
-	
-	private
-	[
-		"_object"
-	];
-
-	_object = objNull;
-
-	{
-		_x params
-		[
-			"_arrayKey",
-			"_arrayObj"
-		];
-
-		if (_key == _arrayKey) then
-		{
-			_object = _arrayObj;
-		};
-	} forEach _array;
-
-	// Return the object
-	_object
+	[(["GroupPlayers", [_players]] call SAEF_AID_fnc_Player)]
 };
 
 // Log warning if type is not recognised
