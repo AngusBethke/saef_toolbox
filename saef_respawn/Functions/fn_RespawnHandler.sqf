@@ -100,11 +100,6 @@ if (toUpper _type == "WAVERESPAWN") exitWith
 			["_classSpecificPenalties", []]
 		];
 
-		private
-		[
-			"_respawnTime"
-		];
-
 		/* ----- Start of Validation Section ----- */
 		if (_minTime > _maxTime) exitWith
 		{
@@ -135,16 +130,10 @@ if (toUpper _type == "WAVERESPAWN") exitWith
 		missionNamespace setVariable ["RespawnEnabled", false, true];
 
 		// Main Handler Loop
-		_respawnTime = _minTime;
+		private _respawnTime = _minTime;
 		while {(missionNamespace getVariable ["SAEF_Respawn_RunWaveRespawn", false])} do
 		{
-			private
-			[
-				"_currentPenaltyTime",
-				"_countWaitingPlayers"
-			];
-
-			_countWaitingPlayers = 0;
+			private _countWaitingPlayers = 0;
 
 			{
 				if (_x getVariable ["SAEF_Respawn_AwaitingRespawn", false]) then
@@ -163,15 +152,17 @@ if (toUpper _type == "WAVERESPAWN") exitWith
 					_respawnTime = _minTime;
 					[missionNamespace, "SAEF_Respawn_WaveRespawn_RespawnTimeLeft", 0] call RS_fnc_SetVariableIfChanged;
 
-					// Evaluate our penalty time and shorten it if necessary
-					_currentPenaltyTime = (missionNamespace getVariable ["SAEF_Respawn_WaveRespawn_PenaltyTime", 0]);
-					if ((_maxTime - _minTime) < _currentPenaltyTime) then
+					// Take the penalty and reset it in one unscheduled step (isNil runs its code unscheduled), so a death
+					// the EntityKilled handler adds in between can't be wiped
+					private _currentPenaltyTime = 0;
+					isNil
 					{
-						_currentPenaltyTime = (_maxTime - _minTime);
+						_currentPenaltyTime = missionNamespace getVariable ["SAEF_Respawn_WaveRespawn_PenaltyTime", 0];
+						missionNamespace setVariable ["SAEF_Respawn_WaveRespawn_PenaltyTime", 0, true];
 					};
 
-					// Now that we've used our penalty, reset it
-					missionNamespace setVariable ["SAEF_Respawn_WaveRespawn_PenaltyTime", 0, true];
+					// Shorten the penalty if necessary
+					_currentPenaltyTime = _currentPenaltyTime min (_maxTime - _minTime);
 
 					// Allow tracking of penalty time left: one broadcast of when it ends ([end time])
 					missionNamespace setVariable ["SAEF_Respawn_WaveRespawn_PenaltyRespawnTimeLeft", [CBA_missionTime + _currentPenaltyTime], true];
