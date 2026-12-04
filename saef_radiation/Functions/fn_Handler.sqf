@@ -28,195 +28,84 @@ params
 	,"_variable"
 ];
 
-private
-[
-	"_selections"
-];
+private _selections = ["head", "body", "leg_r", "leg_l"];
 
-_selections = 
+// The rings of a zone, from the edge in: [outer and inner edge as a share of the zone's size,
+// damage added per body part every 12 s without and with a gas mask, geiger beeps]
+private _rings =
 [
-	 "head"
-	,"body"
-	//,"arm_r"
-	//,"arm_l"
-	,"leg_r"
-	,"leg_l"
+	[1, 0.5, 0.1, 0, 1],		// Light
+	[0.5, 0.25, 0.25, 0.1, 3],	// Medium
+	[0.25, -1, 1, 0.5, 6]		// Heavy
 ];
 
 // Log load to server
-["Radiation", 3, (format ["Handler started with parameters: %1", [_size, _unit, _variable]]), true] call RS_fnc_LoggingHelper;
+["Radiation", 3, ["Handler started with parameters: %1", [_size, _unit, _variable]], true] call RS_fnc_LoggingHelper;
 
 while { (_unit getVariable [_variable, false]) && (alive _unit) } do
 {
 	// Get our closest marker
-	_closestMarkerObject = [_markerList, _size] call RS_Radiation_fnc_GetClosestMarker;
-	_marker = (_closestMarkerObject select 0);
-	_size = (_closestMarkerObject select 1);
+	([_markerList, _size] call RS_Radiation_fnc_GetClosestMarker) params ["_marker", "_markerSize"];
+	_size = _markerSize;
 
 	if (_marker != "") then
 	{
 		// Set the position for radiation checks
-		_pos = markerPos _marker;
-		
-		// Debug
-		//hint format ["Distance %1m away from marker: %2 and zone size is: %3", (_unit distance _pos), _marker, _size];
-		
-		// Reset Radiation Damage
+		private _pos = markerPos _marker;
+
+		// Reset Radiation Damage: it builds up again while the unit stays in the zone
 		{
-			_hitPoint = format ["RS_Rad_Damage_%1", _x];
-			_unit setVariable [_hitPoint, 0];
+			_unit setVariable [(format ["RS_Rad_Damage_%1", _x]), 0];
 		} forEach _selections;
 
-		// Light Radiation Zone
-		_doNotBreak_Con1 = true;
-		if (((_unit distance _pos) <= _size) && ((_unit distance _pos) > (_size / 2)) && (_unit getVariable [_variable, false]) && (alive _unit)) then
+		// Work inwards through the rings while the closest zone stays the same
+		private _sameMarker = true;
 		{
-			while { ((_unit distance _pos) <= _size) && ((_unit distance _pos) > (_size / 2)) && (_unit getVariable [_variable, false]) && (alive _unit) && _doNotBreak_Con1 } do
+			_x params ["_outer", "_inner", "_damageWithoutMask", "_damageWithMask", "_beeps"];
+
+			private _inRing = {
+				private _distance = _unit distance _pos;
+				(_distance <= (_size * _outer)) && (_distance > (_size * _inner)) && (_unit getVariable [_variable, false]) && (alive _unit)
+			};
+
+			while { _sameMarker && (call _inRing) } do
 			{
-				// If our player is not wearing a gasmask, we need to start doing damage to them
-				if (!(_unit getVariable ["RS_Radiation_Wearing_Gasmask", false])) then
+				private _damageStep = [_damageWithoutMask, _damageWithMask] select (_unit getVariable ["RS_Radiation_Wearing_Gasmask", false]);
+
+				if (_damageStep > 0) then
 				{
-					//_unit setDamage ((damage _unit) + 0.1);
 					{
-						_hitPoint = format ["RS_Rad_Damage_%1", _x];
-						_damage = (_unit getVariable [_hitPoint, 0]) + 0.1;
+						private _hitPoint = format ["RS_Rad_Damage_%1", _x];
+						private _damage = (_unit getVariable [_hitPoint, 0]) + _damageStep;
 						_unit setVariable [_hitPoint, _damage];
-						
+
 						[_unit, _damage, _x, "backblast"] call ace_medical_fnc_addDamageToUnit;
 					} forEach _selections;
 				};
-				
+
 				// Play Radiation Sound
-				[] spawn {
-					for "_i" from 1 to 1 do 
+				[_beeps] spawn {
+					params ["_beeps"];
+
+					for "_i" from 1 to _beeps do
 					{
-						playsound "geiger_counter";
+						playSound "geiger_counter";
 						sleep 0.5;
 					};
 				};
-				
-				// Do we need to break out?
-				_newClosestMarkerObject = [_markerList, _size] call RS_Radiation_fnc_GetClosestMarker;
-				_newMarker = (_newClosestMarkerObject select 0);
-				
-				// If our marker is still the same, then we shouldn't break out
-				_doNotBreak_Con1 = (_newMarker == _marker);
-				
+
+				// Do we need to break out? Only if another zone is now the closest
+				_sameMarker = ((([_markerList, _size] call RS_Radiation_fnc_GetClosestMarker) select 0) == _marker);
+
 				sleep 12;
 			};
-		};
-		
-		if (_doNotBreak_Con1) then
-		{
-			// Medium Radiation Zone
-			_doNotBreak_Con2 = true;
-			if (((_unit distance _pos) <= (_size / 2)) && ((_unit distance _pos) > (_size / 4)) && (_unit getVariable [_variable, false]) && (alive _unit)) then
-			{
-				while { ((_unit distance _pos) <= (_size / 2)) && ((_unit distance _pos) > (_size / 4)) && (_unit getVariable [_variable, false]) && (alive _unit) && _doNotBreak_Con2 } do
-				{
-					// If our player is not wearing a gasmask, we need to start doing damage to them
-					if (!(_unit getVariable ["RS_Radiation_Wearing_Gasmask", false])) then
-					{
-						//_unit setDamage ((damage _unit) + 0.25);
-						{
-							_hitPoint = format ["RS_Rad_Damage_%1", _x];
-							_damage = (_unit getVariable [_hitPoint, 0]) + 0.25;
-							_unit setVariable [_hitPoint, _damage];
-							
-							[_unit, _damage, _x, "backblast"] call ace_medical_fnc_addDamageToUnit;
-						} forEach _selections;
-					}
-					else
-					{
-						//_unit setDamage ((damage _unit) + 0.1);
-						{
-							_hitPoint = format ["RS_Rad_Damage_%1", _x];
-							_damage = (_unit getVariable [_hitPoint, 0]) + 0.1;
-							_unit setVariable [_hitPoint, _damage];
-							
-							[_unit, _damage, _x, "backblast"] call ace_medical_fnc_addDamageToUnit;
-						} forEach _selections;
-					};
-					
-					// Play Radiation Sound
-					[] spawn {
-						for "_i" from 1 to 3 do 
-						{
-							playsound "geiger_counter";
-							sleep 0.5;
-						};
-					};
-				
-					// Do we need to break out?
-					_newClosestMarkerObject = [_markerList, _size] call RS_Radiation_fnc_GetClosestMarker;
-					_newMarker = (_newClosestMarkerObject select 0);
-					
-					// If our marker is still the same, then we shouldn't break out
-					_doNotBreak_Con2 = (_newMarker == _marker);
-					
-					sleep 12;
-				};
-			};
-			
-			if (_doNotBreak_Con2) then
-			{
-				// Heavy Radiation Zone
-				_doNotBreak_Con3 = true;
-				if ((_unit distance _pos) <= (_size / 4) && (_unit getVariable [_variable, false]) && (alive _unit)) then
-				{
-					while { ((_unit distance _pos) <= (_size / 4)) && (_unit getVariable [_variable, false]) && (alive _unit) && _doNotBreak_Con3 } do
-					{
-						// If our player is not wearing a gasmask, we need to start doing damage to them
-						if (!(_unit getVariable ["RS_Radiation_Wearing_Gasmask", false])) then
-						{
-							//_unit setDamage ((damage _unit) + 1);
-							{
-								_hitPoint = format ["RS_Rad_Damage_%1", _x];
-								_damage = (_unit getVariable [_hitPoint, 0]) + 1;
-								_unit setVariable [_hitPoint, _damage];
-								
-								[_unit, _damage, _x, "backblast"] call ace_medical_fnc_addDamageToUnit;
-							} forEach _selections;
-						}
-						else
-						{
-							//_unit setDamage ((damage _unit) + 0.5);
-							{
-								_hitPoint = format ["RS_Rad_Damage_%1", _x];
-								_damage = (_unit getVariable [_hitPoint, 0]) + 0.5;
-								_unit setVariable [_hitPoint, _damage];
-								
-								[_unit, _damage, _x, "backblast"] call ace_medical_fnc_addDamageToUnit;
-							} forEach _selections;
-						};
-						
-						// Play Radiation Sound
-						[] spawn {
-							for "_i" from 1 to 6 do 
-							{
-								playsound "geiger_counter";
-								sleep 0.5;
-							};
-						};
-					
-						// Do we need to break out?
-						_newClosestMarkerObject = [_markerList, _size] call RS_Radiation_fnc_GetClosestMarker;
-						_newMarker = (_newClosestMarkerObject select 0);
-						
-						// If our marker is still the same, then we shouldn't break out
-						_doNotBreak_Con3 = (_newMarker == _marker);
-						
-						sleep 12;
-					};
-				};
-			};
-		};
+		} forEach _rings;
 	};
-	
+
 	sleep 5;
 };
 
-["Radiation", 3, (format ["Handler stopped for variable: %1", _variable])] call RS_fnc_LoggingHelper;
+["Radiation", 3, ["Handler stopped for variable: %1", _variable]] call RS_fnc_LoggingHelper;
 
 // Make sure if the unit dies and the variable is still active that we restart the handler
 waitUntil {
