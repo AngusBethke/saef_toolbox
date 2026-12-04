@@ -15,7 +15,6 @@
 	@param ?code _queueValidation				Condition passed to the Message Queue to evaluate message for processing
 
 	@todo Empty script? Strange.
-	@todo Description says `spawn RS_AS...` when namespace is `SAEF_AS`
 **/
 /* 
 	fn_Persistence.sqf
@@ -33,7 +32,7 @@
 			,"_position"					// Array: Position array to evaluate for distance from the area
 			,"_playerValidation"			// (Optional) Code Block: Condition passed to GetClosestPlayer to evaluate players for inclusion
 			,"_queueValidation"				// (Optional) Code Block: Condition passed to the Message Queue to evaluate message for processing
-		] spawn RS_AS_fnc_Persistence;
+		] spawn SAEF_AS_fnc_Persistence;
 */
 
 params
