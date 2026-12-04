@@ -77,8 +77,9 @@ if (toUpper(_type) == "GETROADPOSITIONS") exitWith
 			"_isBridge"
 		];
 
-		// Bearings (getDir), not getRelDir, which is relative to the road object's own facing
-		private _direction = ["GetRoadDirection", [(_road getDir _endPos), (_road getDir _target)]] call SAEF_AS_fnc_Vehicle;
+		// Bearings (getDir), not getRelDir, which is relative to the road object's own facing. The road's bearing
+		// comes from its own ends, so it doesn't depend on where the road object sits on the segment.
+		private _direction = ["GetRoadDirection", [(_begPos getDir _endPos), (_road getDir _target)]] call SAEF_AS_fnc_Vehicle;
 		private _roadPosition = getPosATL _road;
 
 		// Pushback the road segment
