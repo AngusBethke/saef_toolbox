@@ -46,27 +46,26 @@ params
 	,["_conditionCode", {true}]
 ];
 
-// Player variable inisialisation
-player setVariable ["SAEF_Burst_Over", true, true];
-player setVariable ["SAEF_Detection_Run", true, true];
-player setVariable ["SAEF_Detection_Debug", false, true];
+// Player variable initialisation: local, except SAEF_Player_Detected, which stays public for missions to read
+player setVariable ["SAEF_Burst_Over", true];
+player setVariable ["SAEF_Detection_Run", true];
+player setVariable ["SAEF_Detection_Debug", false];
 player setVariable ["SAEF_Player_Detected", false, true];
 
 while {player getVariable ["SAEF_Detection_Run", false]} do 
 {
-	_check = [player] call _conditionCode;
-	if (_check) then
+	if ([player] call _conditionCode) then
 	{
 		// If the "Burst" is over we want to run our regular detection process
 		if (player getVariable ["SAEF_Burst_Over", true]) then
 		{
-			_radius = 0;
-			_envFac = 1;
+			private _radius = 0;
+			private _envFac = 1;
 			
 			if (_envIflc) then
 			{
-				_hour = floor daytime;
-				_hourFac = 0;
+				private _hour = floor daytime;
+				private _hourFac = 0;
 				
 				// Between 22:00 and 02:00
 				if ((_hour <= 2) || (_hour >= 22)) then

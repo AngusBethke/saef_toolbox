@@ -12,7 +12,8 @@
 **/
 /*
 	fn_Burst.sqf
-	Description: Handles burst detection - this occurs when a player fires their weapon
+	Description: Handles burst detection - this occurs when a player fires their weapon.
+		The player stays detectable until 60 seconds after their last shot.
 	Original Author: Fritz
 	Modified by: Angus Bethke
 	
@@ -20,7 +21,9 @@
 		[] spawn SAEF_Detection_fnc_Burst;
 */
 
-missionNamespace setVariable ["SAEF_Burst_Over", false, false];	
+// Local: only this machine's fired handler and detection loop read these
+player setVariable ["SAEF_Burst_Over", false];
+player setVariable ["SAEF_Burst_LastShot", time max (player getVariable ["SAEF_Burst_LastShot", 0])];
 
 // Make the player detectable
 player setCaptive false;
@@ -31,7 +34,12 @@ if (player getVariable ["SAEF_Detection_Debug", false]) then
 	hint "[SAEF] [Detection] You are detected";
 };
 
-sleep 60;
+// Stay detected until 60 seconds after the last shot (the fired handler updates SAEF_Burst_LastShot)
+waitUntil
+{
+	sleep 1;
+	time > ((player getVariable ["SAEF_Burst_LastShot", 0]) + 60)
+};
 
 // Make the player hidden
 player setCaptive true;
@@ -42,7 +50,7 @@ if (player getVariable ["SAEF_Detection_Debug", false]) then
 	hint "[SAEF] [Detection] You are hidden";
 };
 
-missionNamespace setVariable ["SAEF_Burst_Over", true, false];		
+player setVariable ["SAEF_Burst_Over", true];
 
 /*
 	END
