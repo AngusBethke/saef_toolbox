@@ -61,7 +61,7 @@ if (toUpper(_type) == "GET") exitWith
 
 			if (_difficultyCount > _maxDifficultyCount) then
 			{
-				["SAEF_AID_fnc_Difficulty", 3, (format ["[GET] Difficulty [%1] is higher than max difficulty [%2], returning the max...", _difficulty, _maxDifficulty])] call RS_fnc_LoggingHelper;
+				["SAEF_AID_fnc_Difficulty", 3, ["[GET] Difficulty [%1] is higher than max difficulty [%2], returning the max...", _difficulty, _maxDifficulty]] call RS_fnc_LoggingHelper;
 				_difficulty = _maxDifficulty;
 			};
 		};
@@ -77,7 +77,7 @@ if (toUpper(_type) == "GET") exitWith
 
 			if (_difficultyCount < _minDifficultyCount) then
 			{
-				["SAEF_AID_fnc_Difficulty", 3, (format ["[GET] Difficulty [%1] is lower than min difficulty [%2], returning the min...", _difficulty, _minDifficulty])] call RS_fnc_LoggingHelper;
+				["SAEF_AID_fnc_Difficulty", 3, ["[GET] Difficulty [%1] is lower than min difficulty [%2], returning the min...", _difficulty, _minDifficulty]] call RS_fnc_LoggingHelper;
 				_difficulty = _minDifficulty;
 			};
 		};
@@ -239,7 +239,7 @@ if (toUpper(_type) == "CLAMPDIFFICULTYBYPLAYERNUMBER") exitWith
 
 	if (_clamped) then
 	{
-		["SAEF_AID_fnc_Difficulty", 3, (format ["[CLAMPDIFFICULTYBYPLAYERNUMBER] Clamping difficulty to [%1] in order to match the number of players [%2]...", _difficulty, (count _players)])] call RS_fnc_LoggingHelper;
+		["SAEF_AID_fnc_Difficulty", 3, ["[CLAMPDIFFICULTYBYPLAYERNUMBER] Clamping difficulty to [%1] in order to match the number of players [%2]...", _difficulty, (count _players)]] call RS_fnc_LoggingHelper;
 	};
 
 	// Default is to return the given difficulty and count
@@ -264,10 +264,10 @@ if (toUpper(_type) == "SET") exitWith
 
 	if (!(_difficulty in _difficultyLevels)) exitWith
 	{
-		["SAEF_AID_fnc_Difficulty", 1, (format ["[SET] Unrecognised difficulty [%1], value cannot be set!", _difficulty])] call RS_fnc_LoggingHelper;
+		["SAEF_AID_fnc_Difficulty", 1, ["[SET] Unrecognised difficulty [%1], value cannot be set!", _difficulty]] call RS_fnc_LoggingHelper;
 	};
 
-	[_scriptTag, 3, (format ["Setting the difficulty: [%1]", _difficulty])] call RS_fnc_LoggingHelper;
+	[_scriptTag, 3, ["Setting the difficulty: [%1]", _difficulty]] call RS_fnc_LoggingHelper;
 
 	missionNamespace setVariable ["SAEF_AID_Difficulty", _difficulty, true];
 };
@@ -290,7 +290,7 @@ if (toUpper(_type) == "SETMAXDIFFICULTY") exitWith
 
 	if (!(_difficulty in _difficultyLevels)) exitWith
 	{
-		["SAEF_AID_fnc_Difficulty", 1, (format ["[SETMAXDIFFICULTY] Unrecognised difficulty [%1], value cannot be set!", _difficulty])] call RS_fnc_LoggingHelper;
+		["SAEF_AID_fnc_Difficulty", 1, ["[SETMAXDIFFICULTY] Unrecognised difficulty [%1], value cannot be set!", _difficulty]] call RS_fnc_LoggingHelper;
 	};
 
 	missionNamespace setVariable ["SAEF_AID_MaxDifficulty", _difficulty, true];
@@ -314,7 +314,7 @@ if (toUpper(_type) == "SETMINDIFFICULTY") exitWith
 
 	if (!(_difficulty in _difficultyLevels)) exitWith
 	{
-		["SAEF_AID_fnc_Difficulty", 1, (format ["[SETMINDIFFICULTY] Unrecognised difficulty [%1], value cannot be set!", _difficulty])] call RS_fnc_LoggingHelper;
+		["SAEF_AID_fnc_Difficulty", 1, ["[SETMINDIFFICULTY] Unrecognised difficulty [%1], value cannot be set!", _difficulty]] call RS_fnc_LoggingHelper;
 	};
 
 	missionNamespace setVariable ["SAEF_AID_MinDifficulty", _difficulty, true];
@@ -367,7 +367,7 @@ if (toUpper(_type) == "SETBYRECOMMENDED") exitWith
 			};
 
 			default {
-				["SAEF_AID_fnc_Difficulty", 1, (format ["[SETBYRECOMMENDED] Unrecognised difficulty [%1]!", _x])] call RS_fnc_LoggingHelper;
+				["SAEF_AID_fnc_Difficulty", 1, ["[SETBYRECOMMENDED] Unrecognised difficulty [%1]!", _x]] call RS_fnc_LoggingHelper;
 			};
 		};
 	} forEach _recDifficulties;
@@ -815,7 +815,7 @@ if (toUpper(_type) == "GETAICOUNTMINMAX") exitWith
 
 	if ((_min == 0) || (_max == 0)) exitWith
 	{
-		["SAEF_AID_fnc_Difficulty", 2, (format ["[GETAICOUNTMINMAX] Either min [%1] or max [%2] were 0, cannot determine AI count!", _min, _max])] call RS_fnc_LoggingHelper;
+		["SAEF_AID_fnc_Difficulty", 2, ["[GETAICOUNTMINMAX] Either min [%1] or max [%2] were 0, cannot determine AI count!", _min, _max]] call RS_fnc_LoggingHelper;
 
 		// Return Zero
 		0
@@ -823,7 +823,7 @@ if (toUpper(_type) == "GETAICOUNTMINMAX") exitWith
 
 	if (_min > _max) exitWith
 	{
-		["SAEF_AID_fnc_Difficulty", 2, (format ["[GETAICOUNTMINMAX] Either min [%1] or max [%2] are out of range, cannot determine AI count!", _min, _max])] call RS_fnc_LoggingHelper;
+		["SAEF_AID_fnc_Difficulty", 2, ["[GETAICOUNTMINMAX] Either min [%1] or max [%2] are out of range, cannot determine AI count!", _min, _max]] call RS_fnc_LoggingHelper;
 
 		// Return Zero
 		0
@@ -913,7 +913,7 @@ if (toUpper(_type) == "GETAICOUNTMINMAX") exitWith
 		};
 
 		default {
-			["SAEF_AID_fnc_Difficulty", 2, (format ["[GETAICOUNTMINMAX] Unrecognised difficulty [%1], cannot determine AI count!",_difficulty])] call RS_fnc_LoggingHelper;
+			["SAEF_AID_fnc_Difficulty", 2, ["[GETAICOUNTMINMAX] Unrecognised difficulty [%1], cannot determine AI count!",_difficulty]] call RS_fnc_LoggingHelper;
 			_count = 0;
 		};
 	};
@@ -939,7 +939,7 @@ if (toUpper(_type) == "GETAICOUNTMINMAX") exitWith
 			if (_count > (count _positions)) then
 			{
 				_count = (count _positions);
-				["SAEF_AID_fnc_Difficulty", 2, (format ["[GETAICOUNTMINMAX] Clamping number of AI to fit available building positions: %1", [_position, _radius, _count]])] call RS_fnc_LoggingHelper;
+				["SAEF_AID_fnc_Difficulty", 2, ["[GETAICOUNTMINMAX] Clamping number of AI to fit available building positions: %1", [_position, _radius, _count]]] call RS_fnc_LoggingHelper;
 			};
 		};
 	};

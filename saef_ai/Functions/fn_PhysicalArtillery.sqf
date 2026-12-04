@@ -72,7 +72,7 @@ _scriptTag = "SAEF_AI_fnc_PhysicalArtillery";
 
 		if (_ammoArray isEqualTo []) exitWith
 		{
-			[_scriptTag, 2, (format["Unable to find artillery ammo for vehicle [%1], artillery will not fire!", _vehicle])] call RS_fnc_LoggingHelper;
+			[_scriptTag, 2, ["Unable to find artillery ammo for vehicle [%1], artillery will not fire!", _vehicle]] call RS_fnc_LoggingHelper;
 		};
 
 		// Find the shell type
@@ -101,7 +101,7 @@ _scriptTag = "SAEF_AI_fnc_PhysicalArtillery";
 
 		if (!_foundAmmoType) exitWith
 		{
-			[_scriptTag, 2, (format["Unable to find ammo type for vehicle [%1] with shell type [%2], artillery will not fire!", _vehicle, _shellType])] call RS_fnc_LoggingHelper;
+			[_scriptTag, 2, ["Unable to find ammo type for vehicle [%1] with shell type [%2], artillery will not fire!", _vehicle, _shellType]] call RS_fnc_LoggingHelper;
 		};
 
 		// Validate the range
@@ -114,7 +114,7 @@ _scriptTag = "SAEF_AI_fnc_PhysicalArtillery";
 
 		if (!_isInRange) exitWith
 		{
-			[_scriptTag, 2, (format["Position [%1] is not in range of vehicle [%2], artillery will not fire!", _position, _vehicle])] call RS_fnc_LoggingHelper;
+			[_scriptTag, 2, ["Position [%1] is not in range of vehicle [%2], artillery will not fire!", _position, _vehicle]] call RS_fnc_LoggingHelper;
 		};
 
 		// Get the group leader
@@ -140,7 +140,7 @@ _scriptTag = "SAEF_AI_fnc_PhysicalArtillery";
 		};
 
 		// Fire the gun
-		[_scriptTag, 4, (format["Vehicle [%1] firing at position %2 with ammo [%3], round count [%4] and spread [%5] ...", _vehicle, _position, _ammo, _rounds, _spread])] call RS_fnc_LoggingHelper;
+		[_scriptTag, 4, ["Vehicle [%1] firing at position %2 with ammo [%3], round count [%4] and spread [%5] ...", _vehicle, _position, _ammo, _rounds, _spread]] call RS_fnc_LoggingHelper;
 
 		if (_spread > 0) then
 		{

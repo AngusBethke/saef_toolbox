@@ -38,7 +38,7 @@ params
 // Log incoming
 if (missionNamespace getVariable ["SAEF_DynaSpawn_ExtendedLogging", false]) then
 {
-	["DynaSpawn", 4, (format ["<IN> | Parameters: %1", _this])] call RS_fnc_LoggingHelper;
+	["DynaSpawn", 4, ["<IN> | Parameters: %1", _this]] call RS_fnc_LoggingHelper;
 };
 
 // Private Variables
@@ -66,7 +66,7 @@ if (!_valid) exitWith
 {
 	if (missionNamespace getVariable ["SAEF_DynaSpawn_ExtendedLogging", false]) then
 	{
-		["DynaSpawn", 4, (format ["<OUT> | Parameters: %2", _this])] call RS_fnc_LoggingHelper;
+		["DynaSpawn", 4, ["<OUT> | Parameters: %2", _this]] call RS_fnc_LoggingHelper;
 	};
 	
 	// Return null group for failure
@@ -123,7 +123,7 @@ if (canSuspend) then
 
 if (missionNamespace getVariable ["SAEF_DynaSpawn_ExtendedLogging", false]) then
 {
-	["DynaSpawn", 4, (format ["<OUT> | Group: %1, Parameters: %2", _group, _this])] call RS_fnc_LoggingHelper;
+	["DynaSpawn", 4, ["<OUT> | Group: %1, Parameters: %2", _group, _this]] call RS_fnc_LoggingHelper;
 };
 
 if (!canSuspend && _giveHandle) exitWith 

@@ -161,4 +161,4 @@ if (toUpper(_type) == "USE_NVG") exitWith
 
 
 
-["SAEF_SPTR_fnc_View", 2, (format ["Unrecognised type [%1], nothing is being executed!", _type])] call RS_fnc_LoggingHelper;
+["SAEF_SPTR_fnc_View", 2, ["Unrecognised type [%1], nothing is being executed!", _type]] call RS_fnc_LoggingHelper;

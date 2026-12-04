@@ -56,7 +56,7 @@ private
 
 if (missionNamespace getVariable ["SAEF_DynaSpawn_ExtendedLogging", false]) then
 {
-	["DynaSpawn", 4, (format ["[SpawnerGroup] <IN> | Parameters: %1", _this])] call RS_fnc_LoggingHelper;
+	["DynaSpawn", 4, ["[SpawnerGroup] <IN> | Parameters: %1", _this]] call RS_fnc_LoggingHelper;
 };
 
 /* Run the Spawners */
@@ -190,7 +190,7 @@ if (_type == "GAR") then
 	}
 	else
 	{
-		["DynaSpawn", 2, (format ["[SpawnerGroup] Vehicle cannot be Garrisoned!"])] call RS_fnc_LoggingHelper;
+		["DynaSpawn", 2, ["[SpawnerGroup] Vehicle cannot be Garrisoned!"]] call RS_fnc_LoggingHelper;
 	};
 };
 
@@ -208,7 +208,7 @@ if (missionNamespace getVariable ["SAEF_DynaSpawn_AddToZeus", false]) then
 };
 
 // Let us know group has been spawned
-["DynaSpawn", 3, (format ["[SpawnerGroup] Spawn Complete for Group: %1", _group])] call RS_fnc_LoggingHelper;
+["DynaSpawn", 3, ["[SpawnerGroup] Spawn Complete for Group: %1", _group]] call RS_fnc_LoggingHelper;
 
 /*
 	END

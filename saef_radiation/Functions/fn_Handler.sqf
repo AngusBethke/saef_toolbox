@@ -115,13 +115,13 @@ waitUntil {
 
 if (_unit != player) then
 {
-	["Radiation", 3, (format ["Unit: %1 is not Player: %2", _unit, player])] call RS_fnc_LoggingHelper;
+	["Radiation", 3, ["Unit: %1 is not Player: %2", _unit, player]] call RS_fnc_LoggingHelper;
 	_unit = player;
 };
 
 // Restart
 if (_unit getVariable [_variable, false]) then
 {
-	["Radiation", 3, (format ["Handler restarting for variable: %1", _variable])] call RS_fnc_LoggingHelper;
+	["Radiation", 3, ["Handler restarting for variable: %1", _variable]] call RS_fnc_LoggingHelper;
 	[_markerList, _size, _unit, _variable] spawn RS_Radiation_fnc_Handler;
 };

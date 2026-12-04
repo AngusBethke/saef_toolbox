@@ -219,4 +219,4 @@ if (toUpper _type == "LOCATOR") exitWith
 	[player, 1, ["ACE_SelfActions", _parent], _action, true] call ace_interact_menu_fnc_addActionToObject;
 };
 
-[_scriptTag, 2, format ["Unrecognised type [%1], nothing is being executed!", _type]] call RS_fnc_LoggingHelper;
+[_scriptTag, 2, ["Unrecognised type [%1], nothing is being executed!", _type]] call RS_fnc_LoggingHelper;

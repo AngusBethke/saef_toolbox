@@ -56,7 +56,7 @@ _vehicle = missionNamespace getVariable [_activeVar_Vehicle, objNull];
 
 if (isNull _vehicle) exitWith
 {
-	["SAEF Handle Insertion", 1, format ["Vehicle is NULL! Params: %1", _this]] call RS_fnc_LoggingHelper;
+	["SAEF Handle Insertion", 1, ["Vehicle is NULL! Params: %1", _this]] call RS_fnc_LoggingHelper;
 
 	if (hasInterface) then
 	{
@@ -68,7 +68,7 @@ if (isNull _vehicle) exitWith
 private _busyFor = _vehicle getVariable [_vehicleVar_Location, objNull];
 if ((toUpper _type == "PARA") && {!isNull _busyFor} && {_busyFor != _location}) exitWith
 {
-	["SAEF Handle Insertion", 2, format ["Paradrop already in progress for [%1], rejected request for [%2]", _busyFor, _location]] call RS_fnc_LoggingHelper;
+	["SAEF Handle Insertion", 2, ["Paradrop already in progress for [%1], rejected request for [%2]", _busyFor, _location]] call RS_fnc_LoggingHelper;
 
 	if (hasInterface) then
 	{
@@ -90,6 +90,6 @@ switch toUpper(_type) do
 
 	default 
 	{
-		["SAEF Handle Insertion", 1, format ["Unrecognised type: %1", _type]] call RS_fnc_LoggingHelper;
+		["SAEF Handle Insertion", 1, ["Unrecognised type: %1", _type]] call RS_fnc_LoggingHelper;
 	};
 };

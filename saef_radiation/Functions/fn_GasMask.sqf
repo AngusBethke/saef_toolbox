@@ -155,7 +155,7 @@ if (toUpper _type == "SOUND") exitWith
 
 		if ((isNil "ace_advanced_fatigue_anFatigue")) then
 		{
-			["RS_Radiation_fnc_GasMask (Sound)", 2, (format ["Variable 'ace_advanced_fatigue_anFatigue' not found, breathing will be regulated at %1 second intervals", _multiplier])] call RS_fnc_LoggingHelper;
+			["RS_Radiation_fnc_GasMask (Sound)", 2, ["Variable 'ace_advanced_fatigue_anFatigue' not found, breathing will be regulated at %1 second intervals", _multiplier]] call RS_fnc_LoggingHelper;
 		};
 
 		while {_unit getVariable ["RS_Radiation_Wearing_Gasmask", false]} do 
@@ -189,4 +189,4 @@ if (toUpper _type == "SOUND") exitWith
 	};
 };
 
-[_scriptTag, 2, format ["Unrecognised type [%1], nothing is being executed!", _type]] call RS_fnc_LoggingHelper;
+[_scriptTag, 2, ["Unrecognised type [%1], nothing is being executed!", _type]] call RS_fnc_LoggingHelper;

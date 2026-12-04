@@ -39,7 +39,7 @@ _scriptTag = "Loadout: ApplyLoadout";
 
 if (!canSuspend) exitWith
 {
-	[_scriptTag, 1, (format ["Function must be executed with suspension using 'spawn' instead of 'call'"])] call RS_fnc_LoggingHelper;
+	[_scriptTag, 1, ["Function must be executed with suspension using 'spawn' instead of 'call'"]] call RS_fnc_LoggingHelper;
 };
 
 params

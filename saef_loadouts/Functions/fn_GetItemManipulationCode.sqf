@@ -118,7 +118,7 @@ switch toUpper(_type) do
 
 	default 
 	{
-		[_scriptTag, 1, (format ["Unrecognised type [%1] of container!", _type])] call RS_fnc_LoggingHelper;
+		[_scriptTag, 1, ["Unrecognised type [%1] of container!", _type]] call RS_fnc_LoggingHelper;
 		_error = true;
 	};
 };

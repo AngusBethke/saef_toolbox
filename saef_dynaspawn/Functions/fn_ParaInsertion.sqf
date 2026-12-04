@@ -42,16 +42,16 @@ params
 
 if (missionNamespace getVariable ["SAEF_DynaSpawn_ExtendedLogging", false]) then
 {
-	["DynaSpawn", 4, (format ["[ParaInsertion] <IN> | Parameters: %1", _this])] call RS_fnc_LoggingHelper;
+	["DynaSpawn", 4, ["[ParaInsertion] <IN> | Parameters: %1", _this]] call RS_fnc_LoggingHelper;
 };
 
 if (!(_vehicle isKindOf "Air")) exitWith
 {
-	["DynaSpawn", 1, (format ["[ParaInsertion] Cancelled, Vehicle %1 is not an Aerial Vehicle!", _vehicle])] call RS_fnc_LoggingHelper;
+	["DynaSpawn", 1, ["[ParaInsertion] Cancelled, Vehicle %1 is not an Aerial Vehicle!", _vehicle]] call RS_fnc_LoggingHelper;
 
 	if (missionNamespace getVariable ["SAEF_DynaSpawn_ExtendedLogging", false]) then
 	{
-		["DynaSpawn", 4, (format ["[ParaInsertion] <OUT> | Parameters: %1", _this])] call RS_fnc_LoggingHelper;
+		["DynaSpawn", 4, ["[ParaInsertion] <OUT> | Parameters: %1", _this]] call RS_fnc_LoggingHelper;
 	};
 };
 
@@ -116,7 +116,7 @@ if (_spawnPos isEqualTo []) then
 	
 	if (missionNamespace getVariable ["SAEF_DynaSpawn_ExtendedLogging", false]) then
 	{
-		["DynaSpawn", 4, (format ["[ParaInsertion] Position: %1, Direction: %2", _spawnPos, _azi])] call RS_fnc_LoggingHelper;
+		["DynaSpawn", 4, ["[ParaInsertion] Position: %1, Direction: %2", _spawnPos, _azi]] call RS_fnc_LoggingHelper;
 	};
 }
 else
@@ -128,11 +128,11 @@ else
 // On the slim chance it can't find a safe space to spawn the Helo, exit with an Error
 if (_spawnPos isEqualTo []) exitWith
 {
-	["DynaSpawn", 1, (format ["[ParaInsertion] Cancelled, no safe spawn position found!"])] call RS_fnc_LoggingHelper;
+	["DynaSpawn", 1, ["[ParaInsertion] Cancelled, no safe spawn position found!"]] call RS_fnc_LoggingHelper;
 
 	if (missionNamespace getVariable ["SAEF_DynaSpawn_ExtendedLogging", false]) then
 	{
-		["DynaSpawn", 4, (format ["[ParaInsertion] <OUT> | Parameters: %1", _this])] call RS_fnc_LoggingHelper;
+		["DynaSpawn", 4, ["[ParaInsertion] <OUT> | Parameters: %1", _this]] call RS_fnc_LoggingHelper;
 	};
 };
 
@@ -234,11 +234,11 @@ if ((_seats < _units) && ((count _vehicles) > 1)) exitWith
 
 	deleteVehicle _veh;
 
-	["DynaSpawn", 1, (format ["[ParaInsertion] Cancelled. Number of Available Seats [%1] is less than the group Size [%2]!", _seats, _units])] call RS_fnc_LoggingHelper;
+	["DynaSpawn", 1, ["[ParaInsertion] Cancelled. Number of Available Seats [%1] is less than the group Size [%2]!", _seats, _units]] call RS_fnc_LoggingHelper;
 	
 	if (missionNamespace getVariable ["SAEF_DynaSpawn_ExtendedLogging", false]) then
 	{
-		["DynaSpawn", 4, (format ["[ParaInsertion] <OUT> | Parameters: %1", _this])] call RS_fnc_LoggingHelper;
+		["DynaSpawn", 4, ["[ParaInsertion] <OUT> | Parameters: %1", _this]] call RS_fnc_LoggingHelper;
 	};
 };
 
@@ -271,11 +271,11 @@ waitUntil {
 // If the vehicle is destroyed, exit out of the function
 if (({alive _x} count units _vGroup) == 0) exitWith 
 {
-	["DynaSpawn", 2, (format ["[ParaInsertion] Cancelled, Vehicle Destroyed!"])] call RS_fnc_LoggingHelper;
+	["DynaSpawn", 2, ["[ParaInsertion] Cancelled, Vehicle Destroyed!"]] call RS_fnc_LoggingHelper;
 
 	if (missionNamespace getVariable ["SAEF_DynaSpawn_ExtendedLogging", false]) then
 	{
-		["DynaSpawn", 4, (format ["[ParaInsertion] <OUT> | Parameters: %1", _this])] call RS_fnc_LoggingHelper;
+		["DynaSpawn", 4, ["[ParaInsertion] <OUT> | Parameters: %1", _this]] call RS_fnc_LoggingHelper;
 	};
 };
 
@@ -409,11 +409,11 @@ waitUntil {
 // If the vehicle is destroyed, exit out of the function
 if (({alive _x} count units _vGroup) == 0) exitWith 
 {
-	["DynaSpawn", 2, (format ["[ParaInsertion] Cancelled, Vehicle Destroyed!"])] call RS_fnc_LoggingHelper;
+	["DynaSpawn", 2, ["[ParaInsertion] Cancelled, Vehicle Destroyed!"]] call RS_fnc_LoggingHelper;
 
 	if (missionNamespace getVariable ["SAEF_DynaSpawn_ExtendedLogging", false]) then
 	{
-		["DynaSpawn", 4, (format ["[ParaInsertion] <OUT> | Parameters: %1", _this])] call RS_fnc_LoggingHelper;
+		["DynaSpawn", 4, ["[ParaInsertion] <OUT> | Parameters: %1", _this]] call RS_fnc_LoggingHelper;
 	};
 };
 
@@ -434,7 +434,7 @@ else
 
 if (missionNamespace getVariable ["SAEF_DynaSpawn_ExtendedLogging", false]) then
 {
-	["DynaSpawn", 4, (format ["[ParaInsertion] <OUT> | Parameters: %1", _this])] call RS_fnc_LoggingHelper;
+	["DynaSpawn", 4, ["[ParaInsertion] <OUT> | Parameters: %1", _this]] call RS_fnc_LoggingHelper;
 };
 
 /*

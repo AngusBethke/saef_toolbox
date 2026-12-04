@@ -51,7 +51,7 @@ switch toUpper(_target) do
 	{
 		if (!isServer) exitWith 
 		{
-			[_logName, 1, (format ["Only the server may create a distributed queue! Cannot create queue with name [%1]", _queueName])] call RS_fnc_LoggingHelper;
+			[_logName, 1, ["Only the server may create a distributed queue! Cannot create queue with name [%1]", _queueName]] call RS_fnc_LoggingHelper;
 		};
 
 		// Set up the distributed handler
@@ -96,7 +96,7 @@ switch toUpper(_target) do
 
 				if (!(missionNamespace getVariable [(format ["%1_MessageHandler_Run", _queueName]), false])) then
 				{
-					[_logName, 2, (format ["Cannot find started queue with given name [%1], falling back to server for queue creation. To turn this functionality off you should supply the third parameter to RS_MQ_fnc_CreateQueue as 'false'.", _queueName])] call RS_fnc_LoggingHelper;
+					[_logName, 2, ["Cannot find started queue with given name [%1], falling back to server for queue creation. To turn this functionality off you should supply the third parameter to RS_MQ_fnc_CreateQueue as 'false'.", _queueName]] call RS_fnc_LoggingHelper;
 					[_queueName] call RS_MQ_fnc_CreateQueue;
 				};
 			};

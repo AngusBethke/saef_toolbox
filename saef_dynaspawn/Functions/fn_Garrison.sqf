@@ -26,7 +26,7 @@ params
 
 if (missionNamespace getVariable ["SAEF_DynaSpawn_ExtendedLogging", false]) then
 {
-	["DynaSpawn", 4, (format ["[Garrison] <IN> | Parameters: %1", _this])] call RS_fnc_LoggingHelper;
+	["DynaSpawn", 4, ["[Garrison] <IN> | Parameters: %1", _this]] call RS_fnc_LoggingHelper;
 };
 
 private
@@ -66,7 +66,7 @@ if (missionNamespace getVariable ["SAEF_DynaSpawn_DynamicGarrison", false]) then
 
 if (missionNamespace getVariable ["SAEF_DynaSpawn_ExtendedLogging", false]) then
 {
-	["DynaSpawn", 4, (format ["[Garrison] <OUT> | Parameters: %1", _this])] call RS_fnc_LoggingHelper;
+	["DynaSpawn", 4, ["[Garrison] <OUT> | Parameters: %1", _this]] call RS_fnc_LoggingHelper;
 };
 
 /*

@@ -60,7 +60,7 @@ if (toUpper(_type) == "DEPLOYACTION") then
 
 	if (isNil _beaconObjString) exitWith 
 	{
-		["SAEF_ASA_fnc_DeploymentBeacon", 1, (format ["Cannot add action for deploy beacon [%1] that doesn't exist!", _beaconObjString])] call RS_fnc_LoggingHelper;
+		["SAEF_ASA_fnc_DeploymentBeacon", 1, ["Cannot add action for deploy beacon [%1] that doesn't exist!", _beaconObjString]] call RS_fnc_LoggingHelper;
 	};
 
 	private
@@ -122,12 +122,12 @@ if (toUpper(_type) == "MOVEACTION") then
 
 	if (isNil _beaconObjString) exitWith 
 	{
-		["SAEF_ASA_fnc_DeploymentBeacon", 1, (format ["Cannot add action for movement to beacon [%1] that doesn't exist!", _beaconObjString])] call RS_fnc_LoggingHelper;
+		["SAEF_ASA_fnc_DeploymentBeacon", 1, ["Cannot add action for movement to beacon [%1] that doesn't exist!", _beaconObjString]] call RS_fnc_LoggingHelper;
 	};
 
 	if (isNil _moveBeaconObjString) exitWith 
 	{
-		["SAEF_ASA_fnc_DeploymentBeacon", 1, (format ["Cannot add action for movement to beacon [%1] on object [%2] that doesn't exist!", _beaconObjString, _moveBeaconObjString])] call RS_fnc_LoggingHelper;
+		["SAEF_ASA_fnc_DeploymentBeacon", 1, ["Cannot add action for movement to beacon [%1] on object [%2] that doesn't exist!", _beaconObjString, _moveBeaconObjString]] call RS_fnc_LoggingHelper;
 	};
 
 	private
@@ -166,7 +166,7 @@ if (toUpper(_type) == "CARGOACTIONS") then
 
 	if (isNil _beaconObjString) exitWith 
 	{
-		["SAEF_ASA_fnc_DeploymentBeacon", 1, (format ["Cannot add action for movement to beacon [%1] that doesn't exist!", _beaconObjString])] call RS_fnc_LoggingHelper;
+		["SAEF_ASA_fnc_DeploymentBeacon", 1, ["Cannot add action for movement to beacon [%1] that doesn't exist!", _beaconObjString]] call RS_fnc_LoggingHelper;
 	};
 
 	private

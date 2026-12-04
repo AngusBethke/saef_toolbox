@@ -52,7 +52,7 @@ if (_whiteList != "") then
 };
 
 {
-	["RS Civilian Presence", 4, (format ["Creating Civilian Presence Module at Location: %1", text _x])] call RS_fnc_LoggingHelper;
+	["RS Civilian Presence", 4, ["Creating Civilian Presence Module at Location: %1", text _x]] call RS_fnc_LoggingHelper;
 	
 	if (_isWhitelisted) then
 	{

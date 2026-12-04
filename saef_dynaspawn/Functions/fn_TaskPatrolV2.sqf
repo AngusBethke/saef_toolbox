@@ -63,7 +63,7 @@ if (toUpper(_type) == "STARTPATROL") exitWith
 
 	if (_waypoints isEqualTo []) exitWith
 	{
-		[_scriptTag, 1, (format ["Unable to create waypoints at position %1, for group [%2], with area size [%3]. Waypoints might be underwater, consider flagging '_allowWaterCreation' to true", _pos, _group, _area])] call RS_fnc_LoggingHelper;
+		[_scriptTag, 1, ["Unable to create waypoints at position %1, for group [%2], with area size [%3]. Waypoints might be underwater, consider flagging '_allowWaterCreation' to true", _pos, _group, _area]] call RS_fnc_LoggingHelper;
 	};
 
 	// Create the waypoints for the group
@@ -209,7 +209,7 @@ if (toUpper(_type) == "CREATEMARKERS") exitWith
 
 	if (_waypoints isEqualTo []) exitWith
 	{
-		[_scriptTag, 1, (format ["Unable to create waypoints at position %1, for group [%2], with area size [%3]. Waypoints might be underwater, consider flagging '_allowWaterCreation' to true", _pos, _group, _area])] call RS_fnc_LoggingHelper;
+		[_scriptTag, 1, ["Unable to create waypoints at position %1, for group [%2], with area size [%3]. Waypoints might be underwater, consider flagging '_allowWaterCreation' to true", _pos, _group, _area]] call RS_fnc_LoggingHelper;
 	};
 
 	// Create the waypoints for the group
@@ -411,4 +411,4 @@ if (toUpper(_type) == "GETBUILDINGPOSITIONS") exitWith
 };
 
 // Log warning if type is not recognised
-[_scriptTag, 2, (format ["Unrecognised type [%1], nothing is being executed!", _type])] call RS_fnc_LoggingHelper;
+[_scriptTag, 2, ["Unrecognised type [%1], nothing is being executed!", _type]] call RS_fnc_LoggingHelper;

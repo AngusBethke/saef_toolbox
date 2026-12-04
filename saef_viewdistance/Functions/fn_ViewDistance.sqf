@@ -64,23 +64,23 @@ switch toUpper(_type) do
 		// Set the fixed ceiling variable
 		missionNamespace setVariable ["SAEF_ViewDistance_FixedCeiling", _defaultFixedCeiling, true];
 		
-		[_scriptTag, 0, (format ["Set View Distance to: %1", _terrainVD])] call RS_fnc_LoggingHelper;
-		[_scriptTag, 0, (format ["Set Object View Distance to: %1", [_defaultServerVD, _defaultShadowVD]])] call RS_fnc_LoggingHelper;
+		[_scriptTag, 0, ["Set View Distance to: %1", _terrainVD]] call RS_fnc_LoggingHelper;
+		[_scriptTag, 0, ["Set Object View Distance to: %1", [_defaultServerVD, _defaultShadowVD]]] call RS_fnc_LoggingHelper;
 	};
 	case "PLAYER" :
 	{
 		setViewDistance (missionNamespace getVariable ["Infantry_ViewDistance", _defaultPlayerVD]);
 		setObjectViewDistance (missionNamespace getVariable ["Infantry_ObjectViewDistance", [_defaultPlayerVD, _defaultShadowVD]]);
 		
-		[_scriptTag, 0, (format ["Set View Distance to: %1", (missionNamespace getVariable ["Infantry_ViewDistance", _defaultPlayerVD])])] call RS_fnc_LoggingHelper;
-		[_scriptTag, 0, (format ["Set Object View Distance to: %1", (missionNamespace getVariable ["Infantry_ObjectViewDistance", [_defaultPlayerVD, _defaultShadowVD]])])] call RS_fnc_LoggingHelper;
+		[_scriptTag, 0, ["Set View Distance to: %1", (missionNamespace getVariable ["Infantry_ViewDistance", _defaultPlayerVD])]] call RS_fnc_LoggingHelper;
+		[_scriptTag, 0, ["Set Object View Distance to: %1", (missionNamespace getVariable ["Infantry_ObjectViewDistance", [_defaultPlayerVD, _defaultShadowVD]])]] call RS_fnc_LoggingHelper;
 	};
 	default
 	{
 		setViewDistance (missionNamespace getVariable ["Server_ViewDistance", _defaultServerVD]);
 		setObjectViewDistance (missionNamespace getVariable ["Server_ObjectViewDistance", [_defaultServerVD, _defaultShadowVD]]);
 		
-		[_scriptTag, 0, (format ["Set View Distance to: %1", (missionNamespace getVariable ["Infantry_ViewDistance", _defaultPlayerVD])])] call RS_fnc_LoggingHelper;
-		[_scriptTag, 0, (format ["Set Object View Distance to: %1", (missionNamespace getVariable ["Infantry_ObjectViewDistance", [_defaultPlayerVD, _defaultShadowVD]])])] call RS_fnc_LoggingHelper;
+		[_scriptTag, 0, ["Set View Distance to: %1", (missionNamespace getVariable ["Infantry_ViewDistance", _defaultPlayerVD])]] call RS_fnc_LoggingHelper;
+		[_scriptTag, 0, ["Set Object View Distance to: %1", (missionNamespace getVariable ["Infantry_ObjectViewDistance", [_defaultPlayerVD, _defaultShadowVD]])]] call RS_fnc_LoggingHelper;
 	};
 };

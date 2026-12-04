@@ -163,12 +163,12 @@ if (_areaTags isEqualTo []) exitWith
 		}
 		else
 		{
-			[_scriptTag, 3, (format ["No parameters found for variable [%1] or [%2]", _config, _override])] call RS_fnc_LoggingHelper;
+			[_scriptTag, 3, ["No parameters found for variable [%1] or [%2]", _config, _override]] call RS_fnc_LoggingHelper;
 		};
 	}
 	else
 	{
-		[_scriptTag, 3, (format ["Area already initialised for [%1]", _marker])] call RS_fnc_LoggingHelper;
+		[_scriptTag, 3, ["Area already initialised for [%1]", _marker]] call RS_fnc_LoggingHelper;
 	};
 
 } forEach _areaMarkers;

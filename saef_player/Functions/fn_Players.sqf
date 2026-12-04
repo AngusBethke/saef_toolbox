@@ -248,7 +248,7 @@ if (toUpper _type == "GETMARKERNEAR") exitWith
 
 		if (_hkMarkers isEqualTo []) exitWith
 		{
-			["RS_PLYR_fnc_Players (GetMarkerNear)", 2, (format ["No Markers on Map with tag [%1]!", _markerTag])] call RS_fnc_LoggingHelper;
+			["RS_PLYR_fnc_Players (GetMarkerNear)", 2, ["No Markers on Map with tag [%1]!", _markerTag]] call RS_fnc_LoggingHelper;
 
 			// Return an empty string
 			""
@@ -267,7 +267,7 @@ if (toUpper _type == "GETMARKERNEAR") exitWith
 
 		if (_possibleSpawnMarkers isEqualTo []) exitWith
 		{
-			["RS_PLYR_fnc_Players (GetMarkerNear)", 2, (format ["No Nearby Markers on Map with tag [%1]!", _markerTag])] call RS_fnc_LoggingHelper;
+			["RS_PLYR_fnc_Players (GetMarkerNear)", 2, ["No Nearby Markers on Map with tag [%1]!", _markerTag]] call RS_fnc_LoggingHelper;
 
 			// Return an empty string
 			""
@@ -286,7 +286,7 @@ if (toUpper _type == "GETMARKERNEAR") exitWith
 
 		if (_spawnMarkers isEqualTo []) exitWith
 		{
-			["RS_PLYR_fnc_Players (GetMarkerNear)", 2, (format ["Players are too close to the Markers on Map with tag [%1]!", _markerTag])] call RS_fnc_LoggingHelper;
+			["RS_PLYR_fnc_Players (GetMarkerNear)", 2, ["Players are too close to the Markers on Map with tag [%1]!", _markerTag]] call RS_fnc_LoggingHelper;
 
 			// Return an empty string
 			""
@@ -356,4 +356,4 @@ if (toUpper _type == "GETMARKERNEAR") exitWith
 	};
 };
 
-[_scriptTag, 2, format ["Unrecognised type [%1], nothing is being executed!", _type]] call RS_fnc_LoggingHelper;
+[_scriptTag, 2, ["Unrecognised type [%1], nothing is being executed!", _type]] call RS_fnc_LoggingHelper;

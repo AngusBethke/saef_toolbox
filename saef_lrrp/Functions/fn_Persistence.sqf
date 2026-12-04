@@ -80,7 +80,7 @@ if (toUpper(_type) == "SAVE") exitWith
 		"_bergenCount"
 	];
 
-	["SAEF_LRRP_fnc_Persistence", 0, (format ["Saving to server %1...", _params])] call RS_fnc_LoggingHelper;
+	["SAEF_LRRP_fnc_Persistence", 0, ["Saving to server %1...", _params]] call RS_fnc_LoggingHelper;
 
 	private
 	[
@@ -145,4 +145,4 @@ if (toUpper(_type) == "MAINTAIN_BERGEN_POOL") exitWith
 };
 
 // Log warning if type is not recognised
-["SAEF_LRRP_fnc_Persistence", 2, (format ["Unrecognised type [%1], nothing is being executed!", _type])] call RS_fnc_LoggingHelper;
+["SAEF_LRRP_fnc_Persistence", 2, ["Unrecognised type [%1], nothing is being executed!", _type]] call RS_fnc_LoggingHelper;

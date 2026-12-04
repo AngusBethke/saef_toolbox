@@ -27,7 +27,7 @@ private
 _scriptTag = "SAEF_AI_fnc_ModulePhysicalArtillery";
 
 // Debug full parameter logging
-[_scriptTag, 4, (format ["Debug Parameters: %1", _this])] call RS_fnc_LoggingHelper;
+[_scriptTag, 4, ["Debug Parameters: %1", _this]] call RS_fnc_LoggingHelper;
 
 params
 [
@@ -61,7 +61,7 @@ if (_activated) then
 
 	if (_syncedObjects isEqualTo []) exitWith
 	{
-		[_scriptTag, 1, (format ["No objects synchronised to this module!"])] call RS_fnc_LoggingHelper;
+		[_scriptTag, 1, ["No objects synchronised to this module!"]] call RS_fnc_LoggingHelper;
 	};
 
 	// Get the vehicles from those synchronised objects
@@ -82,7 +82,7 @@ if (_activated) then
 
 	if (_vehicles isEqualTo []) exitWith
 	{
-		[_scriptTag, 1, (format ["No vehicles synchronised to this module!"])] call RS_fnc_LoggingHelper;
+		[_scriptTag, 1, ["No vehicles synchronised to this module!"]] call RS_fnc_LoggingHelper;
 	};
 
 	// Get the position of the module

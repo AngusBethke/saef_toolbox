@@ -28,7 +28,7 @@ params
 
 if (missionNamespace getVariable ["SAEF_DynaSpawn_ExtendedLogging", false]) then
 {
-	["DynaSpawn", 4, (format ["[HunterKiller] <IN> | Parameters: %1", _this])] call RS_fnc_LoggingHelper;
+	["DynaSpawn", 4, ["[HunterKiller] <IN> | Parameters: %1", _this]] call RS_fnc_LoggingHelper;
 };
 
 // Declarations
@@ -66,11 +66,11 @@ else
 // If the HunterKiller team died during insertion, exit the function
 if (({alive _x} count units _groupHunt) == 0) exitWith
 {
-	["DynaSpawn", 1, (format ["[HunterKiller] Group [%1] dead on Insertion, Exiting...", _groupHunt])] call RS_fnc_LoggingHelper;
+	["DynaSpawn", 1, ["[HunterKiller] Group [%1] dead on Insertion, Exiting...", _groupHunt]] call RS_fnc_LoggingHelper;
 
 	if (missionNamespace getVariable ["SAEF_DynaSpawn_ExtendedLogging", false]) then
 	{
-		["DynaSpawn", 4, (format ["[HunterKiller] <OUT> | Parameters: %1", _this])] call RS_fnc_LoggingHelper;
+		["DynaSpawn", 4, ["[HunterKiller] <OUT> | Parameters: %1", _this]] call RS_fnc_LoggingHelper;
 	};
 };
 
@@ -139,13 +139,13 @@ _closestPlayerPos = ["GetClosest", [(getPos (leader _groupHunt)), 4000, _validCo
 // If there are no players within the given AO, delete the hunter killers
 if (_closestPlayerPos isEqualTo [0,0,0]) exitWith
 {
-	["DynaSpawn", 1, (format ["[HunterKiller] Found no Close Player, deleting group %1", _groupHunt])] call RS_fnc_LoggingHelper;
+	["DynaSpawn", 1, ["[HunterKiller] Found no Close Player, deleting group %1", _groupHunt]] call RS_fnc_LoggingHelper;
 	
 	_deleteCode forEach (units _groupHunt);
 
 	if (missionNamespace getVariable ["SAEF_DynaSpawn_ExtendedLogging", false]) then
 	{
-		["DynaSpawn", 4, (format ["[HunterKiller] <OUT> | Parameters: %1", _this])] call RS_fnc_LoggingHelper;
+		["DynaSpawn", 4, ["[HunterKiller] <OUT> | Parameters: %1", _this]] call RS_fnc_LoggingHelper;
 	};
 };
 
@@ -229,7 +229,7 @@ else
 		};
 		
 		// Delete the group
-		["DynaSpawn", 2, (format ["[HunterKiller] Found no Close Player within timed limit, deleting group %1", _groupHunt])] call RS_fnc_LoggingHelper;
+		["DynaSpawn", 2, ["[HunterKiller] Found no Close Player within timed limit, deleting group %1", _groupHunt]] call RS_fnc_LoggingHelper;
 		
 		_deleteCode forEach units _groupHunt;
 	};
@@ -237,7 +237,7 @@ else
 
 if (missionNamespace getVariable ["SAEF_DynaSpawn_ExtendedLogging", false]) then
 {
-	["DynaSpawn", 4, (format ["[HunterKiller] <OUT> | Parameters: %1", _this])] call RS_fnc_LoggingHelper;
+	["DynaSpawn", 4, ["[HunterKiller] <OUT> | Parameters: %1", _this]] call RS_fnc_LoggingHelper;
 };
 
 /*

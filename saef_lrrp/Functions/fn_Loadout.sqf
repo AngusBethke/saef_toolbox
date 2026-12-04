@@ -57,7 +57,7 @@ if (toUpper(_type) == "INIT") exitWith
 			"_action"
 		];
 
-		["SAEF_LRRP_fnc_Loadout", 3, (format ["Adding loadout action [%1] to command tent...", _loadoutName])] call RS_fnc_LoggingHelper;
+		["SAEF_LRRP_fnc_Loadout", 3, ["Adding loadout action [%1] to command tent...", _loadoutName]] call RS_fnc_LoggingHelper;
 
 		_action = [(format ["SAEF_LRRP_Loadout_%1", _loadoutId]), _loadoutName, "",
 			{
@@ -112,7 +112,7 @@ if (toUpper(_type) == "INIT") exitWith
 				"_action"
 			];
 
-			["SAEF_LRRP_fnc_Loadout", 3, (format ["Adding attachment action [%1] to command tent...", _attachmentDisplayName])] call RS_fnc_LoggingHelper;
+			["SAEF_LRRP_fnc_Loadout", 3, ["Adding attachment action [%1] to command tent...", _attachmentDisplayName]] call RS_fnc_LoggingHelper;
 
 			_action = [(format ["%1_%2", _childActionId, _forEachIndex]), _attachmentDisplayName, "",
 				{
@@ -182,4 +182,4 @@ if (toUpper(_type) == "APPLYLOADOUT") exitWith
 };
 
 // Log warning if type is not recognised
-["SAEF_LRRP_fnc_Loadout", 2, (format ["Unrecognised type [%1], nothing is being executed!", _type])] call RS_fnc_LoggingHelper;
+["SAEF_LRRP_fnc_Loadout", 2, ["Unrecognised type [%1], nothing is being executed!", _type]] call RS_fnc_LoggingHelper;

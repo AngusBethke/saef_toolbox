@@ -32,7 +32,7 @@ _scriptTag = "SAEF_AS_fnc_ModuleSpawnHunterKillerPosition";
 // Debug full parameter logging
 if (missionNamespace getVariable ["SAEF_AutomatedSpawning_ExtendedLogging", false]) then
 {
-	[_scriptTag, 4, (format ["Debug Parameters: %1", _this])] call RS_fnc_LoggingHelper;
+	[_scriptTag, 4, ["Debug Parameters: %1", _this]] call RS_fnc_LoggingHelper;
 };
 
 params

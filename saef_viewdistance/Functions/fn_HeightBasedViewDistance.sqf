@@ -37,7 +37,7 @@ private
 ];
 _scriptTag = "SAEF_VD_fnc_HeightBasedViewDistance";
 
-[_scriptTag, 0, (format ["Initialising for [%1], to disable this set variable [SAEF_HeightBasedViewDistance_Run] to false", player])] call RS_fnc_LoggingHelper;
+[_scriptTag, 0, ["Initialising for [%1], to disable this set variable [SAEF_HeightBasedViewDistance_Run] to false", player]] call RS_fnc_LoggingHelper;
 
 addMissionEventHandler ["EachFrame", {
 	if (player getVariable ["SAEF_HeightBasedViewDistance_Run", false]) then

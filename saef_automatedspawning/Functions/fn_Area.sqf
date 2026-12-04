@@ -102,34 +102,34 @@ if (!_blockGarrison) then
 // We shouldn't block both patrols and garrisons
 if (_blockPatrol && _blockGarrison) exitWith
 {
-	[_scriptTag, 2, (format["<OUT> This is set to block both patrols and garrisons! [%1]", _marker])] call RS_fnc_LoggingHelper;
+	[_scriptTag, 2, ["<OUT> This is set to block both patrols and garrisons! [%1]", _marker]] call RS_fnc_LoggingHelper;
 };
 
 // If we are a vehicle spawner we need to exit
 if (("LVEH" in (toUpper _marker)) || ("HVEH" in (toUpper _marker))) exitWith
 {
-	[_scriptTag, 3, (format["<OUT> This is a vehicle spawner! [%1]", _marker])] call RS_fnc_LoggingHelper;
+	[_scriptTag, 3, ["<OUT> This is a vehicle spawner! [%1]", _marker]] call RS_fnc_LoggingHelper;
 };
 
 // Error handling for provided variables
 if (_spawnUnits == "") exitWith
 {
-	[_scriptTag, 1, (format["<OUT> No spawn unit variable provided! [%1]", _marker])] call RS_fnc_LoggingHelper;
+	[_scriptTag, 1, ["<OUT> No spawn unit variable provided! [%1]", _marker]] call RS_fnc_LoggingHelper;
 };
 
 if (_spawnSide == "") exitWith
 {
-	[_scriptTag, 1, (format["<OUT> No spawn side variable provided! [%1]", _marker])] call RS_fnc_LoggingHelper;
+	[_scriptTag, 1, ["<OUT> No spawn side variable provided! [%1]", _marker]] call RS_fnc_LoggingHelper;
 };
 
 if (_lightVehicle == "") exitWith
 {
-	[_scriptTag, 1, (format["<OUT> No light vehicle variable provided! [%1]", _marker])] call RS_fnc_LoggingHelper;
+	[_scriptTag, 1, ["<OUT> No light vehicle variable provided! [%1]", _marker]] call RS_fnc_LoggingHelper;
 };
 
 if (_heavyVehicle == "") exitWith
 {
-	[_scriptTag, 1, (format["<OUT> No heavy vehicle variable provided! [%1]", _marker])] call RS_fnc_LoggingHelper;
+	[_scriptTag, 1, ["<OUT> No heavy vehicle variable provided! [%1]", _marker]] call RS_fnc_LoggingHelper;
 };
 
 if ((missionNamespace getVariable [_variable, true])) then
@@ -388,7 +388,7 @@ if ((missionNamespace getVariable [_variable, true])) then
 		// Set up the trigger
 		_trigger setTriggerStatements [_condition, _onActStatement, ""];
 
-		[_scriptTag, 3, (format["Created trigger at marker [%1] using spawn side [%2]...", _marker, _strSpawnSide])] call RS_fnc_LoggingHelper;
+		[_scriptTag, 3, ["Created trigger at marker [%1] using spawn side [%2]...", _marker, _strSpawnSide]] call RS_fnc_LoggingHelper;
 	};
 
 	// If we're using the AI Director it will manage counter attacks on this area
@@ -416,7 +416,7 @@ if ((missionNamespace getVariable [_variable, true])) then
 	};
 	/* ----- End of Trigger Section ----- */
 
-	[_scriptTag, 0, (format["Area created at marker [%2], this area can be disabled with the variable [%1]", _variable, _marker])] call RS_fnc_LoggingHelper;
+	[_scriptTag, 0, ["Area created at marker [%2], this area can be disabled with the variable [%1]", _variable, _marker]] call RS_fnc_LoggingHelper;
 
 	// Execute all our spawn handlers
 	{
@@ -433,10 +433,10 @@ if ((missionNamespace getVariable [_variable, true])) then
 }
 else
 {
-	[_scriptTag, 2, (format["Variable [%1] is marked as false, spawning will not proceed! [%2]", _variable, _marker])] call RS_fnc_LoggingHelper;
+	[_scriptTag, 2, ["Variable [%1] is marked as false, spawning will not proceed! [%2]", _variable, _marker]] call RS_fnc_LoggingHelper;
 };
 
-[_scriptTag, 3, (format["<OUT> [%1]", _marker])] call RS_fnc_LoggingHelper;
+[_scriptTag, 3, ["<OUT> [%1]", _marker]] call RS_fnc_LoggingHelper;
 
 /*
 	END

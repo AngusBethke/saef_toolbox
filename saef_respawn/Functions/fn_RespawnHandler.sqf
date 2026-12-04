@@ -50,7 +50,7 @@ if (toUpper _type == "TIMEDRESPAWN") exitWith
 		[
 			"RS_fnc_RespawnHandler (TimedRespawn)", 
 			0, 
-			(format ["Initiating Timed Respawn Handler | Time between respawns is: %1 seconds | Time spawns are allowed for is: %2 seconds | To disable use variable [SAEF_Respawn_RunTimedRespawn]", _waitTime, _holdTime])
+			["Initiating Timed Respawn Handler | Time between respawns is: %1 seconds | Time spawns are allowed for is: %2 seconds | To disable use variable [SAEF_Respawn_RunTimedRespawn]", _waitTime, _holdTime]
 		] call RS_fnc_LoggingHelper;
 
 		// Immediately disable spawns
@@ -111,7 +111,7 @@ if (toUpper _type == "WAVERESPAWN") exitWith
 			[
 				"RS_fnc_RespawnHandler (WaveRespawn)", 
 				1, 
-				(format ["Given min time [%1] cannot be larger than given max time [%2]!", _minTime, _maxTime])
+				["Given min time [%1] cannot be larger than given max time [%2]!", _minTime, _maxTime]
 			] call RS_fnc_LoggingHelper;
 		};
 		/* ----- End of Validation Section ----- */
@@ -128,7 +128,7 @@ if (toUpper _type == "WAVERESPAWN") exitWith
 		[
 			"RS_fnc_RespawnHandler (WaveRespawn)", 
 			0, 
-			(format ["Initiating Wave Respawn Handler | To disable use variable [SAEF_Respawn_RunWaveRespawn] | Given parameters: %1", (_this - [_classSpecificPenalties])])
+			["Initiating Wave Respawn Handler | To disable use variable [SAEF_Respawn_RunWaveRespawn] | Given parameters: %1", (_this - [_classSpecificPenalties])]
 		] call RS_fnc_LoggingHelper;
 
 		// Immediately disable spawns
@@ -305,4 +305,4 @@ if (toUpper _type == "WAVERESPAWNPLAYERPENALTYTIME") exitWith
 	["SAEF_Respawn_WaveRespawn_PenaltyTime", _penaltyTime, true, true] remoteExecCall ["RS_ST_fnc_Incrementer", 2];
 };
 
-[_scriptTag, 2, format ["Unrecognised type [%1], nothing is being executed!", _type]] call RS_fnc_LoggingHelper;
+[_scriptTag, 2, ["Unrecognised type [%1], nothing is being executed!", _type]] call RS_fnc_LoggingHelper;

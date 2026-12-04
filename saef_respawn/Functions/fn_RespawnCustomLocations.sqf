@@ -61,7 +61,7 @@ if (!(_respawnLocations isEqualTo [])) then
 		_deathLocation = _unit getVariable ["SAEF_Respawn_LastDeath_Location", [0,0,0]];
 		_newDistance = (_deathLocation distance _respawnLocation);
 
-		["SAEF Respawn", 0, format ["Location information: %1", [_respawnLocation, _deathLocation, _newDistance, _closestRespawnLocation, _closestDistance]]] call RS_fnc_LoggingHelper;
+		["SAEF Respawn", 0, ["Location information: %1", [_respawnLocation, _deathLocation, _newDistance, _closestRespawnLocation, _closestDistance]]] call RS_fnc_LoggingHelper;
 
 		if (_newDistance < _closestDistance) then
 		{

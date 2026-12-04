@@ -34,7 +34,7 @@ params
 	,["_queueValidation", {true}]
 ];
 
-[_script, 3, (format ["Starting wait for Variable [%1]", _variable])] call RS_fnc_LoggingHelper;
+[_script, 3, ["Starting wait for Variable [%1]", _variable]] call RS_fnc_LoggingHelper;
 
 private _j = 1;
 waitUntil {
@@ -45,7 +45,7 @@ waitUntil {
 	if (_j == 36) then
 	{
 		_j = 1;
-		[_script, 3, (format ["Polling | Waiting for Variable [%1]", _variable])] call RS_fnc_LoggingHelper;
+		[_script, 3, ["Polling | Waiting for Variable [%1]", _variable]] call RS_fnc_LoggingHelper;
 	};
 	_j = _j + 1;
 	
@@ -53,7 +53,7 @@ waitUntil {
 	(missionNamespace getVariable [_variable, false])
 };
 
-[_script, 3, (format ["Wait for Variable [%1] Finished", _variable])] call RS_fnc_LoggingHelper;
+[_script, 3, ["Wait for Variable [%1] Finished", _variable]] call RS_fnc_LoggingHelper;
 
 // Add this back into the spawn queue - this time without variable spawn set
 ["Enqueue", ["SAEF_SpawnerQueue", _params, _script, _queueValidation]] call RS_MQ_fnc_Message;

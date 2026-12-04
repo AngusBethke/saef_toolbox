@@ -162,4 +162,4 @@ if (toUpper _type == "BAKE") exitWith
 	[_scriptTag, 0, ["[BAKE] Baked %1 territory into the %2 layer", _style, _layerName]] call RS_fnc_LoggingHelper;
 };
 
-[_scriptTag, 2, format ["Unrecognised type [%1], nothing is being executed!", _type]] call RS_fnc_LoggingHelper;
+[_scriptTag, 2, ["Unrecognised type [%1], nothing is being executed!", _type]] call RS_fnc_LoggingHelper;
