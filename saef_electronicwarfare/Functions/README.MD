@@ -77,10 +77,11 @@ seconds, cluster size and minutes, warning strikes, cooldown) and the optional-t
 
 - Drones fly on the engine's own waypoints. Each drone's logic runs on a timer (every 0.5 to 2 seconds), not every
   frame, and only on the machine that owns it.
-- Nothing runs every frame. Munitions and diving drones are flown by setting their velocity on a timer (0.1 to
-  0.5 seconds, leading a moving target) and the engine carries them straight between ticks. They go off when they
-  hit something; when one is less than a tick from its target, a timed fuse covers the arrival as a backstop, so a slow
-  frame cannot carry it past. An object target is first offered to the engine's own missile guidance
-  (`setMissileTarget`), which the engine refuses for scripted munitions on the current build.
+- Nothing runs every frame. Missiles are pointed at their target and handed to the engine's own guidance, which
+  homes at full rate: `setMissileTarget` for vehicles and aircraft, `setMissileTargetPos` (ATL) for a position with
+  `manualControl` ammo, and a laser spot at the position for cruise missiles and guided bombs. Anything the engine
+  refuses, interceptors and steered drone dives are flown by setting their velocity on a timer (0.1 to 0.5 seconds,
+  leading a moving target); they go off on impact, and a timed fuse covers the arrival so a slow frame cannot carry
+  them past.
 - Jammers and air-defence sites are short lists broadcast when they change; clients check distance against them.
 - Launches stop while the owning machine is under the load-guard FPS, and each side has a cap per drone kind.

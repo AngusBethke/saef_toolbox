@@ -121,7 +121,8 @@ if (toUpper _type == "ROUND") exitWith
 
 		case "CRUISE":
 		{
-			private _from = (["Offset", [_aim, 4000, _bearing]] call SAEF_EW_fnc_Drone) vectorAdd [0, 0, 200];
+			// High enough to clear the hills on the way in if it has to be steered
+			private _from = (["Offset", [_aim, 4000, _bearing]] call SAEF_EW_fnc_Drone) vectorAdd [0, 0, 600];
 			private _round = ["Missile", [
 				SAEF_EW_CruiseAmmo,
 				_from,

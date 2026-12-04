@@ -521,7 +521,8 @@ if (toUpper _type == "PICKTARGET") exitWith
 /*
 	-- DIVE --
 	The last seconds of an attack. GUIDED: the drone hands over to an engine-guided munition carrying the warhead.
-	STEER: the drone itself is flown into the target by velocity and detonates on arrival or contact.
+	STEER: the drone itself (its AI pilot removed) is flown into the target by velocity and detonates on arrival or
+	contact.
 */
 if (toUpper _type == "DIVE") exitWith
 {
@@ -549,10 +550,13 @@ if (toUpper _type == "DIVE") exitWith
 	}];
 	_drone setVariable ["SAEF_EW_Warhead", _warhead];
 
+	// The AI pilot would pull the drone back onto its own course between ticks, so it hands over for the dive
+	{ _drone deleteVehicleCrew _x; } forEach (crew _drone);
+
 	["Steer", [_drone, _target, 40, {
 		params ["_drone"];
 		["Detonate", [_drone]] call SAEF_EW_fnc_Drone;
-	}, 8, [], 0.2]] call SAEF_EW_fnc_Guidance;
+	}, 8, [], 0.1]] call SAEF_EW_fnc_Guidance;
 };
 
 /*

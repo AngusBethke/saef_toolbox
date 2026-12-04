@@ -16,9 +16,10 @@
 	Description:
 		Puts a munition or a drone on a target by setting its velocity, never every frame:
 
-		- Missile: creates a munition pointing and moving at the target. For an object target it first offers the
-		  munition to the engine's own guidance (setMissileTarget), which homes at full rate. A position target, or
-		  an object the engine refuses (it refuses scripted munitions on the current build), is flown with Steer.
+		- Missile: creates a munition pointing and moving at the target (the engine only locks inside the missile's
+		  cone), then hands it to the engine's own guidance, which homes at full rate: setMissileTarget for an object;
+		  setMissileTargetPos (ATL) for a position with manualControl ammo; otherwise a laser spot placed at the
+		  position. Only a munition the engine refuses is flown with Steer.
 		- Steer: re-aims the object on a timer (every few tenths of a second), leading a moving target. Between ticks
 		  the engine carries it in a straight line. Munitions go off by themselves when they hit something; when the
 		  object is less than one tick from the target, a timed fuse is set for its arrival (for an airburst, or a
@@ -49,16 +50,38 @@ if (toUpper _type == "MISSILE") exitWith
 	_missile setVectorDirAndUp [_direction, ["Up", [_direction]] call SAEF_EW_fnc_Guidance];
 	_missile setVelocity (_direction vectorMultiply _speed);
 
-	// setMissileTargetPos returns nothing on the current build, so a position target is always steered
+	// The engine locks only on what is inside the missile's cone, so it is pointed at the target first (above).
+	// Tested on the current build: setMissileTarget returns true and hits; setMissileTargetPos returns nothing but
+	// hits for manualControl ammo when given ATL (ASL misses by kilometres).
 	private _locked = false;
+	private _lockObject = objNull;
+
 	if (_target isEqualType objNull) then
 	{
 		_locked = _missile setMissileTarget _target;
-		if (isNil "_locked") then { _locked = false; };
+	}
+	else
+	{
+		if ((getNumber ((configOf _missile) >> "manualControl")) > 0) then
+		{
+			_missile setMissileTargetPos (ASLToATL _target);
+			_locked = true;
+		}
+		else
+		{
+			// No manual control (cruise missiles, guided bombs): lock onto a laser spot placed at the point
+			_lockObject = createVehicle ["LaserTargetW", ASLToAGL _target, [], 0, "CAN_COLLIDE"];
+			_lockObject setPosASL _target;
+			_locked = _missile setMissileTarget _lockObject;
+			[{ deleteVehicle _this; }, _lockObject, _maxTime] call CBA_fnc_waitAndExecute;
+		};
 	};
+	if (isNil "_locked") then { _locked = false; };
 
 	if !(_locked isEqualTo true) then
 	{
+		[_scriptTag, 3, format ["Engine lock refused for [%1], steering instead", _ammo]] call RS_fnc_LoggingHelper;
+
 		["Steer", [_missile, _target, (_speed max 250), {
 			params ["_missile"];
 			triggerAmmo _missile;
