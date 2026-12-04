@@ -49,7 +49,7 @@ params
 ];
 
 // Wait until the group is dead
-_j = 1;
+private _j = 1;
 waitUntil {
 	// Suspend
 	sleep 10;
@@ -63,29 +63,18 @@ waitUntil {
 	_j = _j + 1;
 	
 	// Test if player is close by
-	_closePlayer = ["GetClosest", [_position, _range, _playerValidation]] call RS_PLYR_fnc_Players;
+	private _closePlayer = ["GetClosest", [_position, _range, _playerValidation]] call RS_PLYR_fnc_Players;
 	
 	// If there is no player close by, then we exit out
 	(_closePlayer isEqualTo [0,0,0])
 };
 
-private
-[
-	"_groupCount"
-];
-
-_groupCount = 0;
+private _groupCount = 0;
 
 // Once the player is out of range we need to clean up the group
 {
-	private
-	[
-		"_group",
-		"_count"
-	];
-
-	_group = _x;
-	_count = (count (units _group));
+	private _group = _x;
+	private _count = (count (units _group));
 
 	if (_count > _groupCount) then
 	{

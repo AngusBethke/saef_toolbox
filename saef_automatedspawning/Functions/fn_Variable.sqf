@@ -36,7 +36,7 @@ params
 
 [_script, 3, (format ["Starting wait for Variable [%1]", _variable])] call RS_fnc_LoggingHelper;
 
-_j = 1;
+private _j = 1;
 waitUntil {
 	// Suspend
 	sleep 5;

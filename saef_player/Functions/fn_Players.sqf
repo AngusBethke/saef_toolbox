@@ -258,7 +258,7 @@ if (toUpper _type == "GETMARKERNEAR") exitWith
 		_possibleSpawnMarkers = [];
 
 		{
-			_closePlayer = ["GetClosest", [(markerPos [_x, true]), _maxSearchDistance]] call RS_PLYR_fnc_Players;
+			private _closePlayer = ["GetClosest", [(markerPos [_x, true]), _maxSearchDistance]] call RS_PLYR_fnc_Players;
 			if !(_closePlayer isEqualTo [0,0,0]) then
 			{
 				_possibleSpawnMarkers = _possibleSpawnMarkers + [_x];
