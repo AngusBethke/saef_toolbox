@@ -90,7 +90,7 @@ if (toUpper(_type) == "GET") exitWith
 		];
 
 		_unit = _x;
-		_firedNear = _unit getVariable ["SAEF_SPTR_EH_FiredNear_Time", []];
+		_firedNear = _unit getVariable ["SAEF_SPTR_EH_FiredNear_Time", -1000];
 
 		// If this unit is very close to the enemy
 		if (["PROXIMITY_TO_ENEMY", [_unit, 10]] call SAEF_SPTR_fnc_Target) then
@@ -104,9 +104,9 @@ if (toUpper(_type) == "GET") exitWith
 		};
 
 		// If this unit has been in a firefight in the last 30 seconds
-		if (!(_firedNear isEqualTo [])) then
+		if (_firedNear isEqualType 0) then
 		{
-			if ((["Difference", [_firedNear]] call SAEF_SPTR_fnc_Time) <= (30 * timeMultiplier)) then
+			if ((CBA_missionTime - _firedNear) <= 30) then
 			{
 				["SAEF_SPTR_fnc_Target", 4, (format ["Unit [%1] | Gunfire has happened nearby in the last 30 seconds...", _unit])] call RS_fnc_LoggingHelper;
 
