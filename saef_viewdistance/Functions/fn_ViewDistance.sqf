@@ -33,6 +33,8 @@
 		Start			Client: stores the settings and starts the sample loop
 		Sample			Client: the sample loop (spawned by Start)
 		GetTarget		Client: works out the [terrain, object] view distance target for this moment
+		GetAirTarget	Client: the object view distance in the air, from height
+		GetGroundTarget	Client: the object view distance on the ground, from enclosure and sightlines
 		Blend			Client: adds the per-frame blend towards the target, if it isn't running
 		BlendFrame		Client: one frame of the blend, removes itself once the target is reached
 		Apply			Client: sets the view distance and atmosphere to the given values
@@ -209,15 +211,14 @@ if (toUpper _type == "SAMPLE") exitWith
 	-- GET TARGET --
 	----------------
 
-	Client only. Returns [[_terrainViewDistance, _objectViewDistance, _atmosphereIntensity], _isAirborne].
-	In the air the view distance follows height. On the ground it drops in enclosed places (towns, forest,
-	indoors) and rises where the player overlooks open country.
+	Client only. Returns [[_terrainViewDistance, _objectViewDistance, _atmosphereIntensity], _isAirborne] for
+	the camera subject: the object target comes from GetAirTarget or GetGroundTarget, the terrain target and
+	atmosphere follow from it.
 */
 if (toUpper _type == "GETTARGET") exitWith
 {
 	private _settings = ["GetSettings"] call SAEF_VD_fnc_ViewDistance;
 	private _baseObject = _settings get "BaseObject";
-	private _maxObject = _settings get "MaxObject";
 	private _objectFloorValue = _settings get "ObjectFloor";
 
 	private _subject = cameraOn;
@@ -227,41 +228,18 @@ if (toUpper _type == "GETTARGET") exitWith
 	private _isAirborne = (_height > _airborneHeight)
 		&& { (_subject isKindOf "Air") || { !(isTouchingGround (vehicle _subject)) } };
 
-	private _objectTarget = _baseObject;
+	private _objectTarget = 0;
 	private _sheltered = false;
-
 	if (_isAirborne) then
 	{
-		private _heightFactor = (_height / (_settings get "FixedCeiling")) min 1;
-		_objectTarget = _baseObject + ((_maxObject - _baseObject) * _heightFactor);
+		_objectTarget = ["GetAirTarget", [_settings, _height]] call SAEF_VD_fnc_ViewDistance;
 	}
 	else
 	{
-		private _eye = eyePos _subject;
-		private _openDistance = -1;
-
-		if (_settings get "Enclosure") then
-		{
-			_openDistance = ["GetOpenDistance", [_subject, _eye]] call SAEF_VD_fnc_Sightline;
-			_sheltered = ["IsSheltered", [_subject, _eye]] call SAEF_VD_fnc_Sightline;
-		};
-
-		private _enclosureRange = ["GetEnclosureRange"] call SAEF_VD_fnc_Sightline;
-
-		if ((_openDistance >= 0) && { _openDistance < _enclosureRange }) then
-		{
-			private _openFactor = _openDistance / _enclosureRange;
-			_objectTarget = _objectFloorValue + ((_baseObject - _objectFloorValue) * _openFactor);
-		}
-		else
-		{
-			if (_settings get "Sightlines") then
-			{
-				private _overlook = ["GetOverlookDistance", [_eye, _baseObject, _maxObject]]
-					call SAEF_VD_fnc_Sightline;
-				_objectTarget = _objectTarget max _overlook;
-			};
-		};
+		(["GetGroundTarget", [_settings, _subject]] call SAEF_VD_fnc_ViewDistance)
+			params ["_groundTarget", "_isSheltered"];
+		_objectTarget = _groundTarget;
+		_sheltered = _isSheltered;
 	};
 
 	// Whole steps, so walking along a street doesn't start a new blend every sample
@@ -285,6 +263,66 @@ if (toUpper _type == "GETTARGET") exitWith
 	};
 
 	[[_terrainTarget, _objectTarget, _atmosphereIntensity], _isAirborne]
+};
+
+/*
+	--------------------
+	-- GET AIR TARGET --
+	--------------------
+
+	Client only. Returns the object view distance for a subject in the air: from the base at the surface to
+	the maximum at the fixed ceiling.
+*/
+if (toUpper _type == "GETAIRTARGET") exitWith
+{
+	_params params [["_settings", createHashMap, [createHashMap]], ["_height", 0, [0]]];
+
+	private _baseObject = _settings get "BaseObject";
+	private _heightFactor = (_height / (_settings get "FixedCeiling")) min 1;
+
+	_baseObject + (((_settings get "MaxObject") - _baseObject) * _heightFactor)
+};
+
+/*
+	-----------------------
+	-- GET GROUND TARGET --
+	-----------------------
+
+	Client only. Returns [_objectViewDistance, _isSheltered] for a subject on the ground: lower when buildings
+	or trees close it in, higher when it overlooks open country, otherwise the base.
+*/
+if (toUpper _type == "GETGROUNDTARGET") exitWith
+{
+	_params params [["_settings", createHashMap, [createHashMap]], ["_subject", objNull, [objNull]]];
+
+	private _baseObject = _settings get "BaseObject";
+	private _eye = eyePos _subject;
+
+	private _enclosureRange = ["GetEnclosureRange"] call SAEF_VD_fnc_Sightline;
+	private _openDistance = _enclosureRange;
+	if (_settings get "Enclosure") then
+	{
+		_openDistance = ["GetOpenDistance", [_subject, _eye]] call SAEF_VD_fnc_Sightline;
+	};
+
+	if (_openDistance < _enclosureRange) exitWith
+	{
+		private _objectFloorValue = _settings get "ObjectFloor";
+		private _openFactor = _openDistance / _enclosureRange;
+		private _sheltered = ["IsSheltered", [_subject, _eye]] call SAEF_VD_fnc_Sightline;
+
+		[_objectFloorValue + ((_baseObject - _objectFloorValue) * _openFactor), _sheltered]
+	};
+
+	private _objectTarget = _baseObject;
+	if (_settings get "Sightlines") then
+	{
+		private _overlook = ["GetOverlookDistance", [_eye, _baseObject, _settings get "MaxObject"]]
+			call SAEF_VD_fnc_Sightline;
+		_objectTarget = _objectTarget max _overlook;
+	};
+
+	[_objectTarget, false]
 };
 
 /*
