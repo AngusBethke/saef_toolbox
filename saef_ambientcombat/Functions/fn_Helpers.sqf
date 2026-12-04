@@ -27,7 +27,7 @@ _scriptTag = "SAEF Ambient Combat - Helper";
 */
 if (toUpper(_type) == "INIT") exitWith
 {
-	[_scriptTag, 2, (format ["[%1] Method not yet implemeneted!", _type])] call RS_fnc_LoggingHelper;
+	[_scriptTag, 2, ["[%1] Method not yet implemeneted!", _type]] call RS_fnc_LoggingHelper;
 };
 
 /*
@@ -227,7 +227,7 @@ if (toUpper(_type) == "GETCONFIGBYTAGORMARKER") exitWith
 
 	if ((_areaTag == "") && (_marker == "")) exitWith
 	{
-		[_scriptTag, 1, (format ["[%1] No area tag or marker supplied, cannot get config!", _type])] call RS_fnc_LoggingHelper;
+		[_scriptTag, 1, ["[%1] No area tag or marker supplied, cannot get config!", _type]] call RS_fnc_LoggingHelper;
 
 		// Return empty array
 		[]
@@ -282,7 +282,7 @@ if (toUpper(_type) == "GETCONFIGBYTAGORMARKER") exitWith
 
 	if (_areaConfigVar == "") exitWith
 	{
-		[_scriptTag, 1, (format ["[%1] Unable to find area config with given tag [%2] and marker [%2]!", _type, _areaTag, _marker])] call RS_fnc_LoggingHelper;
+		[_scriptTag, 1, ["[%1] Unable to find area config with given tag [%2] and marker [%2]!", _type, _areaTag, _marker]] call RS_fnc_LoggingHelper;
 
 		// Return empty array
 		[]
@@ -327,4 +327,4 @@ if (toUpper(_type) == "GETCONFIGBYTAGORMARKER") exitWith
 };
 
 // Log warning if type is not recognised
-[_scriptTag, 2, (format ["Unrecognised type [%1], nothing is being executed!", _type])] call RS_fnc_LoggingHelper;
+[_scriptTag, 2, ["Unrecognised type [%1], nothing is being executed!", _type]] call RS_fnc_LoggingHelper;

@@ -55,7 +55,7 @@ if (toUpper(_type) == "ACEACTION") exitWith
 
 	if (isNil _strActionObject) exitWith 
 	{
-		["Scripts\Player\RespawnPoints.sqf", 2, (format ["Unable to find object [%1] in mission...", _strActionObject])] call RS_fnc_LoggingHelper;
+		["Scripts\Player\RespawnPoints.sqf", 2, ["Unable to find object [%1] in mission...", _strActionObject]] call RS_fnc_LoggingHelper;
 	};
 
 	private
@@ -97,7 +97,7 @@ if (toUpper(_type) == "ACEACTION") exitWith
 		_marker = _x;
 		_childActionName = (format ["SAEF_RespawnAction_%1_Marker_%2", (vehicleVarName _actionObject), _forEachIndex]);
 
-		["Scripts\Player\RespawnPoints.sqf", 0, (format ["DEBUG - Adding Action: %1", _childActionName])] call RS_fnc_LoggingHelper;
+		["Scripts\Player\RespawnPoints.sqf", 0, ["DEBUG - Adding Action: %1", _childActionName]] call RS_fnc_LoggingHelper;
 
 		// Create the child actions
 		_action = [_childActionName, (markerText _marker), "", 

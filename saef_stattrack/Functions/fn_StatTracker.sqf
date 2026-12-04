@@ -45,16 +45,14 @@ if (toUpper _type == "DEATHS") exitWith
 			// Log the stat if "_killed" is a player
 			if (isPlayer _killed) then
 			{
-				_casCount = missionNamespace getVariable "ST_Casualties";
-				_casCount = _casCount + 1;
-				missionNamespace setVariable ["ST_Casualties", _casCount, true];
+				["ST_Casualties", 1, true] call RS_ST_fnc_Incrementer;
 
 				// For now to make sure it does indeed get logged
 				["Info", ["OnDeath"]] call RS_ST_fnc_StatLog;
 			};
 
 			// Check if this unit is a civilian
-			_civilian = (([getNumber (configfile >> "CfgVehicles" >> typeOf _killed >> "side")] call BIS_fnc_sideType) == CIVILIAN);
+			private _civilian = (([getNumber (configfile >> "CfgVehicles" >> typeOf _killed >> "side")] call BIS_fnc_sideType) == CIVILIAN);
 
 			// Fix for ACE - Still buggy, counter arbitrarily stops at 7
 			_killer = if (isNull _killer) then 
@@ -69,25 +67,19 @@ if (toUpper _type == "DEATHS") exitWith
 			// If the AI isn't friendly, and was killed by a player track the kill
 			if (!(_civilian) && ((isPlayer _killer) && (!isPlayer _killed))) then
 			{
-				_killCount = missionNamespace getVariable "ST_KillCount";
-				_killCount = _killCount + 1;
-				missionNamespace setVariable ["ST_KillCount", _killCount, true];
+				["ST_KillCount", 1, true] call RS_ST_fnc_Incrementer;
 			};
 	
 			// If the AI is civilian, and was killed by a player track the kill
 			if (_civilian && ((isPlayer _killer) && (!isPlayer _killed))) then
 			{
-				_civKillCount = missionNamespace getVariable "ST_CivKillCount";
-				_civKillCount = _civKillCount + 1;
-				missionNamespace setVariable ["ST_CivKillCount", _civKillCount, true];
+				["ST_CivKillCount", 1, true] call RS_ST_fnc_Incrementer;
 			};
 	
 			// If a player was killed by another player, track the kill
 			if ((isPlayer _killer) && (isPlayer _killed)) then
 			{
-				_ffCount = missionNamespace getVariable "ST_FriendlyFire";
-				_ffCount = _ffCount + 1;
-				missionNamespace setVariable ["ST_FriendlyFire", _ffCount, true];
+				["ST_FriendlyFire", 1, true] call RS_ST_fnc_Incrementer;
 			};
 		}];
 
@@ -130,7 +122,7 @@ if (toUpper _type == "PLAYERS") exitWith
 			};
 
 			// Make sure the connected client isn't the headless client or the virtual spectator
-			if ((["headlessclient", _name] call BIS_fnc_InString) || (["waypoint machine", _name] call BIS_fnc_InString)) then
+			if (("headlessclient" in (toLower _name)) || ("waypoint machine" in (toLower _name))) then
 			{
 				_playerNew = false;
 			};
@@ -212,4 +204,4 @@ if (toUpper _type == "PLAYERS") exitWith
 	};
 };
 
-[_scriptTag, 2, format ["Unrecognised type [%1], nothing is being executed!", _type]] call RS_fnc_LoggingHelper;
+[_scriptTag, 2, ["Unrecognised type [%1], nothing is being executed!", _type]] call RS_fnc_LoggingHelper;

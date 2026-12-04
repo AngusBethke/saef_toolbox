@@ -29,7 +29,7 @@ params
 ];
 
 // Log load to server
-["ChemicalDetector", 3, (format ["Handler started with parameters: %1", [_size, _unit, _variable]]), true] call RS_fnc_LoggingHelper;
+["ChemicalDetector", 3, ["Handler started with parameters: %1", [_size, _unit, _variable]], true] call RS_fnc_LoggingHelper;
 
 while { (_unit getVariable [_variable, false]) && (alive _unit) } do
 {
@@ -93,13 +93,13 @@ waitUntil {
 
 if (_unit != player) then
 {
-	["ChemicalDetector", 3, (format ["Unit: %1 is not Player: %2", _unit, player])] call RS_fnc_LoggingHelper;
+	["ChemicalDetector", 3, ["Unit: %1 is not Player: %2", _unit, player]] call RS_fnc_LoggingHelper;
 	_unit = player;
 };
 
 // Restart
 if (_unit getVariable [_variable, false]) then
 {
-	["ChemicalDetector", 3, (format ["Chemical Detector Handler restarting for variable: %1", _variable])] call RS_fnc_LoggingHelper;
+	["ChemicalDetector", 3, ["Chemical Detector Handler restarting for variable: %1", _variable]] call RS_fnc_LoggingHelper;
 	[_markerList, _size, _unit, _variable] spawn RS_Radiation_fnc_ChemicalDetector;
 };

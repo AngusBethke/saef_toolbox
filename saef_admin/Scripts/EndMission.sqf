@@ -10,5 +10,5 @@
 // Log stat track information
 ["Info", []] call RS_ST_fnc_StatLog;
 
-// End the mission
-["end1", BIS_fnc_endMission] remoteExecCall ["call", 0, true];
+// End the mission: remote-execute the function by name, not its code through "call"
+["end1"] remoteExecCall ["BIS_fnc_endMission", 0, true];

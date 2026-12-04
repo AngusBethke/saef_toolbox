@@ -61,7 +61,7 @@ if (_randomisationTag != "") then
 
 	if (_alteredGearPool isEqualTo []) exitWith
 	{
-		[_scriptTag, 1, (format ["Could not find gear items in config file %1 or you do not own the DLC required for them", _randomGearPool])] call RS_fnc_LoggingHelper;
+		[_scriptTag, 1, ["Could not find gear items in config file %1 or you do not own the DLC required for them", _randomGearPool]] call RS_fnc_LoggingHelper;
 		_error = true;
 	};
 
@@ -79,7 +79,7 @@ switch toUpper(_type) do
 
 		if ((uniform _unit) != _gearItem) then
 		{
-			[_scriptTag, 1, (format ["Failed to add [%1] of with given classname [%2] to unit [%3]", _type, _gearItem, _unit])] call RS_fnc_LoggingHelper;
+			[_scriptTag, 1, ["Failed to add [%1] of with given classname [%2] to unit [%3]", _type, _gearItem, _unit]] call RS_fnc_LoggingHelper;
 		};
 	};
 
@@ -89,7 +89,7 @@ switch toUpper(_type) do
 
 		if ((vest _unit) != _gearItem) then
 		{
-			[_scriptTag, 1, (format ["Failed to add [%1] of with given classname [%2] to unit [%3]", _type, _gearItem, _unit])] call RS_fnc_LoggingHelper;
+			[_scriptTag, 1, ["Failed to add [%1] of with given classname [%2] to unit [%3]", _type, _gearItem, _unit]] call RS_fnc_LoggingHelper;
 		};
 	};
 
@@ -99,7 +99,7 @@ switch toUpper(_type) do
 
 		if ((backpack _unit) != _gearItem) then
 		{
-			[_scriptTag, 1, (format ["Failed to add [%1] of with given classname [%2] to unit [%3]", _type, _gearItem, _unit])] call RS_fnc_LoggingHelper;
+			[_scriptTag, 1, ["Failed to add [%1] of with given classname [%2] to unit [%3]", _type, _gearItem, _unit]] call RS_fnc_LoggingHelper;
 		};
 	};
 
@@ -109,7 +109,7 @@ switch toUpper(_type) do
 
 		if ((goggles _unit) != _gearItem) then
 		{
-			[_scriptTag, 1, (format ["Failed to add [%1] of with given classname [%2] to unit [%3]", _type, _gearItem, _unit])] call RS_fnc_LoggingHelper;
+			[_scriptTag, 1, ["Failed to add [%1] of with given classname [%2] to unit [%3]", _type, _gearItem, _unit]] call RS_fnc_LoggingHelper;
 		};
 	};
 
@@ -119,12 +119,12 @@ switch toUpper(_type) do
 
 		if ((headgear _unit) != _gearItem) then
 		{
-			[_scriptTag, 1, (format ["Failed to add [%1] of with given classname [%2] to unit [%3]", _type, _gearItem, _unit])] call RS_fnc_LoggingHelper;
+			[_scriptTag, 1, ["Failed to add [%1] of with given classname [%2] to unit [%3]", _type, _gearItem, _unit]] call RS_fnc_LoggingHelper;
 		};
 	};
 	
 	default 
 	{
-		[_scriptTag, 1, (format ["Unrecognised type [%1] of container!", _type])] call RS_fnc_LoggingHelper;
+		[_scriptTag, 1, ["Unrecognised type [%1] of container!", _type]] call RS_fnc_LoggingHelper;
 	};
 };

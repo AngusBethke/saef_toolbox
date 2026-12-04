@@ -151,7 +151,7 @@ if (toUpper(_type) == "PERSISTENTAMBIENTSTRIKES") exitWith
 
 	if (!(toUpper(_density) in _strikeDensities)) exitWith
 	{
-		[_scriptTag, 1, (format ["[%1] Density [%2] not in recognised densities!", _type, _density])] call RS_fnc_LoggingHelper;
+		[_scriptTag, 1, ["[%1] Density [%2] not in recognised densities!", _type, _density]] call RS_fnc_LoggingHelper;
 	};
 
 	// Set the variable format
@@ -160,7 +160,7 @@ if (toUpper(_type) == "PERSISTENTAMBIENTSTRIKES") exitWith
 	// Kick off the process
 	missionNamespace setVariable [_variable, true, true];
 
-	[_scriptTag, 3, (format ["[%1] Starting persistent ambient strike with variable [%2] ...", _type, _variable])] call RS_fnc_LoggingHelper;
+	[_scriptTag, 3, ["[%1] Starting persistent ambient strike with variable [%2] ...", _type, _variable]] call RS_fnc_LoggingHelper;
 
 	while {((missionNamespace getVariable [_variable, false]) && (["GunsCanFire", [_guns]] call SAEF_AC_fnc_Artillery))} do
 	{
@@ -170,7 +170,7 @@ if (toUpper(_type) == "PERSISTENTAMBIENTSTRIKES") exitWith
 
 	missionNamespace setVariable [_variable, nil, true];
 
-	[_scriptTag, 3, (format ["[%1] Ending persistent ambient strike with variable [%2] ...", _type, _variable])] call RS_fnc_LoggingHelper;
+	[_scriptTag, 3, ["[%1] Ending persistent ambient strike with variable [%2] ...", _type, _variable]] call RS_fnc_LoggingHelper;
 };
 
 /*
@@ -193,7 +193,7 @@ if (toUpper(_type) == "AMBIENTSTRIKE") exitWith
 
 	if (!(toUpper(_density) in _strikeDensities)) exitWith
 	{
-		[_scriptTag, 1, (format ["[%1] Density [%2] not in recognised densities!", _type, _density])] call RS_fnc_LoggingHelper;
+		[_scriptTag, 1, ["[%1] Density [%2] not in recognised densities!", _type, _density]] call RS_fnc_LoggingHelper;
 	};
 
 	private
@@ -306,4 +306,4 @@ if (toUpper(_type) == "GUNSCANFIRE") exitWith
 };
 
 // Log warning if type is not recognised
-[_scriptTag, 2, (format ["Unrecognised type [%1], nothing is being executed!", _type])] call RS_fnc_LoggingHelper;
+[_scriptTag, 2, ["Unrecognised type [%1], nothing is being executed!", _type]] call RS_fnc_LoggingHelper;

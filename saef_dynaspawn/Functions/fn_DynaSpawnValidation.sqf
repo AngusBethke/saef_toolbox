@@ -36,7 +36,7 @@ params
 
 if (missionNamespace getVariable ["SAEF_DynaSpawn_ExtendedLogging", false]) then
 {
-	["DynaSpawn", 4, (format ["[Validation] <IN> | Parameters: %1", _this])] call RS_fnc_LoggingHelper;
+	["DynaSpawn", 4, ["[Validation] <IN> | Parameters: %1", _this]] call RS_fnc_LoggingHelper;
 };
 
 // Uppercase Type
@@ -57,7 +57,7 @@ _azi = (_posValid select 2);
 
 if (!_spValid) exitWith
 {
-	["DynaSpawn", 1, (format ["Spawn Position [%1] for DynaSpawn is not Valid!", _spawnPos])] call RS_fnc_LoggingHelper;
+	["DynaSpawn", 1, ["Spawn Position [%1] for DynaSpawn is not Valid!", _spawnPos]] call RS_fnc_LoggingHelper;
 	
 	// Return that this is not valid
 	[false, []]
@@ -72,7 +72,7 @@ private
 _typeArray = ["PAT", "DEF", "CA", "HK", "GAR", "NON"];
 if (!(_type in _typeArray)) then
 {
-	["DynaSpawn", 2, (format ["Type [%1] passed to DynaSpawn is not Valid! Defaulting to [%2]", _type, "NON"])] call RS_fnc_LoggingHelper;
+	["DynaSpawn", 2, ["Type [%1] passed to DynaSpawn is not Valid! Defaulting to [%2]", _type, "NON"]] call RS_fnc_LoggingHelper;
 	_type = "NON";
 };
 
@@ -90,7 +90,7 @@ else
 
 if (!_spValid) exitWith
 {
-	["DynaSpawn", 1, (format ["Second Position [%1] for DynaSpawn is not Valid!", _secondPos])] call RS_fnc_LoggingHelper;
+	["DynaSpawn", 1, ["Second Position [%1] for DynaSpawn is not Valid!", _secondPos]] call RS_fnc_LoggingHelper;
 
 	// Return that this is not valid
 	[false, []]
@@ -110,7 +110,7 @@ _unitType = (_grpValid select 1);
 
 if (!_grValid) exitWith
 {
-	["DynaSpawn", 1, (format ["Units [%1] passed to DynaSpawn are not Valid!", _faction])] call RS_fnc_LoggingHelper;
+	["DynaSpawn", 1, ["Units [%1] passed to DynaSpawn are not Valid!", _faction]] call RS_fnc_LoggingHelper;
 	
 	// Return that this is not valid
 	[false, []]
@@ -119,20 +119,20 @@ if (!_grValid) exitWith
 //	Faction Side Validation
 if (_facSide != WEST AND _facSide != EAST AND _facSide != INDEPENDENT AND _facSide != CIVILIAN) then
 {
-	["DynaSpawn", 2, (format ["Side [%1] passed to DynaSpawn is not Valid! Defaulting to %2", _facSide, EAST])] call RS_fnc_LoggingHelper;
+	["DynaSpawn", 2, ["Side [%1] passed to DynaSpawn is not Valid! Defaulting to %2", _facSide, EAST]] call RS_fnc_LoggingHelper;
 	_facSide = EAST;
 };
 
 // Area of Operation Validation
 if (_areaOfOperation < 1 OR _areaOfOperation > 4000) then
 {
-	["DynaSpawn", 2, (format ["AO Size [%1] passed to DynaSpawn is not Valid! Defaulting to %2", _areaOfOperation, 50])] call RS_fnc_LoggingHelper;
+	["DynaSpawn", 2, ["AO Size [%1] passed to DynaSpawn is not Valid! Defaulting to %2", _areaOfOperation, 50]] call RS_fnc_LoggingHelper;
 	_areaOfOperation = 50;
 };
 
 if (missionNamespace getVariable ["SAEF_DynaSpawn_ExtendedLogging", false]) then
 {
-	["DynaSpawn", 4, (format ["[Validation] <OUT> | Parameters: %1", _this])] call RS_fnc_LoggingHelper;
+	["DynaSpawn", 4, ["[Validation] <OUT> | Parameters: %1", _this]] call RS_fnc_LoggingHelper;
 };
 
 // Return valid and our variables

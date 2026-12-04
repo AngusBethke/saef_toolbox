@@ -101,7 +101,7 @@ if (toUpper _type == "HANDLER") exitWith
 		["AceAction", []] call RS_Radiation_fnc_Marker;
 
 		// Log load to server
-		["MarkerHandler", 3, (format ["Handler started with parameters: %1", [_unit, "RS_RadiationZone_Run_RadiationMarkerHandler"]]), true] call RS_fnc_LoggingHelper;
+		["MarkerHandler", 3, ["Handler started with parameters: %1", [_unit, "RS_RadiationZone_Run_RadiationMarkerHandler"]], true] call RS_fnc_LoggingHelper;
 
 		// Loop Controller for the Markers
 		_control = !(_unit getVariable ["RS_RadiationZone_ShowMarkers", false]);
@@ -184,4 +184,4 @@ if (toUpper _type == "ACEACTION") exitWith
 	};
 };
 
-[_scriptTag, 2, format ["Unrecognised type [%1], nothing is being executed!", _type]] call RS_fnc_LoggingHelper;
+[_scriptTag, 2, ["Unrecognised type [%1], nothing is being executed!", _type]] call RS_fnc_LoggingHelper;

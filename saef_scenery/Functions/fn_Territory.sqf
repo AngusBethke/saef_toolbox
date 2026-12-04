@@ -189,4 +189,4 @@ if (toUpper _type == "HIDESOURCEMARKERS") exitWith
 	} forEach _prefixes;
 };
 
-[_scriptTag, 2, format ["Unrecognised type [%1], nothing is being executed!", _type]] call RS_fnc_LoggingHelper;
+[_scriptTag, 2, ["Unrecognised type [%1], nothing is being executed!", _type]] call RS_fnc_LoggingHelper;

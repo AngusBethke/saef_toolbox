@@ -29,7 +29,7 @@ if (!isNil "TFAR_fnc_addEventHandler") then
 		[
 			"RS_TFR_fnc_Catch_OnRadiosReceived", 
 			0, 
-			(format ["Player [%1] is finished processing their TFAR radio settings", _player])
+			["Player [%1] is finished processing their TFAR radio settings", _player]
 		] call RS_fnc_LoggingHelper;
 		
 		// Set a variable to mark that this has been completed 

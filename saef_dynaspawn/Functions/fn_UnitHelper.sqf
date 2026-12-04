@@ -71,7 +71,7 @@ if (toUpper(_type) == "ENSUREUNITMOVES") exitWith
 		// If the unit hasn't moved in the last two minutes then we're going to end them
 		if ((_unit distance _startingPoint) < 2.5) then
 		{
-			[_scriptTag, 2, (format ["[EnsureUnitMoves] Unit [%1] is a lost cause...", _unit])] call RS_fnc_LoggingHelper;
+			[_scriptTag, 2, ["[EnsureUnitMoves] Unit [%1] is a lost cause...", _unit]] call RS_fnc_LoggingHelper;
 			_unit setDamage 1;
 		};
 	};
@@ -125,4 +125,4 @@ if (toUpper(_type) == "SPAWNPROTECTION") exitWith
 };
 
 // Log warning if type is not recognised
-[_scriptTag, 2, (format ["Unrecognised type [%1], nothing is being executed!", _type])] call RS_fnc_LoggingHelper;
+[_scriptTag, 2, ["Unrecognised type [%1], nothing is being executed!", _type]] call RS_fnc_LoggingHelper;

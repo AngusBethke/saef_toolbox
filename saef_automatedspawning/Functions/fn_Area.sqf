@@ -65,147 +65,77 @@ params
 	,["_useAiDirector", true]
 ];
 
-private
-[
-	"_scriptTag",
-	"_switch",
-	"_maxActivationRange",
-	"_baseAICount",
-	"_baseAreaSize",
-	"_baseActivationRange"
-];
+private _scriptTag = "SAEF_AS_fnc_Area";
+[_scriptTag, 3, ["<IN> [%1]", _marker]] call RS_fnc_LoggingHelper;
 
-_scriptTag = "SAEF_AS_fnc_Area";
-[_scriptTag, 3, (format["<IN> [%1]", _marker])] call RS_fnc_LoggingHelper;
+private _maxActivationRange = missionNamespace getVariable ["SAEF_AreaSpawner_MaxActivationRange", 800];
 
-_switch = false;
-_maxActivationRange = missionNamespace getVariable ["SAEF_AreaSpawner_MaxActivationRange", 800];
-
-// Determine our base area configuration
-if (["LRG", _marker] call BIS_fnc_InString) then
-{
-	(missionNamespace getVariable ["SAEF_AreaSpawner_Large_Params", []]) params
-	[
-		["_tBaseAICount", 12],
-		["_tBaseAreaSize", 60],
-		["_tBaseActivationRange", 500],
-		["_tBaseAICountMinMax", [12, 20]]
-	];
-
-	_baseAICount = _tBaseAICount;
-	_baseAreaSize = _tBaseAreaSize;
-	_baseActivationRange = 	_tBaseActivationRange;
-
-	if (!_blockPatrol) then
-	{
-		_blockPatrol = missionNamespace getVariable ["SAEF_AreaSpawner_Large_BlockPatrol", _blockPatrol];
-	};
-
-	if (!_blockGarrison) then
-	{
-		_blockGarrison = missionNamespace getVariable ["SAEF_AreaSpawner_Large_BlockGarrison", _blockGarrison];
-	};
-	
-	_switch = true;
-};
-
-if (["MED", _marker] call BIS_fnc_InString) then
-{
-	(missionNamespace getVariable ["SAEF_AreaSpawner_Medium_Params", []]) params
-	[
-		["_tBaseAICount", 6],
-		["_tBaseAreaSize", 50],
-		["_tBaseActivationRange", 500],
-		["_tBaseAICountMinMax", [4, 12]]
-	];
-
-	_baseAICount = _tBaseAICount;
-	_baseAreaSize = _tBaseAreaSize;
-	_baseActivationRange = 	_tBaseActivationRange;
-
-	if (!_blockPatrol) then
-	{
-		_blockPatrol = missionNamespace getVariable ["SAEF_AreaSpawner_Medium_BlockPatrol", _blockPatrol];
-	};
-
-	if (!_blockGarrison) then
-	{
-		_blockGarrison = missionNamespace getVariable ["SAEF_AreaSpawner_Medium_BlockGarrison", _blockGarrison];
-	};
-	
-	_switch = true;
-};
-
-if (["SML", _marker] call BIS_fnc_InString) then
-{
-	(missionNamespace getVariable ["SAEF_AreaSpawner_Small_Params", []]) params
-	[
-		["_tBaseAICount", 4],
-		["_tBaseAreaSize", 40],
-		["_tBaseActivationRange", 500],
-		["_tBaseAICountMinMax", [2, 4]]
-	];
-
-	_baseAICount = _tBaseAICount;
-	_baseAreaSize = _tBaseAreaSize;
-	_baseActivationRange = 	_tBaseActivationRange;
-
-	if (!_blockPatrol) then
-	{
-		_blockPatrol = missionNamespace getVariable ["SAEF_AreaSpawner_Small_BlockPatrol", _blockPatrol];
-	};
-
-	if (!_blockGarrison) then
-	{
-		_blockGarrison = missionNamespace getVariable ["SAEF_AreaSpawner_Small_BlockGarrison", _blockGarrison];
-	};
-	
-	_switch = true;
-};
+// Determine our base area configuration (SAEF_AID_fnc_Difficulty holds the one copy of the size settings)
+private _areaSize = ["DetermineAreaSize", [_marker]] call SAEF_AID_fnc_Difficulty;
+private _areaParams = ["GetAreaParams", [_areaSize]] call SAEF_AID_fnc_Difficulty;
 
 // If we don't have a size tag, we need to exit
-if (!_switch) exitWith
+if (_areaParams isEqualTo []) exitWith
 {
-	[_scriptTag, 2, (format["<OUT> No size identity tag attached to marker! [%1]", _marker])] call RS_fnc_LoggingHelper;
+	[_scriptTag, 2, ["<OUT> No size identity tag attached to marker! [%1]", _marker]] call RS_fnc_LoggingHelper;
+};
+
+_areaParams params ["_baseAICount", "_baseAreaSize", "_baseActivationRange"];
+
+private _sizeName = switch (_areaSize) do
+{
+	case "SML": { "Small" };
+	case "MED": { "Medium" };
+	default { "Large" };
+};
+
+if (!_blockPatrol) then
+{
+	_blockPatrol = missionNamespace getVariable [(format ["SAEF_AreaSpawner_%1_BlockPatrol", _sizeName]), _blockPatrol];
+};
+
+if (!_blockGarrison) then
+{
+	_blockGarrison = missionNamespace getVariable [(format ["SAEF_AreaSpawner_%1_BlockGarrison", _sizeName]), _blockGarrison];
 };
 
 // We shouldn't block both patrols and garrisons
 if (_blockPatrol && _blockGarrison) exitWith
 {
-	[_scriptTag, 2, (format["<OUT> This is set to block both patrols and garrisons! [%1]", _marker])] call RS_fnc_LoggingHelper;
+	[_scriptTag, 2, ["<OUT> This is set to block both patrols and garrisons! [%1]", _marker]] call RS_fnc_LoggingHelper;
 };
 
 // If we are a vehicle spawner we need to exit
-if ((["LVEH", _marker] call BIS_fnc_InString) || (["HVEH", _marker] call BIS_fnc_InString)) exitWith
+if (("LVEH" in (toUpper _marker)) || ("HVEH" in (toUpper _marker))) exitWith
 {
-	[_scriptTag, 3, (format["<OUT> This is a vehicle spawner! [%1]", _marker])] call RS_fnc_LoggingHelper;
+	[_scriptTag, 3, ["<OUT> This is a vehicle spawner! [%1]", _marker]] call RS_fnc_LoggingHelper;
 };
 
 // Error handling for provided variables
 if (_spawnUnits == "") exitWith
 {
-	[_scriptTag, 1, (format["<OUT> No spawn unit variable provided! [%1]", _marker])] call RS_fnc_LoggingHelper;
+	[_scriptTag, 1, ["<OUT> No spawn unit variable provided! [%1]", _marker]] call RS_fnc_LoggingHelper;
 };
 
 if (_spawnSide == "") exitWith
 {
-	[_scriptTag, 1, (format["<OUT> No spawn side variable provided! [%1]", _marker])] call RS_fnc_LoggingHelper;
+	[_scriptTag, 1, ["<OUT> No spawn side variable provided! [%1]", _marker]] call RS_fnc_LoggingHelper;
 };
 
 if (_lightVehicle == "") exitWith
 {
-	[_scriptTag, 1, (format["<OUT> No light vehicle variable provided! [%1]", _marker])] call RS_fnc_LoggingHelper;
+	[_scriptTag, 1, ["<OUT> No light vehicle variable provided! [%1]", _marker]] call RS_fnc_LoggingHelper;
 };
 
 if (_heavyVehicle == "") exitWith
 {
-	[_scriptTag, 1, (format["<OUT> No heavy vehicle variable provided! [%1]", _marker])] call RS_fnc_LoggingHelper;
+	[_scriptTag, 1, ["<OUT> No heavy vehicle variable provided! [%1]", _marker]] call RS_fnc_LoggingHelper;
 };
 
 if ((missionNamespace getVariable [_variable, true])) then
 {
 	// Set our tracking variable
-	["Enqueue", ["SAEF_AID_ProcessQueue", ["Add", [(format ["AreaCount_%1", (["DetermineAreaSize", [_marker]] call SAEF_AID_fnc_Difficulty)]), 1]], "SAEF_AID_fnc_Track"]] call RS_MQ_fnc_Message;
+	["Enqueue", ["SAEF_AID_ProcessQueue", ["Add", [(format ["AreaCount_%1", _areaSize]), 1]], "SAEF_AID_fnc_Track"]] call RS_MQ_fnc_Message;
 
 	// Set our initialised variable
 	missionNamespace setVariable [_initVariable, true, true];
@@ -213,27 +143,14 @@ if ((missionNamespace getVariable [_variable, true])) then
 	// Set our active variable
 	missionNamespace setVariable [_variable, true, true];
 
-	private
-	[
-		"_paramsList",
-		"_lightVehicleList",
-		"_heavyVehicleList"
-	];
-
-	_paramsList = [];
-	_lightVehicleList = [];
-	_heavyVehicleList = [];
+	private _paramsList = [];
+	private _lightVehicleList = [];
+	private _heavyVehicleList = [];
 
 	/* ----- Garrison Section ----- */
 	if (!_blockGarrison) then
 	{
-		private
-		[
-			"_garrisonGroupCodeBlock",
-			"_gParams"
-		];
-
-		_garrisonGroupCodeBlock = 
+		private _garrisonGroupCodeBlock = 
 		{
 			_x enableFatigue false;
 		};
@@ -243,7 +160,7 @@ if ((missionNamespace getVariable [_variable, true])) then
 			_baseActivationRange = 150;
 		};
 
-		_gParams = 
+		private _gParams = 
 		[
 			_marker, 
 			"GAR", 
@@ -270,42 +187,29 @@ if ((missionNamespace getVariable [_variable, true])) then
 	/* ----- Patrol Section ----- */
 	if (!_blockPatrol) then
 	{
-		private
-		[
-			"_patrolGroupCodeBlock",
-			"_newAICount",
-			"_newAreaSize",
-			"_i"
-		];
-
-		_patrolGroupCodeBlock = 
+		private _patrolGroupCodeBlock = 
 		{
-			_x doMove ([((getPos _x) select 0) + 5, (getPos _x) select 1, (getPos _x) select 2]);
+			_x doMove ((getPosATL _x) vectorAdd [5, 0, 0]);
 			_x enableFatigue false;
 		};
 
 		// Add our patrols to the parmeter list
-		_newAICount = _baseAICount;
-		_newAreaSize = _baseAreaSize;
+		private _newAICount = _baseAICount;
+		private _newAreaSize = _baseAreaSize;
 
-		_i = 1;
+		private _i = 1;
 		while {(_newAICount >= 4) && (_i <= 4)} do
 		{
-			private
-			[
-				"_activationRange"
-			];
-
 			_newAICount = floor((_newAICount / 2) + 1);
 			_newAreaSize = (_newAreaSize * 2);
 			
-			_activationRange = (_baseActivationRange + _newAreaSize);
+			private _activationRange = (_baseActivationRange + _newAreaSize);
 			if (_activationRange > _maxActivationRange) then
 			{
 				_activationRange = _maxActivationRange;
 			};
 			
-			_pParams = 
+			private _pParams = 
 			[
 				_marker, 
 				"PAT", 
@@ -331,41 +235,29 @@ if ((missionNamespace getVariable [_variable, true])) then
 	/* ----- End of Patrol Section ----- */
 
 	/* ----- Vehicle Section ----- */
-	private
-	[
-		"_vehicleGroupCodeBlock",
-		"_lightVehicleTag",
-		"_heavyVehicleTag"
-	];
-
-	_vehicleGroupCodeBlock =
+	private _vehicleGroupCodeBlock =
 	{
 		_x disableAI "PATH";
 		(vehicle _x) engineOn true;
 	};
 
-	_lightVehicleTag = format["%1_LVEH", _marker, false];
-	_heavyVehicleTag = format["%1_HVEH", _marker, false];
+	private _lightVehicleTag = format["%1_LVEH", _marker, false];
+	private _heavyVehicleTag = format["%1_HVEH", _marker, false];
 
 	{
-		if ([_lightVehicleTag, _x] call BIS_fnc_InString) then
+		if ((toUpper _lightVehicleTag) in (toUpper _x)) then
 		{
 			_lightVehicleList pushBack _x;
 		};
 		
-		if ([_heavyVehicleTag, _x] call BIS_fnc_InString) then
+		if ((toUpper _heavyVehicleTag) in (toUpper _x)) then
 		{
 			_heavyVehicleList pushBack _x;
 		};
 	} forEach allMapMarkers;
 
 	{
-		private
-		[
-			"_vParams"
-		];
-
-		_vParams = 
+		private _vParams = 
 		[
 			_x, 
 			"NON", 
@@ -388,12 +280,7 @@ if ((missionNamespace getVariable [_variable, true])) then
 	} forEach _lightVehicleList;
 
 	{
-		private
-		[
-			"_vParams"
-		];
-
-		_vParams = 
+		private _vParams = 
 		[
 			_x, 
 			"NON", 
@@ -419,23 +306,15 @@ if ((missionNamespace getVariable [_variable, true])) then
 	/* ----- Trigger Section ----- */
 	if (_includeDetector) then
 	{
-		private 
-		[
-			"_strSpawnSide",
-			"_trigger",
-			"_condition",
-			"_onActStatement"
-		];
+		private _strSpawnSide = (toUpper(format ["%1", (missionNamespace getVariable [_spawnSide, EAST])]));
 
-		_strSpawnSide = (toUpper(format ["%1", (missionNamespace getVariable [_spawnSide, EAST])]));
-
-		_trigger = createTrigger ["EmptyDetector", (markerPos [_marker, true])];
+		private _trigger = createTrigger ["EmptyDetector", (markerPos [_marker, true]), false];
 		_trigger setTriggerArea [_baseAreaSize, _baseAreaSize, 0, false];
 		_trigger setTriggerActivation [_strSpawnSide, "NOT PRESENT", true];
 		_trigger setTriggerInterval 5;
 
 		// Build the trigger condition
-		_condition = "private ['_condition']; ";
+		private _condition = "private ['_condition']; ";
 		_condition = _condition + "_condition = this; ";
 		_condition = _condition + "if (_condition) then ";
 		_condition = _condition + "{ ";
@@ -453,49 +332,37 @@ if ((missionNamespace getVariable [_variable, true])) then
 		_condition = _condition + "_condition";
 
 		// Build the onActivation statement
-		_onActStatement = (format ["missionNamespace setVariable ['%1', false, true];", _variable]);
+		private _onActStatement = (format ["missionNamespace setVariable ['%1', false, true];", _variable]);
 
 		// Set up the trigger
 		_trigger setTriggerStatements [_condition, _onActStatement, ""];
 
-		[_scriptTag, 3, (format["Created trigger at marker [%1] using spawn side [%2]...", _marker, _strSpawnSide])] call RS_fnc_LoggingHelper;
+		[_scriptTag, 3, ["Created trigger at marker [%1] using spawn side [%2]...", _marker, _strSpawnSide]] call RS_fnc_LoggingHelper;
 	};
 
 	// If we're using the AI Director it will manage counter attacks on this area
 	if (_useAiDirector) then
 	{
-		private
-		[
-			"_trigger",
-			"_strSpawnSide",
-			"_onActStatement"
-		];
+		private _strSpawnSide = (toUpper(format ["%1", (missionNamespace getVariable [_spawnSide, EAST])]));
 
-		_strSpawnSide = (toUpper(format ["%1", (missionNamespace getVariable [_spawnSide, EAST])]));
-
-		_trigger = createTrigger ["EmptyDetector", (markerPos [_marker, true])];
+		private _trigger = createTrigger ["EmptyDetector", (markerPos [_marker, true]), false];
 		_trigger setTriggerArea [_baseAreaSize, _baseAreaSize, 0, false, 150];
 		_trigger setTriggerActivation ["ANYPLAYER", (format ["%1 D", _strSpawnSide]), false];
 		_trigger setTriggerInterval 5;
 
 		// Build the onActivation statement
-		_onActStatement = (format ["if (!isServer) exitWith{}; ['Create', ['%1']] call SAEF_AS_fnc_CounterAttack;", _marker]);
+		private _onActStatement = (format ["if (!isServer) exitWith{}; ['Create', ['%1']] call SAEF_AS_fnc_CounterAttack;", _marker]);
 
 		// Set up the trigger
 		_trigger setTriggerStatements ["this", _onActStatement, ""];
 	};
 	/* ----- End of Trigger Section ----- */
 
-	[_scriptTag, 0, (format["Area created at marker [%2], this area can be disabled with the variable [%1]", _variable, _marker])] call RS_fnc_LoggingHelper;
+	[_scriptTag, 0, ["Area created at marker [%2], this area can be disabled with the variable [%1]", _variable, _marker]] call RS_fnc_LoggingHelper;
 
 	// Execute all our spawn handlers
 	{
-		private
-		[
-			"_params"
-		];
-
-		_params = _x;
+		private _params = _x;
 
 		// Add our spawn script to the spawner queue
 		["Enqueue", ["SAEF_SpawnerQueue", _params, "SAEF_AS_fnc_Spawner", _queueValidation]] call RS_MQ_fnc_Message;
@@ -503,10 +370,10 @@ if ((missionNamespace getVariable [_variable, true])) then
 }
 else
 {
-	[_scriptTag, 2, (format["Variable [%1] is marked as false, spawning will not proceed! [%2]", _variable, _marker])] call RS_fnc_LoggingHelper;
+	[_scriptTag, 2, ["Variable [%1] is marked as false, spawning will not proceed! [%2]", _variable, _marker]] call RS_fnc_LoggingHelper;
 };
 
-[_scriptTag, 3, (format["<OUT> [%1]", _marker])] call RS_fnc_LoggingHelper;
+[_scriptTag, 3, ["<OUT> [%1]", _marker]] call RS_fnc_LoggingHelper;
 
 /*
 	END

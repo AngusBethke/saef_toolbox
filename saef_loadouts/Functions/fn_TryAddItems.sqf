@@ -83,14 +83,14 @@ if (_newCount > 0) exitWith
 
 	if (_newCount != _count) then
 	{
-		[_scriptTag, 2, (format ["Not enough space to add count [%1] of item [%2] to specified container [%3], adding [%4] item(s) instead.", _count, _item, _type, _newCount])] call RS_fnc_LoggingHelper;
+		[_scriptTag, 2, ["Not enough space to add count [%1] of item [%2] to specified container [%3], adding [%4] item(s) instead.", _count, _item, _type, _newCount]] call RS_fnc_LoggingHelper;
 	};
 
 	// Return Success
 	true
 };
 
-[_scriptTag, 1, (format ["Not enough space to add count [%1] of item [%2] to specified container [%3]!", _count, _item, _type])] call RS_fnc_LoggingHelper;
+[_scriptTag, 1, ["Not enough space to add count [%1] of item [%2] to specified container [%3]!", _count, _item, _type]] call RS_fnc_LoggingHelper;
 
 // Return Failure
 false

@@ -128,7 +128,7 @@ if (toUpper(_type) == "GEAR_ACTION") exitWith
 						"_action"
 					];
 
-					["SAEF_LRRP_fnc_Gear", 3, (format ["Adding gear action [%1] to container [%2]...", _gearName, _container])] call RS_fnc_LoggingHelper;
+					["SAEF_LRRP_fnc_Gear", 3, ["Adding gear action [%1] to container [%2]...", _gearName, _container]] call RS_fnc_LoggingHelper;
 
 					_action = [(format ["SAEF_LRRP_Action_%1", _gearId]), (format ["Unpack %1", _gearName]), "",
 						{
@@ -279,7 +279,7 @@ if (toUpper(_type) == "GEAR") exitWith
 		}
 		else
 		{
-			["SAEF_LRRP_fnc_Gear", 2, (format ["[GEAR] Cannot determine type for [%1], nothing will be spawned!", _itemClassname])] call RS_fnc_LoggingHelper;
+			["SAEF_LRRP_fnc_Gear", 2, ["[GEAR] Cannot determine type for [%1], nothing will be spawned!", _itemClassname]] call RS_fnc_LoggingHelper;
 		};
 	} forEach _gearItems;
 };
@@ -453,4 +453,4 @@ if (toUpper(_type) == "ID_FROM_HEADER") exitWith
 };
 
 // Log warning if type is not recognised
-["SAEF_LRRP_fnc_Gear", 2, (format ["Unrecognised type [%1], nothing is being executed!", _type])] call RS_fnc_LoggingHelper;
+["SAEF_LRRP_fnc_Gear", 2, ["Unrecognised type [%1], nothing is being executed!", _type]] call RS_fnc_LoggingHelper;

@@ -13,7 +13,7 @@
 	Description: Lets the players know that respawn is enabled or disabled via hints
 */
 
-["RS Respawn", 0, (format ["Starting up respawn hint handler ..."])] call RS_fnc_LoggingHelper;
+["RS Respawn", 0, ["Starting up respawn hint handler ..."]] call RS_fnc_LoggingHelper;
 
 /* Main loop - Controlled by Public Variable */
 while {(missionNamespace getVariable "RespawnHandlerEnabled")} do 

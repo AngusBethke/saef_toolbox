@@ -26,7 +26,7 @@ if (toUpper(_type) == "WATCHFORITEM") exitWith
 	if (!isServer) exitWith 
 	{
 		// Log a warning
-		["SAEF_NF_fnc_Vehicles", 2, (format ["Type [%1] may only be executed by the server!", _type])] call RS_fnc_LoggingHelper;
+		["SAEF_NF_fnc_Vehicles", 2, ["Type [%1] may only be executed by the server!", _type]] call RS_fnc_LoggingHelper;
 	};
 
 	_params params
@@ -86,4 +86,4 @@ if (toUpper(_type) == "WATCHFORITEM") exitWith
 	[_complete, _success]
 };
 
-["SAEF_NF_fnc_Vehicles", 1, (format ["Unrecognized type [%1] no execution occurred!", _type])] call RS_fnc_LoggingHelper;
+["SAEF_NF_fnc_Vehicles", 1, ["Unrecognized type [%1] no execution occurred!", _type]] call RS_fnc_LoggingHelper;

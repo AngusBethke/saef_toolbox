@@ -54,7 +54,7 @@ _minDist = (selectMin _distArray)/2;
 // Cap Location size at 4000m
 if (_minDist > 4000) then
 {
-	["RS Civilian Presence", 2, (format ["Capping size [%2] for location: %1 at 4000m", (text _location), _minDist])] call RS_fnc_LoggingHelper;
+	["RS Civilian Presence", 2, ["Capping size [%2] for location: %1 at 4000m", (text _location), _minDist]] call RS_fnc_LoggingHelper;
 	_minDist = 4000;
 };
 

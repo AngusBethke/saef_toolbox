@@ -96,4 +96,4 @@ if (toUpper(_type) == "IS_DARK_OUT") exitWith
 };
 
 // Log warning if type is not recognised
-["SAEF_SPTR_fnc_Time", 2, (format ["Unrecognised type [%1], nothing is being executed!", _type])] call RS_fnc_LoggingHelper;
+["SAEF_SPTR_fnc_Time", 2, ["Unrecognised type [%1], nothing is being executed!", _type]] call RS_fnc_LoggingHelper;

@@ -31,7 +31,7 @@ _variable = "RS_MQ_Run_QueueCreator";
 missionNamespace setVariable [_variable, true, true];
 
 // Let everyone know what we're up to
-[_logName, 0, (format ["Starting Queue Creator for headless clients, to stop processing toggle variable [%1] to false.", _variable])] call RS_fnc_LoggingHelper;
+[_logName, 0, ["Starting Queue Creator for headless clients, to stop processing toggle variable [%1] to false.", _variable]] call RS_fnc_LoggingHelper;
 
 // Persistently initialise the queue creators for all headless clients
 [_variable] spawn {

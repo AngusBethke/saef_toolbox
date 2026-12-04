@@ -47,4 +47,4 @@ if (toUpper(_type) == "BAG3D") exitWith
 };
 
 // Log warning if type is not recognised
-["SAEF_LRRP_fnc_Sounds", 2, (format ["Unrecognised type [%1], nothing is being executed!", _type])] call RS_fnc_LoggingHelper;
+["SAEF_LRRP_fnc_Sounds", 2, ["Unrecognised type [%1], nothing is being executed!", _type]] call RS_fnc_LoggingHelper;

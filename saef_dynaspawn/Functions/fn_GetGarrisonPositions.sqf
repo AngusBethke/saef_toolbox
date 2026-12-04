@@ -34,7 +34,7 @@ _buildings = [];
 
 if (_rad > 150) then
 {
-	["DynaSpawn", 3, (format ["[Garrison] Radius [%1] for garrison is too large, reducing to 150m.", _rad])] call RS_fnc_LoggingHelper;
+	["DynaSpawn", 3, ["[Garrison] Radius [%1] for garrison is too large, reducing to 150m.", _rad]] call RS_fnc_LoggingHelper;
 	_rad = 150;
 };
 
@@ -84,7 +84,7 @@ else
 // If there are no buildings in a given radius, exit with warning message
 if ((count _buildings) == 0) exitWith
 {
-	["DynaSpawn", 1, (format ["[Garrison] No Buildings in Given Area, No Units Garrisoned"])] call RS_fnc_LoggingHelper;
+	["DynaSpawn", 1, ["[Garrison] No Buildings in Given Area, No Units Garrisoned"]] call RS_fnc_LoggingHelper;
 	
 	// Return empty array
 	[]
