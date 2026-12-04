@@ -779,6 +779,7 @@ if (toUpper(_type) == "GETPLAYERGROUP") exitWith
 	Gets all player groups (players within 69 meters of one another), each as
 	[groupId, units, groupLength (the widest spread), groupCenter, averageDirection].
 	The result is cached for SAEF_AID_PlayerGroupsCacheTime seconds (default 5), because every spawn asks for it.
+	Callers get a copy, so changing it can't corrupt the cache.
 */
 if (toUpper(_type) == "GETALLPLAYERGROUPS") exitWith
 {
@@ -786,7 +787,7 @@ if (toUpper(_type) == "GETALLPLAYERGROUPS") exitWith
 
 	if ((_cachedAt >= 0) && {time < (_cachedAt + (missionNamespace getVariable ["SAEF_AID_PlayerGroupsCacheTime", 5]))}) exitWith
 	{
-		_cachedGroups
+		+_cachedGroups
 	};
 
 	private _players = (["GetTrue", [true, true]] call RS_PLYR_fnc_Players);
@@ -835,8 +836,8 @@ if (toUpper(_type) == "GETALLPLAYERGROUPS") exitWith
 
 	missionNamespace setVariable ["SAEF_AID_PlayerGroupsCache", [time, _playerGroups]];
 
-	// Return the player groups
-	_playerGroups
+	// Return a copy of the player groups
+	+_playerGroups
 };
 
 /*
