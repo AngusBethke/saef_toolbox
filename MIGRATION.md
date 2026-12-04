@@ -321,3 +321,44 @@ The Rift was rebuilt as `saef_rift` (`SAEF_RIFT` classes). It is opt-in: `["Init
 | `RS_Rift_fnc_RiftForcefulExit` | `["ForceExit"] spawn SAEF_RIFT_fnc_Rift` |
 | `RS_Rift_fnc_RiftMarkerHandler` | `["Markers"] spawn SAEF_RIFT_fnc_Site` |
 | `RS_Rift_fnc_RiftSwitch` | `["Switch", [_state]] spawn SAEF_RIFT_fnc_Rift` |
+
+## Airborne: saef_invasion and saef_supports Insertion became saef_airborne
+
+The invasion toolkit (`RS_INV`) and the deployment-beacon insertion (`SAEF_ASA_INS`) were merged into one
+component, `saef_airborne` (`SAEF_ABN` classes), built around a server-side flight. The old classes in the two
+tables above (`RS_INV_fnc_Client`, `RS_INV_fnc_Server`, `SAEF_ASA_INS_fnc_Helicopter`, `SAEF_ASA_INS_fnc_Paradrop`)
+and the plain `SAEF_ASA_INS_fnc_*` functions are gone too. No mission called them directly; missions only set
+variables, renamed as follows. See `saef_airborne\readme.md`.
+
+| Old variable | New variable |
+|---|---|
+| `SAEF_ASA_INS_ParadropVehicles` | `SAEF_ABN_ParadropAircraft` |
+| `SAEF_ASA_INS_HeavyParadropVehicles` | `SAEF_ABN_CargoAircraft` |
+| `SAEF_ASA_INS_ParadropVehicle_Side` | `SAEF_ABN_ParadropSide` |
+| `SAEF_ASA_INS_ParadropCargoItems` | `SAEF_ABN_CargoItems` |
+| `SAEF_ASA_INS_Helicopters` | `SAEF_ABN_Helicopters` |
+| `RS_INV_*` set by the old `Invasion_Start_Server.sqf` | one `SAEF_ABN_Invasion` array (see `fn_Invasion.sqf`) |
+| `RS_MissionPhase` (stopped the AA guns and ambient planes) | `SAEF_ABN_Invasion_Stop` |
+
+| Old function | New call |
+|---|---|
+| `SAEF_ASA_INS_fnc_Init` | `[] call SAEF_ABN_fnc_Init` (server; the framework runs it) |
+| `SAEF_ASA_INS_fnc_HandleInsertion` (`"PARA"`) | `["Request", ["PARA", _beacon, player]] remoteExecCall ["SAEF_ABN_fnc_Flight", 2]` |
+| `SAEF_ASA_INS_fnc_HandleInsertion` (`"CARGO"`) | `["Request", ["CARGO", _beacon, player, [_class, _scripts]]] remoteExecCall ["SAEF_ABN_fnc_Flight", 2]` |
+| `SAEF_ASA_INS_fnc_SpawnVehicle` | `["Create", [...]]` then `["Start", [_id]] call SAEF_ABN_fnc_Flight` |
+| `SAEF_ASA_INS_fnc_Paradrop` (`Player`) | `["Board", ...]` and `["Jump", ...]` of `SAEF_ABN_fnc_Passenger`, sent by the flight |
+| `SAEF_ASA_INS_fnc_Paradrop` (`Cargo`) | `["Drop", [_aircraft, _class, _scripts]] spawn SAEF_ABN_fnc_Cargo` |
+| `SAEF_ASA_INS_fnc_Helicopter` (every method) | the same method of `SAEF_ABN_fnc_Helicopter`; `EnsureDoorsAreOpen` is `["Doors", [_vehicle]] spawn SAEF_ABN_fnc_Aircraft` |
+| `RS_INV_fnc_Server` `Invasion` and the mission's `Invasion_Start_Server.sqf` | `["Start"] spawn SAEF_ABN_fnc_Invasion` |
+| `RS_INV_fnc_Client` `Invasion` and the mission's `Invasion_Start_Client.sqf` | (nothing: the server moves each player aboard) |
+| `RS_INV_fnc_Client` `AddDropAction` | `["AddBoardAction", [_object]]` of `SAEF_ABN_fnc_Invasion` (from the config's board objects) |
+| `RS_INV_fnc_Client` `MountPlayer` | `["JoinLate", [player]] remoteExecCall ["SAEF_ABN_fnc_Invasion", 2]` |
+| `RS_INV_fnc_Client` `Screen`, `MoveIn` | `["Board", ...]` of `SAEF_ABN_fnc_Passenger` |
+| `RS_INV_fnc_Client` `JumpMoveToJumpMaster`, `JumpMoveToStand` | `["Stand", [_aircraft, _isJumpMaster]]` of `SAEF_ABN_fnc_Passenger` |
+| `RS_INV_fnc_Client` `JumpMoveToDoor`, `RemoteParaPlane` | `["Jump", [_aircraft]]` of `SAEF_ABN_fnc_Passenger` |
+| `RS_INV_fnc_Client` `PlayerParaTouchDown` | `["Land", [_hideHud]]` of `SAEF_ABN_fnc_Passenger` |
+| `RS_INV_fnc_Client` `Flak`, `MisDropItems`, `Reset` | `Flak`, `Misdrop`, `Reset` of `SAEF_ABN_fnc_Passenger` |
+| `RS_INV_fnc_Server` `AAGuns`, `AAFire`, `AmbientAirDrop` | `AAGuns`, `AAFire`, `AmbientWave` of `SAEF_ABN_fnc_Invasion` |
+| `RS_INV_fnc_Server` `SpawnPlane`, `SpawnExtraAI`, `WatchCargoNumber`, `PlayerAirDrop` | `Create` and `Start` (fillers, seats, phases) of `SAEF_ABN_fnc_Flight` |
+| `RS_INV_fnc_Server` `PlaneCleanup`, `PlanePosDebug`, `PlaneLights` | `Cleanup`, `Watchdog`, `Lights` of `SAEF_ABN_fnc_Aircraft` |
+| `RS_INV_fnc_Server` `AmbientAirDropPara`, `ParaDelete` | `["Dummies", [_aircraft]] spawn SAEF_ABN_fnc_Cargo` |

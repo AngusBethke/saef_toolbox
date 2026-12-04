@@ -17,10 +17,9 @@ class CfgPatches
 };
 
 /*
-	ACE support actions (air, transport and mobile support objects) and helicopter/paradrop insertion.
-	Moved from the mission-side Toolbox (Toolbox\AceSupportActions, Toolbox\ASA_Insertion) in the SAEF Mission
-	Framework. Function names are unchanged (SAEF_ASA_fnc_*, SAEF_ASA_INS_fnc_*), so missions that still register
-	their own copies keep working: the mod's versions are final and take precedence.
+	ACE support actions (air, transport and mobile support objects, deployment beacons). Moved from the
+	mission-side Toolbox (Toolbox\AceSupportActions) in the SAEF Mission Framework. What happens after a beacon
+	asks for a paradrop or cargo drop, and helicopter insertion, live in saef_airborne (SAEF_ABN).
 */
 class CfgFunctions
 {
@@ -39,19 +38,6 @@ class CfgFunctions
 			class InitServer {};
 			class MobileSupportObject {};
 			class TimeUntilGivenTime {};
-		};
-	};
-
-	class SAEF_ASA_INS
-	{
-		class AceSupportActions
-		{
-			file = "saef_supports\Insertion\Functions";
-			class Helicopter {};		// ["Method", _params] class, see MIGRATION.md
-			class Paradrop {};		// ["Method", _params] class, see MIGRATION.md
-			class HandleInsertion {};
-			class Init {};
-			class SpawnVehicle {};
 		};
 	};
 };

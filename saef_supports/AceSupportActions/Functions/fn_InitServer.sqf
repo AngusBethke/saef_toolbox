@@ -50,5 +50,8 @@ missionNamespace setVariable ["SAEF_ASA_MobileSupportObject", (missionNamespace 
 missionNamespace setVariable ["SAEF_ASA_DeploymentBeacons", (missionNamespace getVariable ["SAEF_ASA_DeploymentBeacons", []]), true];
 missionNamespace setVariable ["SAEF_ASA_DeploymentMovementObjects", (missionNamespace getVariable ["SAEF_ASA_DeploymentMovementObjects", []]), true];
 
+// Beacon placements are handled one at a time
+["SAEF_ASA_Queue"] call RS_MQ_fnc_CreateQueue;
+
 // Mark that setup is complete
 missionNamespace setVariable ["SAEF_ASA_Supports_ServerInitComplete", true, true];

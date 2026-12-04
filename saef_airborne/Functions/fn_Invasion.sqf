@@ -1,0 +1,358 @@
+/**
+	@namespace SAEF_ABN
+	@class Invasion
+	@method SAEF_ABN_fnc_Invasion
+	@file fn_Invasion.sqf
+	@summary Invasion methods: Start, JoinLate, AddBoardAction, AAGuns, AAFire, AmbientWave
+
+	@param string _type The method to run
+	@param ?array _params The method's parameters
+
+	@usage ```["Start"] spawn SAEF_ABN_fnc_Invasion;```
+**/
+
+/*
+	fn_Invasion.sqf
+
+	Description:
+		A mass airborne drop at the start of a mission: every player is put on a plane flying in a lane of the
+		drop corridor, with anti-aircraft fire, searchlights and ambient planes dropping empty parachutes around
+		them. Late joiners board the next plane from a board object. How they jump comes from the aircraft's
+		profile (CfgSAEFAirborneAircraft): a C-47 uses the IFA3 static line, a modern transport ACE parachutes.
+
+		The mission configures it in initMissionSetup.sqf (everything after the route markers is optional):
+
+		missionNamespace setVariable ["SAEF_ABN_Invasion", [
+			"LIB_C47_Skytrain",									// aircraft
+			INDEPENDENT,										// aircraft side
+			["airborne_start", "airborne_drop", "airborne_end"],	// corridor markers: start, drop zone, end
+			4,													// player seats per aircraft
+			[5, 500],											// lanes across the corridor, and metres between them
+			"June 6th, 1944",									// text on the black screen while boarding
+			["LIB_US_rifleman"],								// AI that fill the seats players don't take ([] for none)
+			[													// AA: [marker prefix, classes, fire (false: only watch the sky)]
+				["AntiAirGun_Spawn_", ["LIB_FlaK_30", "LIB_FlaK_38"], true],
+				["SpotLight_Spawn_", ["LIB_GER_SearchLight"], false]
+			],
+			WEST,												// AA side
+			[2, 8],												// ambient waves, and planes in each wave
+			["invasion_airdrop_radio_1"],						// objects with a "Board Aircraft" action for late joiners
+			[true, true, true]									// flak, misdrop, hide the HUD until landing
+		], true];
+
+		Start it from a server-only trigger: ["Start"] spawn SAEF_ABN_fnc_Invasion;
+		Stop the AA fire and ambient planes: missionNamespace setVariable ["SAEF_ABN_Invasion_Stop", true, true];
+
+	How to Call:
+		[
+			_type,		// The method: Start, JoinLate, AddBoardAction, AAGuns, AAFire, AmbientWave
+			_params		// (Optional) The method's parameters
+		] call SAEF_ABN_fnc_Invasion;
+*/
+
+params ["_type", ["_params", []]];
+
+private _scriptTag = "SAEF ABN Invasion";
+
+/*
+	-- CONFIG --
+	Internal: the mission's SAEF_ABN_Invasion, with defaults filled in.
+*/
+if (toUpper _type == "CONFIG") exitWith
+{
+	(missionNamespace getVariable ["SAEF_ABN_Invasion", []]) params
+	[
+		["_className", "LIB_C47_Skytrain", [""]],
+		["_side", independent, [independent]],
+		["_markers", ["airborne_start", "airborne_drop", "airborne_end"], [[]], 3],
+		["_seats", 4, [0]],
+		["_lanes", [5, 500], [[]], 2],
+		["_screenText", "", [""]],
+		["_fillers", [], [[]]],
+		["_antiAir", [], [[]]],
+		["_antiAirSide", west, [west]],
+		["_ambient", [0, 8], [[]], 2],
+		["_boardObjects", [], [[]]],
+		["_effects", [false, false, false], [[]], 3]
+	];
+
+	[_className, _side, _markers, _seats, _lanes, _screenText, _fillers, _antiAir, _antiAirSide, _ambient, _boardObjects, _effects]
+};
+
+/*
+	-- CREATEFLIGHT --
+	Internal: creates and starts an invasion flight in the lane (0 to lanes - 1). Returns the flight id.
+	Lanes sit side by side across the corridor, each drop point scattered up to 100 m along it.
+*/
+if (toUpper _type == "CREATEFLIGHT") exitWith
+{
+	_params params [["_lane", 0, [0]]];
+
+	(["Config"] call SAEF_ABN_fnc_Invasion) params ["_className", "_side", "_markers", "_seats", "_lanes", "_screenText", "_fillers", "", "", "", "", "_effects"];
+	_markers params ["_startMarker", "_dropMarker", "_endMarker"];
+	_lanes params ["_laneCount", "_laneSpacing"];
+	_effects params ["_flak", "_misdrop", "_hideHud"];
+
+	private _heading = (markerPos _startMarker) getDir (markerPos _endMarker);
+	private _offset = (_lane - ((_laneCount - 1) / 2)) * _laneSpacing;
+	private _shift = {
+		params ["_marker", ["_scatter", 0]];
+		((markerPos _marker) getPos [_offset, _heading + 90]) getPos [(random (2 * _scatter)) - _scatter, _heading]
+	};
+
+	private _id = ["Create",
+	[
+		"INVASION",
+		_className,
+		_side,
+		[[_startMarker] call _shift, [_dropMarker, 100] call _shift, [_endMarker] call _shift],
+		[],
+		_seats,
+		createHashMapFromArray
+		[
+			["screenText", _screenText],
+			["fillers", _fillers],
+			["flak", _flak],
+			["misdrop", _misdrop],
+			["hideHud", _hideHud]
+		]
+	]] call SAEF_ABN_fnc_Flight;
+
+	["Start", [_id]] call SAEF_ABN_fnc_Flight;
+	_id
+};
+
+/*
+	-- START --
+	Starts the invasion once: AA guns, ambient waves, and a plane in a lane for every few players, each player
+	booked on one. Server only; re-spawns itself when called unscheduled.
+*/
+if (toUpper _type == "START") exitWith
+{
+	if (!isServer) exitWith
+	{
+		[_scriptTag, 1, "Start must run on the server"] call RS_fnc_LoggingHelper;
+	};
+
+	if (!canSuspend) exitWith
+	{
+		["Start", _params] spawn SAEF_ABN_fnc_Invasion;
+	};
+
+	if (missionNamespace getVariable ["SAEF_ABN_Invasion_Started", false]) exitWith {};
+	missionNamespace setVariable ["SAEF_ABN_Invasion_Started", true];
+
+	(["Config"] call SAEF_ABN_fnc_Invasion) params ["", "", "", "_seats", "_lanes", "", "", "_antiAir", "_antiAirSide", "_ambient", "_boardObjects"];
+	_lanes params ["_laneCount"];
+	_ambient params ["_waves", "_planesPerWave"];
+
+	// The AA guns can live on a headless client
+	if !(_antiAir isEqualTo []) then
+	{
+		[["AAGuns", [_antiAir, _antiAirSide]], "SAEF_ABN_fnc_Invasion"] call RS_fnc_ExecScriptHandler;
+	};
+
+	for "_wave" from 0 to (_waves - 1) do
+	{
+		[_wave, _planesPerWave] spawn
+		{
+			params ["_wave", "_planesPerWave"];
+			sleep (5 + 30 * _wave);
+			["AmbientWave", [_planesPerWave]] call SAEF_ABN_fnc_Invasion;
+		};
+	};
+
+	{
+		private _object = missionNamespace getVariable [_x, objNull];
+		if (!isNull _object) then
+		{
+			["AddBoardAction", [_object]] remoteExecCall ["SAEF_ABN_fnc_Invasion", 0, _object];
+		};
+	} forEach _boardObjects;
+
+	sleep 5;
+
+	private _players = ["GetTrue", []] call RS_PLYR_fnc_Players;
+	private _planeCount = ceil ((count _players) / (_seats max 1));
+
+	[_scriptTag, 3, ["Starting the invasion: %1 players in %2 planes", count _players, _planeCount]] call RS_fnc_LoggingHelper;
+
+	for "_plane" from 0 to (_planeCount - 1) do
+	{
+		private _id = ["CreateFlight", [_plane mod _laneCount]] call SAEF_ABN_fnc_Invasion;
+
+		for "_seat" from 1 to _seats do
+		{
+			if !(_players isEqualTo []) then
+			{
+				["Board", [_id, _players deleteAt (floor random (count _players))]] call SAEF_ABN_fnc_Flight;
+			};
+		};
+
+		sleep 1;
+	};
+};
+
+/*
+	-- JOINLATE --
+	Boards a late joiner on an invasion plane that still has a seat, or sends a new one. Server only.
+	["JoinLate", [player]] remoteExecCall ["SAEF_ABN_fnc_Invasion", 2];
+*/
+if (toUpper _type == "JOINLATE") exitWith
+{
+	_params params [["_unit", objNull, [objNull]]];
+
+	if (!isServer) exitWith
+	{
+		[_scriptTag, 1, "JoinLate must run on the server"] call RS_fnc_LoggingHelper;
+	};
+
+	private _id = ["Find", ["INVASION", []]] call SAEF_ABN_fnc_Flight;
+	if (_id == "") then
+	{
+		(["Config"] call SAEF_ABN_fnc_Invasion) params ["", "", "", "", "_lanes"];
+		_id = ["CreateFlight", [floor random (_lanes select 0)]] call SAEF_ABN_fnc_Invasion;
+	};
+
+	if !(["Board", [_id, _unit]] call SAEF_ABN_fnc_Flight) then
+	{
+		["Notify", ["No aircraft can take you right now. Please try again in a moment."]] remoteExecCall ["SAEF_ABN_fnc_Passenger", _unit];
+	};
+};
+
+/*
+	-- ADDBOARDACTION --
+	Adds the "Board Aircraft" action for late joiners to the object. Runs on every machine (JIP keyed to the object).
+*/
+if (toUpper _type == "ADDBOARDACTION") exitWith
+{
+	_params params [["_object", objNull, [objNull]]];
+
+	if (!hasInterface) exitWith {};
+
+	// A radio's action point sits lower on the object
+	private _actionPosition = [[0,0,0], [0,0,-1]] select (_object isKindOf "Vysilacka");
+
+	private _action =
+	[
+		"SAEF_ABN_BoardAircraft",
+		"Board Aircraft",
+		"",
+		{
+			["JoinLate", [player]] remoteExecCall ["SAEF_ABN_fnc_Invasion", 2];
+		},
+		{ true },
+		{},
+		[],
+		_actionPosition,
+		5
+	] call ace_interact_menu_fnc_createAction;
+
+	[_object, 0, [], _action] call ace_interact_menu_fnc_addActionToObject;
+};
+
+/*
+	-- AAGUNS --
+	Spawns an AA gun or searchlight on every marker with each prefix and sets it firing (or watching) into the
+	sky until SAEF_ABN_Invasion_Stop. Must be spawned.
+*/
+if (toUpper _type == "AAGUNS") exitWith
+{
+	_params params [["_antiAir", [], [[]]], ["_side", west, [west]]];
+
+	{
+		_x params [["_prefix", "", [""]], ["_classes", [], [[]]], ["_doFire", true, [true]]];
+
+		{
+			private _marker = _x;
+			([markerPos _marker, markerDir _marker, selectRandom _classes, _side] call BIS_fnc_spawnVehicle) params ["_gun", "_crew", "_group"];
+
+			_gun setVariable ["acex_headless_blacklist", true];
+			{
+				_x setSkill 1;
+				_x setVariable ["acex_headless_blacklist", true];
+			} forEach (units _group);
+
+			["AAFire", [_crew select 0, _doFire]] spawn SAEF_ABN_fnc_Invasion;
+		} forEach (allMapMarkers select { (_x find _prefix) == 0 });
+	} forEach _antiAir;
+};
+
+/*
+	-- AAFIRE --
+	Has the gunner fire (or look) at random points 300 m above them every five seconds. Must be spawned.
+*/
+if (toUpper _type == "AAFIRE") exitWith
+{
+	_params params [["_gunner", objNull, [objNull]], ["_doFire", true, [true]]];
+
+	while { (alive _gunner) && {!(missionNamespace getVariable ["SAEF_ABN_Invasion_Stop", false])} } do
+	{
+		(getPosASL _gunner) params ["_posX", "_posY", "_posZ"];
+		private _target = [_posX + 50 - random 100, _posY + 50 - random 100, _posZ + 300];
+
+		if (_doFire) then
+		{
+			(vehicle _gunner) setVehicleAmmo 1;
+			(vehicle _gunner) doSuppressiveFire _target;
+		}
+		else
+		{
+			_gunner doWatch (ASLToAGL _target);
+		};
+
+		sleep 5;
+	};
+};
+
+/*
+	-- AMBIENTWAVE --
+	Flies waves of planes spread across a 3 km band of the corridor, each dropping empty parachutes over the drop
+	zone, until SAEF_ABN_Invasion_Stop. A new wave starts when the last one is gone. Must be spawned.
+*/
+if (toUpper _type == "AMBIENTWAVE") exitWith
+{
+	_params params [["_planeCount", 8, [0]]];
+
+	(["Config"] call SAEF_ABN_fnc_Invasion) params ["_className", "_side", "_markers"];
+	_markers params ["_startMarker", "_dropMarker", "_endMarker"];
+
+	private _bandWidth = 3000;
+	private _heading = (markerPos _startMarker) getDir (markerPos _endMarker);
+	private _shift = {
+		params ["_marker", "_offset"];
+		((markerPos _marker) getPos [_offset, _heading + 90]) getPos [50 - random 100, _heading]
+	};
+
+	while { !(missionNamespace getVariable ["SAEF_ABN_Invasion_Stop", false]) } do
+	{
+		private _aircraft = [];
+
+		for "_i" from 1 to _planeCount do
+		{
+			private _offset = (_bandWidth / 2) - ((_bandWidth / _planeCount) * _i);
+			private _dropDistance = 300 + random 100;
+
+			private _id = ["Create",
+			[
+				"AMBIENT",
+				_className,
+				_side,
+				[[_startMarker, _offset] call _shift, [_dropMarker, _offset] call _shift, [_endMarker, _offset] call _shift],
+				[],
+				0,
+				createHashMapFromArray [["closeDistance", _dropDistance], ["redDistance", _dropDistance], ["greenDistance", _dropDistance], ["dummies", true]]
+			]] call SAEF_ABN_fnc_Flight;
+
+			_aircraft pushBack (["Start", [_id]] call SAEF_ABN_fnc_Flight);
+			sleep 2;
+		};
+
+		waitUntil {
+			sleep 10;
+			(_aircraft findIf { !isNull _x }) < 0
+		};
+	};
+};
+
+[_scriptTag, 2, format ["Unrecognised type [%1], nothing is being executed!", _type]] call RS_fnc_LoggingHelper;
