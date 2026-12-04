@@ -26,10 +26,9 @@ class CfgFunctions
 		class ViewDistance
 		{
 			file = "saef_viewdistance\Functions";
-			class HeightBasedViewDistance {};
-			class Init {};
+			class Atmosphere {};
 			class ModuleViewDistance {};
-			class PlayerInit {};
+			class Sightline {};
 			class ViewDistance {};
 		};
 	};
@@ -91,7 +90,7 @@ class CfgVehicles
 			{
 				property = "SAEF_ModuleViewDistance_PlayerViewDistance";
 				displayName = "Player View Distance";
-				tooltip = "The view distance used by the server";
+				tooltip = "The players' object view distance on open ground. Towns and forest lower it, high ground and aircraft raise it";
 				typeName = "NUMBER";
 				defaultValue = "1200";
 			};
@@ -137,12 +136,36 @@ class CfgVehicles
 				};
 			};
 
+			class Sightlines: Checkbox
+			{
+				property = "SAEF_ModuleViewDistance_Sightlines";
+				displayName = "High Ground Sightlines";
+				tooltip = "Raise the view distance when a player overlooks open country from high ground";
+				defaultValue = "true";
+			};
+
+			class Enclosure: Checkbox
+			{
+				property = "SAEF_ModuleViewDistance_Enclosure";
+				displayName = "Enclosed Areas";
+				tooltip = "Lower the view distance (down to 500 m) when buildings or trees close a player in";
+				defaultValue = "true";
+			};
+
+			class Atmosphere: Checkbox
+			{
+				property = "SAEF_ModuleViewDistance_Atmosphere";
+				displayName = "Haze and Dust";
+				tooltip = "Show local haze and drifting dust when the view distance is lowered, so the edge isn't visible";
+				defaultValue = "true";
+			};
+
 			class ModuleDescription: ModuleDescription{};
 		};
 
 		class ModuleDescription: ModuleDescription
 		{
-			description = "Manages the view distance and related handlers";
+			description = "Adaptive view distance: follows height in aircraft, rises on high ground, drops in towns and forest";
 			sync[] = {}; // Array of synced entities (can contain base classes)
 		};
 	};

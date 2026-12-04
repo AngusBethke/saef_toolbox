@@ -3,84 +3,403 @@
 	@class ViewDistance
 	@method SAEF_VD_fnc_ViewDistance
 	@file fn_ViewDistance.sqf
-	@summary Handles View Distance and the settings for all connected clients and the server
+	@summary Runs the adaptive view distance. The server sets its own view distance and sends the settings to
+		every client (JIP included). Each client works out a target view distance every few seconds from its
+		height in the air, its sightlines on high ground and how enclosed it is in towns or forest, then
+		blends towards that target frame by frame. Nothing is broadcast after start-up.
 
-	@usage ```[] call SAEF_VD_fnc_ViewDistance;```
+	@param string _type The method to run
+	@param ?array _params The method's parameters
+
+	@usages ```
+	How to call:
+		// Server, normally from the View Distance module
+		["Init", [_serverVD, _playerVD, _aircraftVD, _shadowVD, _fixedCeiling, _sightlines, _enclosure, _atmosphere]]
+			call SAEF_VD_fnc_ViewDistance;
+
+		// Client: turn the adaptive view distance off or back on (local to that client)
+		["SetEnabled", [false]] call SAEF_VD_fnc_ViewDistance;
+	``` @endusages
 **/
 
 /*
 	fn_ViewDistance.sqf
 
-	Description: 
-		Handles View Distance and the settings for all connected clients and the server
+	Description:
+		Runs the adaptive view distance. See the header above for the full description.
 
-	How to Call: 
-		[] call SAEF_VD_fnc_ViewDistance;
+	Methods:
+		Init			Server: sets the server view distance and starts every client
+		Start			Client: stores the settings and starts the sample loop
+		Sample			Client: the sample loop (spawned by Start)
+		GetTarget		Client: works out the [terrain, object] view distance target for this moment
+		Blend			Client: adds the per-frame blend towards the target, if it isn't running
+		BlendFrame		Client: one frame of the blend, removes itself once the target is reached
+		GetSettings		Client: the settings hashmap
+		SetEnabled		Client: turns the adaptive view distance off or on
+		GetEnabled		Client: whether the adaptive view distance is on
 */
 
 params
 [
-	["_type", "UNKNOWN"],
-	["_defaultServerVD", 1200],
-	["_defaultPlayerVD", 1200],
-	["_defaultAircraftVD", 5000],
-	["_defaultShadowVD", 50],
-	["_defaultFixedCeiling", 150]
+	"_type",
+	["_params", []]
 ];
 
-private
-[
-	"_scriptTag"
-];
-_scriptTag = "SAEF_VD_fnc_ViewDistance";
+private _scriptTag = "SAEF_VD_fnc_ViewDistance";
 
-switch toUpper(_type) do
+// Lowest object view distance in towns and forest, and lowest terrain view distance (keeps ridgelines whole)
+private _objectFloor = 500;
+private _terrainFloor = 800;
+
+// Seconds between samples on the ground and in the air
+private _groundInterval = 2;
+private _airInterval = 0.5;
+
+// Height (m) above the surface before a unit off the ground counts as airborne
+private _airborneHeight = 5;
+
+// Blend speed: share of the remaining gap closed per second, and the gap (m) at which the blend snaps and stops
+private _blendRate = 1.5;
+private _blendSnap = 5;
+
+// Object view distance targets are rounded to this step (m)
+private _targetStep = 50;
+
+/*
+	----------
+	-- INIT --
+	----------
+
+	Server only. Sets the server's own view distance and starts the adaptive view distance on every client,
+	including clients that join later.
+*/
+if (toUpper _type == "INIT") exitWith
 {
-	case "SERVER" :
+	_params params
+	[
+		["_serverViewDistance", 1200, [0]],
+		["_playerViewDistance", 1200, [0]],
+		["_aircraftViewDistance", 5000, [0]],
+		["_shadowViewDistance", 50, [0]],
+		["_fixedCeiling", 150, [0]],
+		["_sightlines", true, [true]],
+		["_enclosure", true, [true]],
+		["_atmosphere", true, [true]]
+	];
+
+	if (!isServer) exitWith
 	{
-		private
-		[
-			"_terrainVD"
-		];
-
-		_terrainVD = (missionNamespace getVariable ["SAEF_ViewDistance_TerrainDistanceOverride", _defaultServerVD]);
-
-		// Set the View Distance
-		setViewDistance _terrainVD;
-		setObjectViewDistance [_defaultServerVD, _defaultShadowVD];
-		
-		// Set the variables for Server View Distance
-		missionNamespace setVariable ["Server_ViewDistance", _terrainVD, true];
-		missionNamespace setVariable ["Server_ObjectViewDistance", [_defaultServerVD, _defaultShadowVD], true];
-		
-		// Set the variables for Player View Distance
-		missionNamespace setVariable ["Infantry_ViewDistance", _terrainVD, true];
-		missionNamespace setVariable ["Infantry_ObjectViewDistance", [_defaultPlayerVD, _defaultShadowVD], true];
-		
-		// Set the variables for Aircraft View Distance
-		missionNamespace setVariable ["Aircraft_ViewDistance", _terrainVD, true];
-		missionNamespace setVariable ["Aircraft_ObjectViewDistance", [_defaultAircraftVD, _defaultShadowVD], true];
-
-		// Set the fixed ceiling variable
-		missionNamespace setVariable ["SAEF_ViewDistance_FixedCeiling", _defaultFixedCeiling, true];
-		
-		[_scriptTag, 0, (format ["Set View Distance to: %1", _terrainVD])] call RS_fnc_LoggingHelper;
-		[_scriptTag, 0, (format ["Set Object View Distance to: %1", [_defaultServerVD, _defaultShadowVD]])] call RS_fnc_LoggingHelper;
+		[_scriptTag, 2, "Init must run on the server, nothing is being executed"] call RS_fnc_LoggingHelper;
 	};
-	case "PLAYER" :
+
+	private _terrainOverride = missionNamespace getVariable ["SAEF_ViewDistance_TerrainDistanceOverride", -1];
+
+	setViewDistance ([_serverViewDistance, _terrainOverride] select (_terrainOverride > 0));
+	setObjectViewDistance [_serverViewDistance, _shadowViewDistance];
+
+	private _settings =
+	[
+		_playerViewDistance,
+		_aircraftViewDistance,
+		_shadowViewDistance,
+		_fixedCeiling,
+		_sightlines,
+		_enclosure,
+		_atmosphere,
+		_terrainOverride
+	];
+
+	// Target 0 includes the server, so a hosted host starts too; Start exits on machines without a player
+	["Start", _settings] remoteExecCall ["SAEF_VD_fnc_ViewDistance", 0, "SAEF_VD_Start"];
+
+	[_scriptTag, 0, format ["Server view distance [%1], client settings %2", _serverViewDistance, _settings]]
+		call RS_fnc_LoggingHelper;
+};
+
+/*
+	-----------
+	-- START --
+	-----------
+
+	Client only. Stores the settings and starts the sample loop. Running it again (a second module, or a
+	mission changing the settings) only replaces the settings.
+*/
+if (toUpper _type == "START") exitWith
+{
+	_params params
+	[
+		["_playerViewDistance", 1200, [0]],
+		["_aircraftViewDistance", 5000, [0]],
+		["_shadowViewDistance", 50, [0]],
+		["_fixedCeiling", 150, [0]],
+		["_sightlines", true, [true]],
+		["_enclosure", true, [true]],
+		["_atmosphere", true, [true]],
+		["_terrainOverride", -1, [0]]
+	];
+
+	if (!hasInterface) exitWith {};
+
+	private _settings = createHashMapFromArray
+	[
+		["BaseObject", _playerViewDistance],
+		["BaseTerrain", _playerViewDistance max _terrainFloor],
+		["MaxObject", _aircraftViewDistance max _playerViewDistance],
+		["ObjectFloor", _objectFloor min _playerViewDistance],
+		["Shadow", _shadowViewDistance],
+		["FixedCeiling", _fixedCeiling max 1],
+		["Sightlines", _sightlines],
+		["Enclosure", _enclosure],
+		["Atmosphere", _atmosphere],
+		["TerrainOverride", _terrainOverride]
+	];
+
+	missionNamespace setVariable ["SAEF_VD_Settings", _settings];
+
+	if (missionNamespace getVariable ["SAEF_VD_Running", false]) exitWith
 	{
-		setViewDistance (missionNamespace getVariable ["Infantry_ViewDistance", _defaultPlayerVD]);
-		setObjectViewDistance (missionNamespace getVariable ["Infantry_ObjectViewDistance", [_defaultPlayerVD, _defaultShadowVD]]);
-		
-		[_scriptTag, 0, (format ["Set View Distance to: %1", (missionNamespace getVariable ["Infantry_ViewDistance", _defaultPlayerVD])])] call RS_fnc_LoggingHelper;
-		[_scriptTag, 0, (format ["Set Object View Distance to: %1", (missionNamespace getVariable ["Infantry_ObjectViewDistance", [_defaultPlayerVD, _defaultShadowVD]])])] call RS_fnc_LoggingHelper;
+		[_scriptTag, 0, format ["Settings updated: %1", _settings]] call RS_fnc_LoggingHelper;
 	};
-	default
+
+	missionNamespace setVariable ["SAEF_VD_Running", true];
+	["Sample"] spawn SAEF_VD_fnc_ViewDistance;
+
+	[_scriptTag, 0, format ["Started with settings: %1", _settings]] call RS_fnc_LoggingHelper;
+};
+
+/*
+	------------
+	-- SAMPLE --
+	------------
+
+	Client only, must be spawned. Works out a new target every few seconds (faster in the air) and starts the
+	blend when the target moves. Reads cameraOn on every pass, so respawn, UAVs and remote control just work.
+*/
+if (toUpper _type == "SAMPLE") exitWith
+{
+	waitUntil { sleep 1; !isNull player };
+
+	while { missionNamespace getVariable ["SAEF_VD_Running", false] } do
 	{
-		setViewDistance (missionNamespace getVariable ["Server_ViewDistance", _defaultServerVD]);
-		setObjectViewDistance (missionNamespace getVariable ["Server_ObjectViewDistance", [_defaultServerVD, _defaultShadowVD]]);
-		
-		[_scriptTag, 0, (format ["Set View Distance to: %1", (missionNamespace getVariable ["Infantry_ViewDistance", _defaultPlayerVD])])] call RS_fnc_LoggingHelper;
-		[_scriptTag, 0, (format ["Set Object View Distance to: %1", (missionNamespace getVariable ["Infantry_ObjectViewDistance", [_defaultPlayerVD, _defaultShadowVD]])])] call RS_fnc_LoggingHelper;
+		private _airborne = false;
+
+		if (["GetEnabled"] call SAEF_VD_fnc_ViewDistance) then
+		{
+			(["GetTarget"] call SAEF_VD_fnc_ViewDistance) params ["_target", "_isAirborne"];
+			_airborne = _isAirborne;
+
+			if !(_target isEqualTo (missionNamespace getVariable ["SAEF_VD_Target", []])) then
+			{
+				missionNamespace setVariable ["SAEF_VD_Target", _target];
+				["Blend"] call SAEF_VD_fnc_ViewDistance;
+			};
+		};
+
+		sleep ([_groundInterval, _airInterval] select _airborne);
 	};
 };
+
+/*
+	----------------
+	-- GET TARGET --
+	----------------
+
+	Client only. Returns [[_terrainViewDistance, _objectViewDistance, _atmosphereIntensity], _isAirborne].
+	In the air the view distance follows height. On the ground it drops in enclosed places (towns, forest,
+	indoors) and rises where the player overlooks open country.
+*/
+if (toUpper _type == "GETTARGET") exitWith
+{
+	private _settings = ["GetSettings"] call SAEF_VD_fnc_ViewDistance;
+	private _baseObject = _settings get "BaseObject";
+	private _maxObject = _settings get "MaxObject";
+	private _objectFloorValue = _settings get "ObjectFloor";
+
+	private _subject = cameraOn;
+	if (isNull _subject) then { _subject = player; };
+
+	private _height = ["GetHeightAboveSurface", [_subject]] call SAEF_VD_fnc_Sightline;
+	private _isAirborne = (_height > _airborneHeight)
+		&& { (_subject isKindOf "Air") || { !(isTouchingGround (vehicle _subject)) } };
+
+	private _objectTarget = _baseObject;
+	private _sheltered = false;
+
+	if (_isAirborne) then
+	{
+		private _heightFactor = (_height / (_settings get "FixedCeiling")) min 1;
+		_objectTarget = _baseObject + ((_maxObject - _baseObject) * _heightFactor);
+	}
+	else
+	{
+		private _eye = eyePos _subject;
+		private _openDistance = -1;
+
+		if (_settings get "Enclosure") then
+		{
+			_openDistance = ["GetOpenDistance", [_subject, _eye]] call SAEF_VD_fnc_Sightline;
+			_sheltered = ["IsSheltered", [_subject, _eye]] call SAEF_VD_fnc_Sightline;
+		};
+
+		private _enclosureRange = ["GetEnclosureRange"] call SAEF_VD_fnc_Sightline;
+
+		if ((_openDistance >= 0) && { _openDistance < _enclosureRange }) then
+		{
+			private _openFactor = _openDistance / _enclosureRange;
+			_objectTarget = _objectFloorValue + ((_baseObject - _objectFloorValue) * _openFactor);
+		}
+		else
+		{
+			if (_settings get "Sightlines") then
+			{
+				private _overlook = ["GetOverlookDistance", [_eye, _baseObject, _maxObject]]
+					call SAEF_VD_fnc_Sightline;
+				_objectTarget = _objectTarget max _overlook;
+			};
+		};
+	};
+
+	// Whole steps, so walking along a street doesn't start a new blend every sample
+	_objectTarget = (round (_objectTarget / _targetStep)) * _targetStep;
+
+	private _terrainOverride = _settings get "TerrainOverride";
+	private _terrainTarget = _objectTarget max (_settings get "BaseTerrain");
+	if (_objectTarget < _baseObject) then
+	{
+		// Below the base the terrain only drops to its floor, so hills keep their shape
+		_terrainTarget = _objectTarget max _terrainFloor;
+	};
+	if (_terrainOverride > 0) then { _terrainTarget = _terrainOverride; };
+
+	private _atmosphereIntensity = 0;
+	if ((_settings get "Atmosphere") && { !_sheltered } && { _baseObject > _objectFloorValue }) then
+	{
+		_atmosphereIntensity = (((_baseObject - _objectTarget) / (_baseObject - _objectFloorValue)) max 0) min 1;
+	};
+
+	[[_terrainTarget, _objectTarget, _atmosphereIntensity], _isAirborne]
+};
+
+/*
+	-----------
+	-- BLEND --
+	-----------
+
+	Client only. Adds the per-frame blend towards SAEF_VD_Target if it isn't already running.
+*/
+if (toUpper _type == "BLEND") exitWith
+{
+	if ((missionNamespace getVariable ["SAEF_VD_BlendHandler", -1]) >= 0) exitWith {};
+
+	if ((missionNamespace getVariable ["SAEF_VD_Current", []]) isEqualTo []) then
+	{
+		missionNamespace setVariable ["SAEF_VD_Current", [viewDistance, getObjectViewDistance select 0, 0]];
+	};
+
+	private _handler = addMissionEventHandler ["EachFrame", { ["BlendFrame"] call SAEF_VD_fnc_ViewDistance; }];
+	missionNamespace setVariable ["SAEF_VD_BlendHandler", _handler];
+};
+
+/*
+	-----------------
+	-- BLEND FRAME --
+	-----------------
+
+	Client only, runs every frame while a blend is under way. Closes a share of the gap to the target each
+	frame (an ease-out, so changes never jump) and removes its handler once the target is reached.
+*/
+if (toUpper _type == "BLENDFRAME") exitWith
+{
+	private _target = missionNamespace getVariable ["SAEF_VD_Target", []];
+
+	// Turned off mid-blend: stop where we are
+	if (_target isEqualTo []) exitWith
+	{
+		removeMissionEventHandler ["EachFrame", missionNamespace getVariable ["SAEF_VD_BlendHandler", -1]];
+		missionNamespace setVariable ["SAEF_VD_BlendHandler", -1];
+	};
+
+	private _current = missionNamespace getVariable ["SAEF_VD_Current", _target];
+	private _step = (diag_deltaTime * _blendRate) min 1;
+
+	private _next = [];
+	private _arrived = true;
+	{
+		private _goal = _target select _forEachIndex;
+		private _value = _x + ((_goal - _x) * _step);
+		private _snap = [_blendSnap, 0.01] select (_forEachIndex == 2);
+
+		if (abs (_goal - _value) <= _snap) then
+		{
+			_value = _goal;
+		}
+		else
+		{
+			_arrived = false;
+		};
+
+		_next pushBack _value;
+	} forEach _current;
+
+	missionNamespace setVariable ["SAEF_VD_Current", _next];
+	_next params ["_terrainViewDistance", "_objectViewDistance", "_atmosphereIntensity"];
+
+	private _settings = ["GetSettings"] call SAEF_VD_fnc_ViewDistance;
+	setViewDistance _terrainViewDistance;
+	setObjectViewDistance [_objectViewDistance, _settings get "Shadow"];
+	["Update", [_atmosphereIntensity]] call SAEF_VD_fnc_Atmosphere;
+
+	if (_arrived) then
+	{
+		removeMissionEventHandler ["EachFrame", missionNamespace getVariable ["SAEF_VD_BlendHandler", -1]];
+		missionNamespace setVariable ["SAEF_VD_BlendHandler", -1];
+	};
+};
+
+/*
+	------------------
+	-- GET SETTINGS --
+	------------------
+
+	Client only. Returns the settings hashmap that Start stored.
+*/
+if (toUpper _type == "GETSETTINGS") exitWith
+{
+	missionNamespace getVariable ["SAEF_VD_Settings", createHashMap]
+};
+
+/*
+	-----------------
+	-- SET ENABLED --
+	-----------------
+
+	Client only. Turns the adaptive view distance off (it stops changing the view distance and clears the
+	atmosphere) or back on. Local to this client.
+*/
+if (toUpper _type == "SETENABLED") exitWith
+{
+	_params params [["_enabled", true, [true]]];
+
+	missionNamespace setVariable ["SAEF_VD_Enabled", _enabled];
+
+	if (!_enabled) then
+	{
+		["Clear"] call SAEF_VD_fnc_Atmosphere;
+		missionNamespace setVariable ["SAEF_VD_Target", []];
+	};
+};
+
+/*
+	-----------------
+	-- GET ENABLED --
+	-----------------
+
+	Client only. Whether the adaptive view distance is on.
+*/
+if (toUpper _type == "GETENABLED") exitWith
+{
+	missionNamespace getVariable ["SAEF_VD_Enabled", true]
+};
+
+[_scriptTag, 2, format ["Unrecognised type [%1], nothing is being executed!", _type]] call RS_fnc_LoggingHelper;
