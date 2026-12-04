@@ -56,9 +56,13 @@ SAEF missions run on a dedicated server with clients and often a headless client
 - `remoteExec` targets are as narrow as possible; JIP flags are set only when a joining player needs
   the effect.
 - Join-in-progress: does a player who joins late get the same state (actions, tasks, respawn points)?
-- Broadcasts: `publicVariable` and `setVariable [..., true]` in loops are a finding unless guarded by a
-  change check (`RS_fnc_SetVariableIfChanged`). `remoteExec` with JIP `true` for a per-object call is a
+- Broadcasts: `publicVariable` and `setVariable [..., true]` in loops or fired/hit handlers are a
+  finding unless guarded by a change check (`RS_fnc_SetVariableIfChanged`). A broadcast of a value
+  only the local machine reads is a finding. `remoteExec` with JIP `true` for a per-object call is a
   finding: key it to the object.
+- Triggers made with `createTrigger` for server logic pass `false` (local); waypoint statements that
+  broadcast are guarded with `local this`; shared counters change on the server (clean-code, SQF
+  gotchas).
 
 ### 3. Scheduler
 
@@ -108,12 +112,19 @@ Apply `clean-code` and `naming-and-structure` to the changed code only. Watch fo
 where a function exists, wrapper scripts, `#include` in `.sqf`, copied code that belongs in the
 framework or toolbox, and moves mixed into a feature PR.
 
+Leave it better: a changed function or method that still has an item from clean-code's convention
+sweeps table is a Nit, and the SQF gotchas list is a Blocking checklist. Sweeps in lines the PR
+didn't touch are pre-existing, not findings.
+
 ### 8. Performance
 
 Separate hot paths (per-frame handlers, `onEachFrame`, `Draw3D`, fired/hit event handlers, loops
 over all units, per-AI-spawn code) from cold ones (init, briefing, one-off triggers). Flag in hot
 paths:
 
+- `onEachFrame`/`EachFrame` handlers: use a timer (a CBA per-frame handler with a delay) or an event.
+- `waitUntil` loops that wait for a death, an empty group or a variable another function sets: an
+  event (`EntityKilled`, `GroupDeleted`, `Killed`) or a direct call from that function.
 - `allUnits`/`allPlayers`/`nearestObjects` scans that could run less often or be cached.
 - Network traffic: `remoteExec` or public variables per frame or per unit.
 - Spawned scripts per unit that never end.
