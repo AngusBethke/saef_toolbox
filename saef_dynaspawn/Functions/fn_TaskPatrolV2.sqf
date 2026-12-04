@@ -169,15 +169,15 @@ if (toUpper(_type) == "RELEASEPATROL") exitWith
 
 	_group setVariable ["RS_DS_TaskPatrol_Patrolling", false, true];
 
-	if (({alive _x} count (units _group)) == 0) exitWith {};
-
-	[_scriptTag, 3, ["[RELEASEPATROL] Starting hunter killer for group [%1]...", _group]] call RS_fnc_LoggingHelper;
-
 	// Waypoints re-index when one is deleted, so delete from the last to the first
 	for "_i" from ((count (waypoints _group)) - 1) to 0 step -1 do
 	{
 		deleteWaypoint [_group, _i];
 	};
+
+	if (({alive _x} count (units _group)) == 0) exitWith {};
+
+	[_scriptTag, 3, ["[RELEASEPATROL] Starting hunter killer for group [%1]...", _group]] call RS_fnc_LoggingHelper;
 
 	[_group, 4000, false, []] spawn RS_DS_fnc_HunterKiller;
 };
