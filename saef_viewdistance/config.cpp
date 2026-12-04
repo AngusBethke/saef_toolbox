@@ -9,7 +9,7 @@ class CfgPatches
 		};
 		weapons[]={};
 		author="Rabid Squirrel";
-		requiredVersion=0.1;
+		requiredVersion=2.20;
 		requiredAddons[]=
 		{
 			"A3_Data_F",

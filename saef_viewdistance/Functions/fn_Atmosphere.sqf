@@ -41,6 +41,7 @@ private _hazeColour = [0.72, 0.70, 0.64];
 private _hazeBlendMax = 0.12;
 private _hazeDesaturationMax = 0.2;
 private _hazePriorityStart = 1587;
+private _hazePriorityAttempts = 20;
 
 // Dust: colour, peak opacity and particles per second at full intensity
 private _dustColour = [0.58, 0.55, 0.49];
@@ -78,27 +79,39 @@ if (toUpper _type == "UPDATE") exitWith
 
 	// Haze
 	private _haze = missionNamespace getVariable ["SAEF_VD_AtmosphereHaze", -1];
-	if (_haze < 0) then
+	if (_haze == -1) then
 	{
-		private _priority = _hazePriorityStart;
-		while { _haze = ppEffectCreate ["ColorCorrections", _priority]; _haze < 0 } do
+		// Each priority holds one effect; try the next few if another mod has ours
+		for "_priority" from _hazePriorityStart to (_hazePriorityStart + _hazePriorityAttempts - 1) do
 		{
-			_priority = _priority + 1;
+			_haze = ppEffectCreate ["ColorCorrections", _priority];
+			if (_haze >= 0) then { break; };
 		};
-		missionNamespace setVariable ["SAEF_VD_AtmosphereHaze", _haze];
+
+		if (_haze < 0) then
+		{
+			[_scriptTag, 2, ["No free post-process priority from %1, haze is off", _hazePriorityStart]]
+				call RS_fnc_LoggingHelper;
+		};
+
+		// -2 marks "tried and failed", so the search isn't repeated every frame
+		missionNamespace setVariable ["SAEF_VD_AtmosphereHaze", [-2, _haze] select (_haze >= 0)];
 	};
 
-	// A bright tint at night looks like glow, so the haze follows daylight
-	private _hazeIntensity = _intensity * sunOrMoon;
-	_haze ppEffectEnable true;
-	_haze ppEffectAdjust
-	[
-		1, 1, 0,
-		_hazeColour + [_hazeBlendMax * _hazeIntensity],
-		[1, 1, 1, 1 - (_hazeDesaturationMax * _hazeIntensity)],
-		[0.299, 0.587, 0.114, 0]
-	];
-	_haze ppEffectCommit 0;
+	if (_haze >= 0) then
+	{
+		// A bright tint at night looks like glow, so the haze follows daylight
+		private _hazeIntensity = _intensity * sunOrMoon;
+		_haze ppEffectEnable true;
+		_haze ppEffectAdjust
+		[
+			1, 1, 0,
+			_hazeColour + [_hazeBlendMax * _hazeIntensity],
+			[1, 1, 1, 1 - (_hazeDesaturationMax * _hazeIntensity)],
+			[0.299, 0.587, 0.114, 0]
+		];
+		_haze ppEffectCommit 0;
+	};
 
 	// Dust
 	if (isNull _dust || { _dustSubject != _subject }) then

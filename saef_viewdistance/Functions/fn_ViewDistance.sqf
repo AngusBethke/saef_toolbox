@@ -35,6 +35,7 @@
 		GetTarget		Client: works out the [terrain, object] view distance target for this moment
 		Blend			Client: adds the per-frame blend towards the target, if it isn't running
 		BlendFrame		Client: one frame of the blend, removes itself once the target is reached
+		Apply			Client: sets the view distance and atmosphere to the given values
 		GetSettings		Client: the settings hashmap
 		SetEnabled		Client: turns the adaptive view distance off or on
 		GetEnabled		Client: whether the adaptive view distance is on
@@ -163,6 +164,9 @@ if (toUpper _type == "START") exitWith
 	};
 
 	missionNamespace setVariable ["SAEF_VD_Running", true];
+
+	// The engine still has the player's own video setting; the first target replaces it at once, not by a blend
+	missionNamespace setVariable ["SAEF_VD_SnapNext", true];
 	["Sample"] spawn SAEF_VD_fnc_ViewDistance;
 
 	[_scriptTag, 0, ["Started with settings: %1", _settings]] call RS_fnc_LoggingHelper;
@@ -286,10 +290,20 @@ if (toUpper _type == "GETTARGET") exitWith
 	-- BLEND --
 	-----------
 
-	Client only. Adds the per-frame blend towards SAEF_VD_Target if it isn't already running.
+	Client only. Adds the per-frame blend towards SAEF_VD_Target if it isn't already running. The first target
+	after start-up is applied at once instead.
 */
 if (toUpper _type == "BLEND") exitWith
 {
+	if (missionNamespace getVariable ["SAEF_VD_SnapNext", false]) exitWith
+	{
+		missionNamespace setVariable ["SAEF_VD_SnapNext", false];
+
+		private _target = missionNamespace getVariable ["SAEF_VD_Target", []];
+		missionNamespace setVariable ["SAEF_VD_Current", _target];
+		["Apply", _target] call SAEF_VD_fnc_ViewDistance;
+	};
+
 	if ((missionNamespace getVariable ["SAEF_VD_BlendHandler", -1]) >= 0) exitWith {};
 
 	if ((missionNamespace getVariable ["SAEF_VD_Current", []]) isEqualTo []) then
@@ -343,18 +357,30 @@ if (toUpper _type == "BLENDFRAME") exitWith
 	} forEach _current;
 
 	missionNamespace setVariable ["SAEF_VD_Current", _next];
-	_next params ["_terrainViewDistance", "_objectViewDistance", "_atmosphereIntensity"];
-
-	private _settings = ["GetSettings"] call SAEF_VD_fnc_ViewDistance;
-	setViewDistance _terrainViewDistance;
-	setObjectViewDistance [_objectViewDistance, _settings get "Shadow"];
-	["Update", [_atmosphereIntensity]] call SAEF_VD_fnc_Atmosphere;
+	["Apply", _next] call SAEF_VD_fnc_ViewDistance;
 
 	if (_arrived) then
 	{
 		removeMissionEventHandler ["EachFrame", missionNamespace getVariable ["SAEF_VD_BlendHandler", -1]];
 		missionNamespace setVariable ["SAEF_VD_BlendHandler", -1];
 	};
+};
+
+/*
+	-----------
+	-- APPLY --
+	-----------
+
+	Client only. Sets the terrain and object view distance and the atmosphere intensity.
+*/
+if (toUpper _type == "APPLY") exitWith
+{
+	_params params ["_terrainViewDistance", "_objectViewDistance", "_atmosphereIntensity"];
+
+	private _settings = ["GetSettings"] call SAEF_VD_fnc_ViewDistance;
+	setViewDistance _terrainViewDistance;
+	setObjectViewDistance [_objectViewDistance, _settings get "Shadow"];
+	["Update", [_atmosphereIntensity]] call SAEF_VD_fnc_Atmosphere;
 };
 
 /*
@@ -387,6 +413,9 @@ if (toUpper _type == "SETENABLED") exitWith
 	{
 		["Clear"] call SAEF_VD_fnc_Atmosphere;
 		missionNamespace setVariable ["SAEF_VD_Target", []];
+
+		// The mission may change the view distance while this is off: blend from the real values when it's back
+		missionNamespace setVariable ["SAEF_VD_Current", []];
 	};
 };
 
