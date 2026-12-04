@@ -234,88 +234,75 @@ if (toUpper _type == "WAVERESPAWN") exitWith
 
 /*
 	-- WAVERESPAWNPENALTYHANDLER --
-	Handles the wave respawn penalty functionality
+	Server: adds a player's penalty time (the base time, raised for their class) to the next wave each time a player
+	dies, from one EntityKilled handler. The handler removes itself once wave respawn or the penalty handler is off.
 	Was RS_fnc_Handler_WaveRespawn_PenaltyHandler.
 */
 if (toUpper _type == "WAVERESPAWNPENALTYHANDLER") exitWith
 {
-	_params call
+	_params params
+	[
+		["_penaltyTime", 0, [0]],
+		["_classSpecificPenalties", [], [[]]]
+	];
+
+	if (!isServer) exitWith
 	{
-		params
-		[
-			"_penaltyTime",
-			"_classSpecificPenalties"
-		];
-
-		// Make sure the user knows this has been initialised
-		[
-			"RS_fnc_RespawnHandler (WaveRespawn)", 
-			0, 
-			(format ["Initiating Wave Respawn Penalty Handler | With a base penalty time of: %1 seconds | To disable use variable [SAEF_Respawn_RunWaveRespawn_PenaltyHandler]", _penaltyTime])
-		] call RS_fnc_LoggingHelper;
-
-		while {(missionNamespace getVariable ["SAEF_Respawn_RunWaveRespawn", false]) && (missionNamespace getVariable ["SAEF_Respawn_RunWaveRespawn_PenaltyHandler", false])} do
-		{
-			{
-				private
-				[
-					"_multiplier",
-					"_alteredPenaltyTime",
-					"_unit"
-				];
-
-				_unit = _x;
-
-				if (!(_unit getVariable ["SAEF_Respawn_WaveRespawn_PenaltyHandlerAdded", false])) then
-				{
-
-					_unit setVariable ["SAEF_Respawn_WaveRespawn_PenaltyHandlerAdded", true, true];
-
-					// Adjust the multiplier
-					_multiplier = 1;
-
-					{
-						_x params
-						[
-							"_class",
-							"_penaltyMultiplier"
-						];
-
-						if (_unit isKindOf _class) then
-						{
-							_multiplier = _multiplier + _penaltyMultiplier;
-						};
-					} forEach _classSpecificPenalties;
-
-					_alteredPenaltyTime = _penaltyTime * _multiplier;
-					_unit setVariable ["SAEF_Respawn_WaveRespawn_Player_PenaltyTime", _alteredPenaltyTime, true];
-
-					[_unit, ["killed", { ["WaveRespawnPlayerPenaltyTime", []] call RS_fnc_RespawnHandler;	}]] remoteExecCall ["addEventHandler", _unit, false];
-				};
-			} forEach (["GetTrue", [true, true]] call RS_PLYR_fnc_Players);
-
-			sleep 60;
-		};
+		[_scriptTag, 1, "[WaveRespawnPenaltyHandler] Must run on the server"] call RS_fnc_LoggingHelper;
 	};
+
+	// Make sure the user knows this has been initialised
+	[
+		"RS_fnc_RespawnHandler (WaveRespawn)", 
+		0, 
+		["Initiating Wave Respawn Penalty Handler | With a base penalty time of: %1 seconds | To disable use variable [SAEF_Respawn_RunWaveRespawn_PenaltyHandler]", _penaltyTime]
+	] call RS_fnc_LoggingHelper;
+
+	missionNamespace setVariable ["SAEF_Respawn_WaveRespawn_PenaltySettings", [_penaltyTime, _classSpecificPenalties]];
+
+	// One handler, even if wave respawn is started again
+	if ((missionNamespace getVariable ["SAEF_Respawn_WaveRespawn_PenaltyHandlerId", -1]) >= 0) exitWith {};
+
+	private _handlerId = addMissionEventHandler ["EntityKilled",
+	{
+		params ["_unit"];
+
+		if !((missionNamespace getVariable ["SAEF_Respawn_RunWaveRespawn", false]) && (missionNamespace getVariable ["SAEF_Respawn_RunWaveRespawn_PenaltyHandler", false])) exitWith
+		{
+			removeMissionEventHandler ["EntityKilled", _thisEventHandler];
+			missionNamespace setVariable ["SAEF_Respawn_WaveRespawn_PenaltyHandlerId", -1];
+		};
+
+		if (!isPlayer _unit) exitWith {};
+
+		(missionNamespace getVariable ["SAEF_Respawn_WaveRespawn_PenaltySettings", [0, []]]) params ["_penaltyTime", "_classSpecificPenalties"];
+
+		private _multiplier = 1;
+		{
+			_x params ["_class", "_penaltyMultiplier"];
+
+			if (_unit isKindOf _class) then
+			{
+				_multiplier = _multiplier + _penaltyMultiplier;
+			};
+		} forEach _classSpecificPenalties;
+
+		// Server-side, so two deaths at once both count
+		["SAEF_Respawn_WaveRespawn_PenaltyTime", (_penaltyTime * _multiplier), true, true] call RS_ST_fnc_Incrementer;
+	}];
+
+	missionNamespace setVariable ["SAEF_Respawn_WaveRespawn_PenaltyHandlerId", _handlerId];
 };
 
 /*
 	-- WAVERESPAWNPLAYERPENALTYTIME --
-	Handles the wave respawn player penalty
+	Deprecated: the penalty handler adds penalties on the server now. Kept so old callers still add their penalty.
 	Was RS_fnc_Handler_WaveRespawn_Player_PenaltyTime.
 */
 if (toUpper _type == "WAVERESPAWNPLAYERPENALTYTIME") exitWith
 {
-	_params call
-	{
-		private
-		[
-			"_penaltyTime"
-		];
-
-		_penaltyTime = player getVariable ["SAEF_Respawn_WaveRespawn_Player_PenaltyTime", 0];
-		["SAEF_Respawn_WaveRespawn_PenaltyTime", _penaltyTime, true] call RS_ST_fnc_Incrementer;
-	};
+	private _penaltyTime = player getVariable ["SAEF_Respawn_WaveRespawn_Player_PenaltyTime", 0];
+	["SAEF_Respawn_WaveRespawn_PenaltyTime", _penaltyTime, true, true] remoteExecCall ["RS_ST_fnc_Incrementer", 2];
 };
 
 [_scriptTag, 2, format ["Unrecognised type [%1], nothing is being executed!", _type]] call RS_fnc_LoggingHelper;
