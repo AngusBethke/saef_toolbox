@@ -29,10 +29,10 @@ if (["Server_SupportActions"] call SAEF_FMW_fnc_Enabled) then
 	[] call SAEF_ASA_fnc_InitServer;
 };
 
-// Setup the ace support actions insertion on the server
+// Airborne insertion: beacon paradrops and cargo drops, helicopter insertions
 if (["Server_Insertion"] call SAEF_FMW_fnc_Enabled) then
 {
-	[] call SAEF_ASA_INS_fnc_Init;
+	[] call SAEF_ABN_fnc_Init;
 };
 
 // Rain Textures
