@@ -5,7 +5,7 @@
 	@file fn_Burst.sqf
 	@summary Handles burst detection - this occurs when a player fires their weapon
 	
-	@param unit _unit
+	@param ?unit _unit The player (default: this machine's player)
 	
 	@note Original Author: Fritz
 	@note Modified by: Angus Bethke
@@ -21,15 +21,17 @@
 		[] spawn SAEF_Detection_fnc_Burst;
 */
 
+params [["_unit", player, [objNull]]];
+
 // Local: only this machine's fired handler and detection loop read these
-player setVariable ["SAEF_Burst_Over", false];
-player setVariable ["SAEF_Burst_LastShot", time max (player getVariable ["SAEF_Burst_LastShot", 0])];
+_unit setVariable ["SAEF_Burst_Over", false];
+_unit setVariable ["SAEF_Burst_LastShot", time max (_unit getVariable ["SAEF_Burst_LastShot", 0])];
 
 // Make the player detectable
-player setCaptive false;
-player setVariable ["SAEF_Player_Detected", true, true];
+_unit setCaptive false;
+_unit setVariable ["SAEF_Player_Detected", true, true];
 
-if (player getVariable ["SAEF_Detection_Debug", false]) then
+if (_unit getVariable ["SAEF_Detection_Debug", false]) then
 {
 	hint "[SAEF] [Detection] You are detected";
 };
@@ -38,19 +40,19 @@ if (player getVariable ["SAEF_Detection_Debug", false]) then
 waitUntil
 {
 	sleep 1;
-	time > ((player getVariable ["SAEF_Burst_LastShot", 0]) + 60)
+	time > ((_unit getVariable ["SAEF_Burst_LastShot", 0]) + 60)
 };
 
 // Make the player hidden
-player setCaptive true;
-player setVariable ["SAEF_Player_Detected", false, true];
+_unit setCaptive true;
+_unit setVariable ["SAEF_Player_Detected", false, true];
 
-if (player getVariable ["SAEF_Detection_Debug", false]) then
+if (_unit getVariable ["SAEF_Detection_Debug", false]) then
 {
 	hint "[SAEF] [Detection] You are hidden";
 };
 
-player setVariable ["SAEF_Burst_Over", true];
+_unit setVariable ["SAEF_Burst_Over", true];
 
 /*
 	END

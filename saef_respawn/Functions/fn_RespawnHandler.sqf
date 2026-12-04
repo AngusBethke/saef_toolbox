@@ -3,7 +3,7 @@
 	@class RespawnHandler
 	@method RS_fnc_RespawnHandler
 	@file fn_RespawnHandler.sqf
-	@summary RespawnHandler methods: TimedRespawn, WaveRespawn, WaveRespawnPenaltyHandler, WaveRespawnPlayerPenaltyTime
+	@summary RespawnHandler methods: TimedRespawn, WaveRespawn, WaveRespawnPenaltyHandler, GetPenaltyTime, WaveRespawnPlayerPenaltyTime
 
 	@param string _type The method to run
 	@param ?array _params The method's parameters (the same as the function it replaces took)
@@ -277,21 +277,43 @@ if (toUpper _type == "WAVERESPAWNPENALTYHANDLER") exitWith
 
 		(missionNamespace getVariable ["SAEF_Respawn_WaveRespawn_PenaltySettings", [0, []]]) params ["_penaltyTime", "_classSpecificPenalties"];
 
-		private _multiplier = 1;
-		{
-			_x params ["_class", "_penaltyMultiplier"];
-
-			if (_unit isKindOf _class) then
-			{
-				_multiplier = _multiplier + _penaltyMultiplier;
-			};
-		} forEach _classSpecificPenalties;
-
 		// Server-side, so two deaths at once both count
-		["SAEF_Respawn_WaveRespawn_PenaltyTime", (_penaltyTime * _multiplier), true, true] call RS_ST_fnc_Incrementer;
+		[
+			"SAEF_Respawn_WaveRespawn_PenaltyTime",
+			(["GetPenaltyTime", [_unit, _penaltyTime, _classSpecificPenalties]] call RS_fnc_RespawnHandler),
+			true,
+			true
+		] call RS_ST_fnc_Incrementer;
 	}];
 
 	missionNamespace setVariable ["SAEF_Respawn_WaveRespawn_PenaltyHandlerId", _handlerId];
+};
+
+/*
+	-- GETPENALTYTIME --
+	A unit's wave respawn penalty: the base time, multiplied by 1 plus the multiplier of every class it is a kind of.
+	["GetPenaltyTime", [_unit, 30, [["B_medic_F", 1]]]] call RS_fnc_RespawnHandler;	// 60 for a medic
+*/
+if (toUpper _type == "GETPENALTYTIME") exitWith
+{
+	_params params
+	[
+		["_unit", objNull, [objNull]],
+		["_penaltyTime", 0, [0]],
+		["_classSpecificPenalties", [], [[]]]
+	];
+
+	private _multiplier = 1;
+	{
+		_x params ["_class", "_penaltyMultiplier"];
+
+		if (_unit isKindOf _class) then
+		{
+			_multiplier = _multiplier + _penaltyMultiplier;
+		};
+	} forEach _classSpecificPenalties;
+
+	_penaltyTime * _multiplier
 };
 
 /*
