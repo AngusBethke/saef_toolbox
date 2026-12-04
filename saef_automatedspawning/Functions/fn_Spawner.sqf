@@ -187,6 +187,13 @@ if ((missionNamespace getVariable [_persistenceVariable, true]) || (_persistence
 	// Ensure linked area is set so we can track this group
 	_group setVariable ["SAEF_AS_Linked_Area", _marker, true];
 
+	// A patrol spawned into an area that is already under attack is released straight away (later counter-attacks
+	// release it through RS_DS_fnc_TaskPatrolV2's ReleasePatrols)
+	if (missionNamespace getVariable [(format ["Area_%1_UnderAttack", _marker]), false]) then
+	{
+		["ReleasePatrol", [_group]] call RS_DS_fnc_TaskPatrolV2;
+	};
+
 	// Group Specific Settings
 	_groupCode forEach units _group;
 

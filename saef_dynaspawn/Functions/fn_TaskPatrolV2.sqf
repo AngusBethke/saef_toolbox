@@ -87,7 +87,7 @@ if (toUpper(_type) == "STARTPATROL") exitWith
 		_wp setWaypointBehaviour _wpBehaviour;
 	} forEach _waypoints;
 
-	["HANDLEPATROL", [_group]] spawn RS_DS_fnc_TaskPatrolV2;
+	["HandlePatrol", [_group]] call RS_DS_fnc_TaskPatrolV2;
 };
 
 /*
@@ -95,33 +95,17 @@ if (toUpper(_type) == "STARTPATROL") exitWith
 	-- HANDLEPATROL --
 	------------------
 
-	Local to the group (spawned): marks the group as a patrol, so a counter-attack on its linked area turns it
-	into hunter killers (ReleasePatrols). If the area is already under attack when the patrol starts, it is
-	released straight away.
+	Marks the group as a patrol, so a counter-attack on its linked area turns it into hunter killers
+	(ReleasePatrols). SAEF_AS_fnc_Spawner links the area, and releases a patrol whose area is already under attack.
 */
 if (toUpper(_type) == "HANDLEPATROL") exitWith
 {
 	_params params
 	[
-		"_group"
+		["_group", grpNull, [grpNull]]
 	];
 
 	_group setVariable ["RS_DS_TaskPatrol_Patrolling", true, true];
-
-	// The spawner links the area once the group is spawned
-	sleep 5;
-
-	private _marker = _group getVariable ["SAEF_AS_Linked_Area", ""];
-
-	// If no linked area is set, we don't need to manage this
-	if (_marker == "") exitWith {};
-
-	[_scriptTag, 3, ["[HANDLEPATROL] Handling patrol for group [%1]...", _group]] call RS_fnc_LoggingHelper;
-
-	if (missionNamespace getVariable [(format ["Area_%1_UnderAttack", _marker]), false]) then
-	{
-		["ReleasePatrol", [_group]] call RS_DS_fnc_TaskPatrolV2;
-	};
 };
 
 /*
@@ -165,7 +149,8 @@ if (toUpper(_type) == "RELEASEPATROL") exitWith
 		["_group", grpNull, [grpNull]]
 	];
 
-	if (isNull _group || {!(_group getVariable ["RS_DS_TaskPatrol_Patrolling", false])}) exitWith {};
+	// Only the owner acts, whatever target the call was sent to
+	if (isNull _group || {!(local _group)} || {!(_group getVariable ["RS_DS_TaskPatrol_Patrolling", false])}) exitWith {};
 
 	_group setVariable ["RS_DS_TaskPatrol_Patrolling", false, true];
 
