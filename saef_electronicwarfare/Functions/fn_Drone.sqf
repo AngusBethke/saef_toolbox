@@ -540,7 +540,7 @@ if (toUpper _type == "DIVE") exitWith
 		private _speed = (vectorMagnitude (velocity _drone)) max 30;
 
 		["Remove", [_drone]] call SAEF_EW_fnc_Drone;
-		["Missile", [_warhead, _from, _direction, _speed, _target, 8]] call SAEF_EW_fnc_Guidance;
+		["Missile", [_warhead, _from, _direction, _speed, _target, 8, 0.1]] call SAEF_EW_fnc_Guidance;
 	};
 
 	_drone addEventHandler ["EpeContactStart", {
@@ -552,7 +552,7 @@ if (toUpper _type == "DIVE") exitWith
 	["Steer", [_drone, _target, 40, {
 		params ["_drone"];
 		["Detonate", [_drone]] call SAEF_EW_fnc_Drone;
-	}, 8]] call SAEF_EW_fnc_Guidance;
+	}, 8, [], 0.2]] call SAEF_EW_fnc_Guidance;
 };
 
 /*

@@ -47,7 +47,7 @@ class CfgFunctions
 			class Module {};		// Eden module handler, dispatches on the module class
 			class Drone {};			// Spawn, Tick, Jammed, Spotter, Fpv, Grenade, Loiter, Resupply, Search, MoveTo, PickTarget, Dive, Detonate, Offset, Remove
 			class Launcher {};		// Start, Tick, Team
-			class Guidance {};		// Missile, Steer, AimPoint, Up
+			class Guidance {};		// Missile, Steer, SteerStep, AimPoint, Up
 			class Jammer {};		// Register, Remove, SetActive, IsJammed, State, AddAction, ClientInit, ClientTick
 			class Detector {};		// Init, Has, Signals, Tick, Display, Scan
 			class AirDefence {};	// Register, Town, Live, ServerTick, CoverAt, Launch, FireWatch, Fired, Watch, FindBattery, Intercept, Airburst, UseInterceptor

@@ -239,7 +239,7 @@ if (toUpper _type == "LAUNCH") exitWith
 	if (_from isEqualTo []) exitWith {};
 
 	private _direction = _from vectorFromTo ((getPosASL _aircraft) vectorAdd [0, 0, 300]);
-	["Missile", [SAEF_EW_SamAmmo, _from, _direction, 100, _aircraft, 40]] call SAEF_EW_fnc_Guidance;
+	["Missile", [SAEF_EW_SamAmmo, _from, _direction, 600, _aircraft, 40, 0.25]] call SAEF_EW_fnc_Guidance;
 };
 
 /*
@@ -312,7 +312,8 @@ if (toUpper _type == "FINDBATTERY") exitWith
 
 /*
 	-- INTERCEPT --
-	Fires an interceptor from the battery at the projectile and steers it there; it bursts on arrival.
+	Fires an interceptor from the battery on a course that leads the projectile, re-aimed four times a second, and
+	bursts it on a timed fuse where they meet.
 */
 if (toUpper _type == "INTERCEPT") exitWith
 {
@@ -337,13 +338,13 @@ if (toUpper _type == "INTERCEPT") exitWith
 		params ["_interceptor", "_projectile", "_arguments"];
 		_arguments params ["_hit"];
 		["Airburst", [_interceptor, _projectile, _hit]] call SAEF_EW_fnc_AirDefence;
-	}, 15, [_hit]]] call SAEF_EW_fnc_Guidance;
+	}, 15, [_hit], 0.25]] call SAEF_EW_fnc_Guidance;
 };
 
 /*
 	-- AIRBURST --
-	The interceptor bursts. On a hit the incoming round is destroyed with a big explosion in the sky; on a miss the
-	interceptor bursts alone and the round flies on.
+	The interceptor bursts. On a hit (the chance rolled, and the round within 150 m) the incoming round is destroyed
+	with a big explosion in the sky; otherwise the interceptor bursts alone and the round flies on.
 */
 if (toUpper _type == "AIRBURST") exitWith
 {
@@ -352,12 +353,12 @@ if (toUpper _type == "AIRBURST") exitWith
 	private _position = getPosASL _interceptor;
 	deleteVehicle _interceptor;
 
-	if (!_hit) exitWith
+	if (!_hit || {isNull _projectile} || {((getPosASL _projectile) distance _position) > 150}) exitWith
 	{
 		createVehicle ["HelicopterExploSmall", ASLToAGL _position, [], 0, "CAN_COLLIDE"];
 	};
 
-	if (!isNull _projectile) then { deleteVehicle _projectile; };
+	deleteVehicle _projectile;
 	createVehicle ["HelicopterExploBig", ASLToAGL _position, [], 0, "CAN_COLLIDE"];
 };
 

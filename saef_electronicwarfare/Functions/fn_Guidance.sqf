@@ -3,7 +3,7 @@
 	@class Guidance
 	@method SAEF_EW_fnc_Guidance
 	@file fn_Guidance.sqf
-	@summary Guided flight for dives, SAMs and interceptors: Missile, Steer, AimPoint
+	@summary Velocity guidance on a timer for dives, strikes, SAMs and interceptors: Missile, Steer, SteerStep, AimPoint, Up
 
 	@param string _type The method
 	@param ?array _params The method's parameters
@@ -14,20 +14,21 @@
 	fn_Guidance.sqf
 
 	Description:
-		Two ways to put something on a target without depending on the frame rate:
+		Puts a munition or a drone on a target by setting its velocity, never every frame:
 
-		- Missile: creates a munition and, for an object target, hands it to the engine's own guidance with
-		  setMissileTarget, so the engine homes at full rate. A position target, or an object the engine refuses (it
-		  refused scripted munitions in server tests), is flown with Steer.
-		- Steer: sets the object's velocity towards the target every frame, for a few seconds at most. The engine moves
-		  it smoothly between ticks, and the arrival radius grows with speed times the last frame's length, so a slow
-		  frame cannot carry it past the target. Used for the last seconds of a dive and for scripted strikes.
+		- Missile: creates a munition pointing and moving at the target. For an object target it first offers the
+		  munition to the engine's own guidance (setMissileTarget), which homes at full rate. A position target, or
+		  an object the engine refuses (it refuses scripted munitions on the current build), is flown with Steer.
+		- Steer: re-aims the object on a timer (every few tenths of a second), leading a moving target. Between ticks
+		  the engine carries it in a straight line. Munitions go off by themselves when they hit something; when the
+		  object is less than one tick from the target, a timed fuse is set for its arrival (for an airburst, or a
+		  drone that has to detonate), so a slow frame cannot carry it past.
 
 		Both run where they are called; the munition or object must be local there.
 
 	How to Call:
-		private _missile = ["Missile", [_ammo, _fromASL, _direction, _speed, _targetObjectOrPosASL, _maxTime]] call SAEF_EW_fnc_Guidance;
-		["Steer", [_object, _targetObjectOrPosASL, _speed, {params ["_object", "_target", "_arguments"]; ...}, _maxTime, _arguments]] call SAEF_EW_fnc_Guidance;
+		private _missile = ["Missile", [_ammo, _fromASL, _direction, _speed, _targetObjectOrPosASL, _maxTime, _interval]] call SAEF_EW_fnc_Guidance;
+		["Steer", [_object, _targetObjectOrPosASL, _speed, {params ["_object", "_target", "_arguments"]; ...}, _maxTime, _arguments, _interval]] call SAEF_EW_fnc_Guidance;
 */
 
 params ["_type", ["_params", []]];
@@ -41,15 +42,14 @@ private _scriptTag = "SAEF_EW_fnc_Guidance";
 */
 if (toUpper _type == "MISSILE") exitWith
 {
-	_params params ["_ammo", "_from", "_direction", ["_speed", 50], "_target", ["_maxTime", 30]];
+	_params params ["_ammo", "_from", "_direction", ["_speed", 50], "_target", ["_maxTime", 30], ["_interval", 0.5]];
 
 	private _missile = createVehicle [_ammo, ASLToAGL _from, [], 0, "CAN_COLLIDE"];
 	_missile setPosASL _from;
 	_missile setVectorDirAndUp [_direction, ["Up", [_direction]] call SAEF_EW_fnc_Guidance];
 	_missile setVelocity (_direction vectorMultiply _speed);
 
-	// The engine can home on an object. setMissileTargetPos returns nothing on the current build, so whether it took
-	// can't be told: a position target is always steered.
+	// setMissileTargetPos returns nothing on the current build, so a position target is always steered
 	private _locked = false;
 	if (_target isEqualType objNull) then
 	{
@@ -59,12 +59,10 @@ if (toUpper _type == "MISSILE") exitWith
 
 	if !(_locked isEqualTo true) then
 	{
-		[_scriptTag, 3, format ["Engine guidance refused for [%1], steering instead", _ammo]] call RS_fnc_LoggingHelper;
-
 		["Steer", [_missile, _target, (_speed max 250), {
 			params ["_missile"];
 			triggerAmmo _missile;
-		}, _maxTime]] call SAEF_EW_fnc_Guidance;
+		}, _maxTime, [], _interval]] call SAEF_EW_fnc_Guidance;
 	};
 
 	_missile
@@ -72,45 +70,82 @@ if (toUpper _type == "MISSILE") exitWith
 
 /*
 	-- STEER --
-	Flies an object at a target by velocity, every frame, until it arrives (then the arrival code runs with
-	[_object, _target, _arguments]) or the time runs out (the arrival code runs where the object is). A target object
-	that disappears is replaced by its last known position.
+	Flies an object at a target by setting its velocity every interval (seconds), leading a moving target. When it is
+	less than about one interval from the target, or the time runs out, the arrival code runs ([_object, _target,
+	_arguments]) after the time it needs to get there, unless the object is gone by then (it hit something). A
+	target object that disappears is replaced by its last known position.
 */
 if (toUpper _type == "STEER") exitWith
 {
-	_params params ["_object", "_target", ["_speed", 40], ["_onArrive", {}], ["_maxTime", 6], ["_arguments", []]];
+	_params params
+	[
+		"_object",
+		"_target",
+		["_speed", 40],
+		["_onArrive", {}],
+		["_maxTime", 6],
+		["_arguments", []],
+		["_interval", 0.2]
+	];
 
 	private _aim = ["AimPoint", [_target]] call SAEF_EW_fnc_Guidance;
+	private _state = [_object, _target, _speed, _onArrive, time + _maxTime, _aim, _arguments, _interval];
 
+	// First aim straight away, then on the timer
+	if (["SteerStep", [_state]] call SAEF_EW_fnc_Guidance) then
+	{
+		[{
+			params ["_state", "_handle"];
+			if !(["SteerStep", [_state]] call SAEF_EW_fnc_Guidance) then
+			{
+				[_handle] call CBA_fnc_removePerFrameHandler;
+			};
+		}, _interval, _state] call CBA_fnc_addPerFrameHandler;
+	};
+};
+
+/*
+	-- STEERSTEP --
+	One re-aim of a steered object. Returns false when steering is over (the object is gone, or its arrival is
+	timed).
+*/
+if (toUpper _type == "STEERSTEP") exitWith
+{
+	_params params ["_state"];
+	_state params ["_object", "_target", "_speed", "_onArrive", "_end", "_aim", "_arguments", "_interval"];
+
+	if (isNull _object) exitWith { false };
+
+	private _from = getPosASL _object;
+
+	if !(_target isEqualType objNull && {isNull _target}) then
+	{
+		_aim = ["AimPoint", [_target]] call SAEF_EW_fnc_Guidance;
+
+		// Lead a moving target by where it will be when we get there
+		if (_target isEqualType objNull) then
+		{
+			private _eta = (_from distance _aim) / _speed;
+			_aim = _aim vectorAdd ((velocity _target) vectorMultiply _eta);
+		};
+
+		_state set [5, _aim];
+	};
+
+	private _direction = _from vectorFromTo _aim;
+	_object setVectorDirAndUp [_direction, ["Up", [_direction]] call SAEF_EW_fnc_Guidance];
+	_object setVelocity (_direction vectorMultiply _speed);
+
+	private _eta = (_from distance _aim) / _speed;
+	if ((_eta > (_interval * 1.5)) && {time < _end}) exitWith { true };
+
+	// Close enough: the fuse is timed for the arrival, and does nothing if the object already hit something
 	[{
-		params ["_args", "_handle"];
-		_args params ["_object", "_target", "_speed", "_onArrive", "_end", "_last", "_aim", "_arguments"];
+		params ["_object", "_target", "_arguments", "_onArrive"];
+		if (!isNull _object) then { [_object, _target, _arguments] call _onArrive; };
+	}, [_object, _target, _arguments, _onArrive], (_eta min (_interval * 1.5))] call CBA_fnc_waitAndExecute;
 
-		private _now = diag_tickTime;
-		private _step = _now - _last;
-		_args set [5, _now];
-
-		if (isNull _object) exitWith { [_handle] call CBA_fnc_removePerFrameHandler; };
-
-		if !(_target isEqualType objNull && {isNull _target}) then
-		{
-			_aim = ["AimPoint", [_target]] call SAEF_EW_fnc_Guidance;
-			_args set [6, _aim];
-		};
-
-		private _from = getPosASL _object;
-		private _arrivalRadius = 3 max (_speed * _step * 1.5);
-
-		if ((_now > _end) || {(_from distance _aim) < _arrivalRadius}) exitWith
-		{
-			[_handle] call CBA_fnc_removePerFrameHandler;
-			[_object, _target, _arguments] call _onArrive;
-		};
-
-		private _direction = _from vectorFromTo _aim;
-		_object setVectorDirAndUp [_direction, ["Up", [_direction]] call SAEF_EW_fnc_Guidance];
-		_object setVelocity (_direction vectorMultiply _speed);
-	}, 0, [_object, _target, _speed, _onArrive, diag_tickTime + _maxTime, diag_tickTime, _aim, _arguments]] call CBA_fnc_addPerFrameHandler;
+	false
 };
 
 /*
