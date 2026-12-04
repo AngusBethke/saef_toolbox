@@ -19,7 +19,8 @@
 		Respawns a group. Each unit gets a Killed and a Deleted event handler on the machine that owns it (this
 		one: the spawner calls this where it spawned the group), so nothing polls while the group lives. When the
 		last unit is gone, this runs again with no group: it waits _evalTime, then re-queues the spawner if
-		_variable is still true.
+		_variable is still true. If the group moves to another machine (a headless client drops, setGroupOwner),
+		Killed would stop firing here, so this machine stands down and the new owner starts watching instead.
 
 	How to Call:
 		[
@@ -59,14 +60,14 @@ if (_living isEqualTo []) exitWith
 	};
 };
 
-// One shared counter (arrays are passed by reference) and what to run when it reaches zero
-private _state = [count _living, [_params, grpNull, _script, _variable, _evalTime, _queueValidation]];
+// One shared state per watch (arrays are passed by reference): [units left, what to run when none are, stood down]
+private _state = [count _living, [_params, grpNull, _script, _variable, _evalTime, _queueValidation], false];
 
 private _onGone = {
 	params ["_unit"];
 
 	private _state = _unit getVariable ["SAEF_AS_Recursive_State", []];
-	if (_state isEqualTo []) exitWith {};
+	if ((_state isEqualTo []) || {_state select 2}) exitWith {};
 
 	// Count each unit once (a killed unit is often deleted later)
 	_unit setVariable ["SAEF_AS_Recursive_State", []];
@@ -78,10 +79,29 @@ private _onGone = {
 	};
 };
 
+// The group moved to another machine: stand down here and let the new owner watch it (once, for the whole group)
+private _onLocalityChange = {
+	params ["_unit", "_isLocal"];
+
+	if (_isLocal) exitWith {};
+
+	private _state = _unit getVariable ["SAEF_AS_Recursive_State", []];
+	if ((_state isEqualTo []) || {_state select 2}) exitWith {};
+
+	_state set [2, true];
+
+	private _requeueArgs = +(_state select 1);
+	_requeueArgs set [1, group _unit];
+
+	// The unit is now local to its new owner, so it addresses that machine
+	_requeueArgs remoteExec ["SAEF_AS_fnc_Recursive", _unit];
+};
+
 {
 	_x setVariable ["SAEF_AS_Recursive_State", _state];
 	_x addEventHandler ["Killed", _onGone];
 	_x addEventHandler ["Deleted", _onGone];
+	_x addEventHandler ["Local", _onLocalityChange];
 } forEach _living;
 
 [_script, 3, ["Watching group [%1] (%2 units) for respawn", _group, count _living]] call RS_fnc_LoggingHelper;
