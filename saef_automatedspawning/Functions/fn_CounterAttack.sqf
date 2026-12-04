@@ -38,20 +38,15 @@ if (toUpper(_type) == "CREATE") exitWith
 		"_marker"
 	];
 	
+	missionNamespace setVariable [(format ["Area_%1_UnderAttack", _marker]), true, true];
+
+	// Patrols linked to this area become hunter killers
+	["ReleasePatrols", [_marker]] call RS_DS_fnc_TaskPatrolV2;
+
 	// Determine our current area tag
-	private
-	[
-		"_areaTags",
-		"_areaTag",
-		"_areaConfigVar",
-		"_areaUnderAttackVar"
-	];
-
-	_areaUnderAttackVar = (format["Area_%1_UnderAttack", _marker]);
-	missionNamespace setVariable [_areaUnderAttackVar, true, true];
-
-	_areaTags = (missionNamespace getVariable ["SAEF_AreaMarkerTags", []]);
-	_areaTag = "";
+	private _areaTags = (missionNamespace getVariable ["SAEF_AreaMarkerTags", []]);
+	private _areaTag = "";
+	private _areaConfigVar = "";
 
 	{
 		_x params
@@ -62,7 +57,7 @@ if (toUpper(_type) == "CREATE") exitWith
 			,["_overrides", []]
 		];
 		
-		if ([toUpper(_tag), toUpper(_marker)] call BIS_fnc_InString) then
+		if ((toUpper _tag) in (toUpper _marker)) then
 		{
 			_areaTag = _tag;
 			_areaConfigVar = _config;
@@ -96,32 +91,15 @@ if (toUpper(_type) == "CREATE") exitWith
 	];
 
 	// Once we have the area tag, we need to locate the closest active areas
-	private
-	[
-		"_activeAreas"
-	];
-
-	_activeAreas = [];
+	private _activeAreas = [];
 
 	// Find active areas
 	{
-		if (([toUpper(_areaTag), toUpper(_x)] call BIS_fnc_InString) && (_marker != _x)) then
+		if (((toUpper _areaTag) in (toUpper _x)) && (_marker != _x)) then
 		{
-			private
-			[
-				"_activeVariable"
-			];
-
-			_activeVariable = (format["Area_%1_Active", _x]);
-			
-			if (missionNamespace getVariable [_activeVariable, false]) then
+			if (missionNamespace getVariable [(format ["Area_%1_Active", _x]), false]) then
 			{
-				private
-				[
-					"_distance"
-				];
-
-				_distance = ((markerPos [_x, true]) distance (markerPos [_marker, true]));
+				private _distance = ((markerPos [_x, true]) distance (markerPos [_marker, true]));
 
 				if ((_distance <= _counterAttackDistance) && (_distance >= 500)) then
 				{
@@ -134,12 +112,7 @@ if (toUpper(_type) == "CREATE") exitWith
 	if (!(_activeAreas isEqualTo [])) then
 	{
 		// Get safe spawn positions
-		private
-		[
-			"_spawnPositions"
-		];
-
-		_spawnPositions = [];
+		private _spawnPositions = [];
 
 		if (_areaAllowedParadrop) then
 		{
@@ -158,23 +131,13 @@ if (toUpper(_type) == "CREATE") exitWith
 		];
 
 		{
-			private
-			[
-				"_timeDelay"
-			];
-
 			// Setup the time delay
-			_timeDelay = ceil (((markerPos [_x, true]) distance (markerPos [_marker, true])) / 10);
+			private _timeDelay = ceil (((markerPos [_x, true]) distance (markerPos [_marker, true])) / 10);
 
 			// Ensure we don't utilise all of the areas
 			if (_forEachIndex < _difficultyCount) then
 			{
-				private
-				[
-					"_executeParams"
-				];
-
-				_executeParams = 
+				private _executeParams = 
 				[
 					_timeDelay, 
 					_x, 
@@ -198,7 +161,7 @@ if (toUpper(_type) == "CREATE") exitWith
 	else
 	{
 		// If we found no active areas, then no counter attack can be staged
-		[_scriptTag, 0, (format["No active areas remaining for tag [%1], no counter attack can be staged.", _areaTag])] call RS_fnc_LoggingHelper;
+		[_scriptTag, 0, ["No active areas remaining for tag [%1], no counter attack can be staged.", _areaTag]] call RS_fnc_LoggingHelper;
 	};
 };
 

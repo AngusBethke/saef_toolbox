@@ -95,55 +95,91 @@ if (toUpper(_type) == "STARTPATROL") exitWith
 	-- HANDLEPATROL --
 	------------------
 
-	Handles the patrol for this group, if their linked area comes under attack, then remove their waypoints and turn them into Hunter Killers
+	Local to the group (spawned): marks the group as a patrol, so a counter-attack on its linked area turns it
+	into hunter killers (ReleasePatrols). If the area is already under attack when the patrol starts, it is
+	released straight away.
 */
 if (toUpper(_type) == "HANDLEPATROL") exitWith
 {
-	// Wait to initialise
-	sleep 5;
-	
 	_params params
 	[
 		"_group"
 	];
 
-	private
-	[
-		"_marker"
-	];
+	_group setVariable ["RS_DS_TaskPatrol_Patrolling", true, true];
 
-	_marker = _group getVariable ["SAEF_AS_Linked_Area", ""];
+	// The spawner links the area once the group is spawned
+	sleep 5;
+
+	private _marker = _group getVariable ["SAEF_AS_Linked_Area", ""];
 
 	// If no linked area is set, we don't need to manage this
 	if (_marker == "") exitWith {};
 
-	[_scriptTag, 3, (format ["[HANDLEPATROL] Handling patrol for group [%1]...", _group])] call RS_fnc_LoggingHelper;
+	[_scriptTag, 3, ["[HANDLEPATROL] Handling patrol for group [%1]...", _group]] call RS_fnc_LoggingHelper;
 
-	private
+	if (missionNamespace getVariable [(format ["Area_%1_UnderAttack", _marker]), false]) then
+	{
+		["ReleasePatrol", [_group]] call RS_DS_fnc_TaskPatrolV2;
+	};
+};
+
+/*
+	--------------------
+	-- RELEASEPATROLS --
+	--------------------
+
+	Server: the area is under attack, so every patrol linked to it becomes a hunter killer, on the machine that
+	owns the group. Called by SAEF_AS_fnc_CounterAttack.
+*/
+if (toUpper(_type) == "RELEASEPATROLS") exitWith
+{
+	_params params
 	[
-		"_counterAttackVar"
+		["_marker", "", [""]]
 	];
 
-	_counterAttackVar = (format["Area_%1_UnderAttack", _marker]);
-
-	waitUntil {
-		sleep 10;
-		((missionNamespace getVariable [_counterAttackVar, false]) || (({alive _x} count (units _group)) == 0))
-	};
-
-	// If there are any units left alive, they should become Hunter Killers
-	if (({alive _x} count (units _group)) > 0) then
+	if (!isServer) exitWith
 	{
-		[_scriptTag, 3, (format ["[HANDLEPATROL] Starting hunter killer for group [%1]...", _group])] call RS_fnc_LoggingHelper;
-
-		// Remove waypoints
-		for "_i" from 0 to ((count (waypoints _group)) - 1) do
-		{
-			deleteWaypoint [_group, _i];
-		};
-
-		[_group, 4000, false, []] spawn RS_DS_fnc_HunterKiller;
+		[_scriptTag, 1, "[RELEASEPATROLS] Must run on the server"] call RS_fnc_LoggingHelper;
 	};
+
+	{
+		["ReleasePatrol", [_x]] remoteExecCall ["RS_DS_fnc_TaskPatrolV2", groupOwner _x];
+	} forEach (allGroups select {
+		(_x getVariable ["RS_DS_TaskPatrol_Patrolling", false]) && {(_x getVariable ["SAEF_AS_Linked_Area", ""]) == _marker}
+	});
+};
+
+/*
+	-------------------
+	-- RELEASEPATROL --
+	-------------------
+
+	Local to the group: drops the patrol route and, if anyone is left alive, turns the group into hunter killers.
+*/
+if (toUpper(_type) == "RELEASEPATROL") exitWith
+{
+	_params params
+	[
+		["_group", grpNull, [grpNull]]
+	];
+
+	if (isNull _group || {!(_group getVariable ["RS_DS_TaskPatrol_Patrolling", false])}) exitWith {};
+
+	_group setVariable ["RS_DS_TaskPatrol_Patrolling", false, true];
+
+	if (({alive _x} count (units _group)) == 0) exitWith {};
+
+	[_scriptTag, 3, ["[RELEASEPATROL] Starting hunter killer for group [%1]...", _group]] call RS_fnc_LoggingHelper;
+
+	// Waypoints re-index when one is deleted, so delete from the last to the first
+	for "_i" from ((count (waypoints _group)) - 1) to 0 step -1 do
+	{
+		deleteWaypoint [_group, _i];
+	};
+
+	[_group, 4000, false, []] spawn RS_DS_fnc_HunterKiller;
 };
 
 /*
