@@ -740,9 +740,10 @@ if (toUpper _type == "WAYPOINTS") exitWith
 				_waypoint setWaypointSpeed "NORMAL";
 			};
 
+			// Waypoint statements run on every machine: only the group's owner broadcasts
 			if (_isFirstWaypoint) then
 			{
-				_waypoint setWaypointStatements ["true", "(vehicle this) setVariable ['SAEF_ASA_INS_HelicopterOnApproach', true, true];"];
+				_waypoint setWaypointStatements ["true", "if (local this) then { (vehicle this) setVariable ['SAEF_ASA_INS_HelicopterOnApproach', true, true]; };"];
 			};
 
 			if (_isLastWaypoint) then
@@ -757,13 +758,13 @@ if (toUpper _type == "WAYPOINTS") exitWith
 				if (_canDeployFastRope) then
 				{
 					_waypoint setWaypointType "MOVE";
-					_waypoint setWaypointStatements ["(vehicle this) getVariable ['SAEF_ASA_INS_FastRopeComplete', false]", "(vehicle this) setVariable ['SAEF_ASA_INS_InsertionComplete', true, true];"];
+					_waypoint setWaypointStatements ["(vehicle this) getVariable ['SAEF_ASA_INS_FastRopeComplete', false]", "if (local this) then { (vehicle this) setVariable ['SAEF_ASA_INS_InsertionComplete', true, true]; };"];
 					_height = 15;
 				}
 				else
 				{
 					_waypoint setWaypointType "TR UNLOAD";
-					_waypoint setWaypointStatements ["(['NoPlayersInVehicle', [(vehicle this)]] call SAEF_ASA_INS_fnc_Helicopter)", "(vehicle this) setVariable ['SAEF_ASA_INS_InsertionComplete', true, true];"];
+					_waypoint setWaypointStatements ["(['NoPlayersInVehicle', [(vehicle this)]] call SAEF_ASA_INS_fnc_Helicopter)", "if (local this) then { (vehicle this) setVariable ['SAEF_ASA_INS_InsertionComplete', true, true]; };"];
 					_height = 1.5;
 				};
 
