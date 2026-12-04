@@ -79,7 +79,7 @@ _side = missionNamespace getVariable [_sideVar, "EMPTY"];
 // Error Handling - If variables are unset we can get this to retry itself, because those can be fixed at runtime
 if (_unitArr isEqualTo []) exitWith
 {
-	[_scriptTag, 1, (format ["No value found in variable [%1] re-queueing in 60 seconds...", _unitVar])] call RS_fnc_LoggingHelper;
+	[_scriptTag, 1, ["No value found in variable [%1] re-queueing in 60 seconds...", _unitVar]] call RS_fnc_LoggingHelper;
 
 	// AI Re-balance
 	["UpdateRemote", [clientOwner, _count]] remoteExecCall ["SAEF_AS_fnc_AiCount", 2, false];
@@ -91,7 +91,7 @@ if (_unitArr isEqualTo []) exitWith
 
 if (toUpper(format ["%1", _side]) == "EMPTY") exitWith
 {
-	[_scriptTag, 1, (format ["No value found in variable [%1] re-queueing in 60 seconds...", _sideVar])] call RS_fnc_LoggingHelper;
+	[_scriptTag, 1, ["No value found in variable [%1] re-queueing in 60 seconds...", _sideVar]] call RS_fnc_LoggingHelper;
 
 	// AI Re-balance
 	["UpdateRemote", [clientOwner, _count]] remoteExecCall ["SAEF_AS_fnc_AiCount", 2, false];
@@ -131,7 +131,7 @@ if (_customPositionTag != "") then
 
 if (_customPositionError) exitWith
 {
-	[_scriptTag, 1, (format ["Custom position requested, but no marker found for tag [%1] re-queueing in 60 seconds...", _customPositionTag])] call RS_fnc_LoggingHelper;
+	[_scriptTag, 1, ["Custom position requested, but no marker found for tag [%1] re-queueing in 60 seconds...", _customPositionTag]] call RS_fnc_LoggingHelper;
 
 	// AI Re-balance
 	["UpdateRemote", [clientOwner, _count]] remoteExecCall ["SAEF_AS_fnc_AiCount", 2, false];
@@ -180,7 +180,7 @@ if (_paraVariable != "") then
 // Error Handling - If variables are unset we can get this to retry itself, because those can be fixed at runtime
 if (_paraError) exitWith
 {
-	[_scriptTag, 1, (format ["No value found in variable [%1] re-queueing in 60 seconds...", _paraVariable])] call RS_fnc_LoggingHelper;
+	[_scriptTag, 1, ["No value found in variable [%1] re-queueing in 60 seconds...", _paraVariable]] call RS_fnc_LoggingHelper;
 
 	// AI Re-balance
 	["UpdateRemote", [clientOwner, _count]] remoteExecCall ["SAEF_AS_fnc_AiCount", 2, false];
@@ -282,7 +282,7 @@ if (_respawnVariable != "") exitWith
 	// Set up our Variable
 	missionNamespace setVariable [_respawnVariable, true, true];
 
-	[_scriptTag, 0, (format["Persisting Hunter Killer squad with variable [%1], toggle to false to end persistence.", _respawnVariable])] call RS_fnc_LoggingHelper;
+	[_scriptTag, 0, ["Persisting Hunter Killer squad with variable [%1], toggle to false to end persistence.", _respawnVariable]] call RS_fnc_LoggingHelper;
 	
 	[_this, _group, "SAEF_AS_fnc_HunterKiller", _respawnVariable, _respawnTime, _queueValidation] spawn SAEF_AS_fnc_Recursive;
 

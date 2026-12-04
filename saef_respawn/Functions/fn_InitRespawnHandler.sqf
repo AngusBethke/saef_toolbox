@@ -13,7 +13,7 @@
 	Description: Initialises what we need initialised for the spectator
 */
 
-["RS Respawn", 0, (format ["Starting up respawn handler ..."])] call RS_fnc_LoggingHelper;
+["RS Respawn", 0, ["Starting up respawn handler ..."]] call RS_fnc_LoggingHelper;
 
 // SP DEBUG
 if (hasInterface && isServer) then

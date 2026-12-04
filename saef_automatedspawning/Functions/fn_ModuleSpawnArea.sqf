@@ -30,7 +30,7 @@ _scriptTag = "SAEF_AS_fnc_ModuleSpawnArea";
 // Debug full parameter logging
 if (missionNamespace getVariable ["SAEF_AutomatedSpawning_ExtendedLogging", false]) then
 {
-	[_scriptTag, 4, (format ["Debug Parameters: %1", _this])] call RS_fnc_LoggingHelper;
+	[_scriptTag, 4, ["Debug Parameters: %1", _this]] call RS_fnc_LoggingHelper;
 };
 
 params
@@ -556,7 +556,7 @@ if (_activated && _active) then
 		}
 		else
 		{
-			[_scriptTag, 2, (format ["Unable to create config for [%1] you will likely encounter errors upon area creation.", _newConfig])] call RS_fnc_LoggingHelper;
+			[_scriptTag, 2, ["Unable to create config for [%1] you will likely encounter errors upon area creation.", _newConfig]] call RS_fnc_LoggingHelper;
 		};
 	}
 	else
@@ -601,7 +601,7 @@ if (_activated && _active) then
 			}
 			else
 			{
-				[_scriptTag, 1, (format ["SAEF_AreaMarkerTags index missing! Unable to create dynamic override %1", _dynamicOverrides])] call RS_fnc_LoggingHelper;
+				[_scriptTag, 1, ["SAEF_AreaMarkerTags index missing! Unable to create dynamic override %1", _dynamicOverrides]] call RS_fnc_LoggingHelper;
 			};
 		};
 	};
@@ -638,7 +638,7 @@ _infoString = _infoString + _tInfoHolder;
 // Hint the message to Zeus
 if (missionNamespace getVariable ["SAEF_AutomatedSpawning_ZeusHint", false]) then
 {
-	[_infoString] remoteExecCall ["SAEF_AS_fnc_CuratorHint", 0, false];
+	[_infoString, true] call SAEF_AS_fnc_CuratorHint;
 };
 
 // We are going to cleanup the module at this point

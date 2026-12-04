@@ -65,11 +65,11 @@ if (toUpper _type == "INSERTION") exitWith
 			if ([_vehicle] call ace_fastroping_fnc_canPrepareFRIES) then
 			{
 				_canDeployFastRope = true;
-				["SAEF Helicopter Insertion", 0, (format ["Equipped vehicle [%1] with FRIES", _vehicle])] call RS_fnc_LoggingHelper;
+				["SAEF Helicopter Insertion", 0, ["Equipped vehicle [%1] with FRIES", _vehicle]] call RS_fnc_LoggingHelper;
 			}
 			else
 			{
-				["SAEF Helicopter Insertion", 2, (format ["Cannot equip vehicle [%1] with FRIES", _vehicle])] call RS_fnc_LoggingHelper;
+				["SAEF Helicopter Insertion", 2, ["Cannot equip vehicle [%1] with FRIES", _vehicle]] call RS_fnc_LoggingHelper;
 			};
 		};
 
@@ -81,7 +81,7 @@ if (toUpper _type == "INSERTION") exitWith
 
 		if ((toUpper _mode == "FASTROPE") && !_canDeployFastRope) then
 		{
-			["SAEF Helicopter Insertion", 2, (format ["Vehicle [%1] can't fast-rope (no FRIES), it will land instead", _vehicle])] call RS_fnc_LoggingHelper;
+			["SAEF Helicopter Insertion", 2, ["Vehicle [%1] can't fast-rope (no FRIES), it will land instead", _vehicle]] call RS_fnc_LoggingHelper;
 		};
 
 		// Crew the vehicle
@@ -115,7 +115,7 @@ if (toUpper _type == "INSERTION") exitWith
 			};
 		} forEach _crew;
 
-		["SAEF Helicopter Insertion", 4, (format ["Crew created for vehicle [%1]", _vehicle])] call RS_fnc_LoggingHelper;
+		["SAEF Helicopter Insertion", 4, ["Crew created for vehicle [%1]", _vehicle]] call RS_fnc_LoggingHelper;
 
 		// Get a non-pilot crew member
 		private
@@ -256,7 +256,7 @@ if (toUpper _type == "ENSUREDOORSAREOPEN") exitWith
 			};
 		} forEach _animationSources;
 
-		["SAEF Helicopter Insertion", 4, (format ["Vehicle [%1] doors: %2", _vehicle, _doors])] call RS_fnc_LoggingHelper;
+		["SAEF Helicopter Insertion", 4, ["Vehicle [%1] doors: %2", _vehicle, _doors]] call RS_fnc_LoggingHelper;
 
 		if (!(_doors isEqualTo [])) then
 		{
@@ -330,7 +330,7 @@ if (toUpper _type == "HANDLEFASTROPE") exitWith
 		_vehicle land "GET OUT";
 		_vehicle landAt _landingPad;
 
-		["SAEF Helicopter Insertion", 4, (format ["Vehicle [%1] ordered to land...", _vehicle])] call RS_fnc_LoggingHelper;
+		["SAEF Helicopter Insertion", 4, ["Vehicle [%1] ordered to land...", _vehicle]] call RS_fnc_LoggingHelper;
 
 		// Wait until the helicopter is below 20m
 		waitUntil {
@@ -344,7 +344,7 @@ if (toUpper _type == "HANDLEFASTROPE") exitWith
 		doStop (driver _vehicle);
 		(driver _vehicle) disableAI "ALL";
 
-		["SAEF Helicopter Insertion", 4, (format ["Vehicle [%1] driver [%2] movement disabled...", _vehicle, (driver _vehicle)])] call RS_fnc_LoggingHelper;
+		["SAEF Helicopter Insertion", 4, ["Vehicle [%1] driver [%2] movement disabled...", _vehicle, (driver _vehicle)]] call RS_fnc_LoggingHelper;
 
 		// Wait until fries can be prepared
 		waitUntil {
@@ -357,12 +357,12 @@ if (toUpper _type == "HANDLEFASTROPE") exitWith
 		// Prepare fries
 		[_vehicle] call ace_fastroping_fnc_prepareFRIES;
 
-		["SAEF Helicopter Insertion", 4, (format ["Vehicle [%1] preparing fries...", _vehicle])] call RS_fnc_LoggingHelper;
+		["SAEF Helicopter Insertion", 4, ["Vehicle [%1] preparing fries...", _vehicle]] call RS_fnc_LoggingHelper;
 
 		// Deploy the ropes
 		[_vehicle, objNull, "ACE_rope36"] call ace_fastroping_fnc_deployRopes;
 
-		["SAEF Helicopter Insertion", 4, (format ["Vehicle [%1] maybe not driver [%2] deploying ropes...", _vehicle, objNull])] call RS_fnc_LoggingHelper;
+		["SAEF Helicopter Insertion", 4, ["Vehicle [%1] maybe not driver [%2] deploying ropes...", _vehicle, objNull]] call RS_fnc_LoggingHelper;
 
 		sleep 5;
 
@@ -397,7 +397,7 @@ if (toUpper _type == "HANDLEFASTROPE") exitWith
 			};
 		} forEach _deployableUnits;
 
-		["SAEF Helicopter Insertion", 4, (format ["Units %1 deployed from vehicle [%2]...", _deployableUnits, _vehicle])] call RS_fnc_LoggingHelper;
+		["SAEF Helicopter Insertion", 4, ["Units %1 deployed from vehicle [%2]...", _deployableUnits, _vehicle]] call RS_fnc_LoggingHelper;
 
 		// Wait until all the units are out of the helicopter
 		waitUntil {
@@ -417,7 +417,7 @@ if (toUpper _type == "HANDLEFASTROPE") exitWith
 		[_vehicle] call ace_fastroping_fnc_cutRopes;
 		_vehicle setVariable ["SAEF_ASA_INS_FastRopeComplete", true, true];
 
-		["SAEF Helicopter Insertion", 4, (format ["Ropes cut, deployment complete for vehicle [%1]...", _vehicle])] call RS_fnc_LoggingHelper;
+		["SAEF Helicopter Insertion", 4, ["Ropes cut, deployment complete for vehicle [%1]...", _vehicle]] call RS_fnc_LoggingHelper;
 	};
 };
 
@@ -458,7 +458,7 @@ if (toUpper _type == "HANDLELANDING") exitWith
 		_vehicle land "GET OUT";
 		_vehicle landAt _landingPad;
 
-		["SAEF Helicopter Insertion", 4, (format ["Vehicle [%1] ordered to land...", _vehicle])] call RS_fnc_LoggingHelper;
+		["SAEF Helicopter Insertion", 4, ["Vehicle [%1] ordered to land...", _vehicle]] call RS_fnc_LoggingHelper;
 
 		// Wait until everyone is out
 		waitUntil {
@@ -665,7 +665,7 @@ if (toUpper _type == "WAYPOINTS") exitWith
 
 		if (isNil _waypointObjectString) exitWith
 		{
-			["SAEF Helicopter Insertion", 1, (format ["Object [%1] does not exist! Cannot generate waypoints!", _waypointObjectString])] call RS_fnc_LoggingHelper;
+			["SAEF Helicopter Insertion", 1, ["Object [%1] does not exist! Cannot generate waypoints!", _waypointObjectString]] call RS_fnc_LoggingHelper;
 		};
 
 		private
@@ -740,9 +740,10 @@ if (toUpper _type == "WAYPOINTS") exitWith
 				_waypoint setWaypointSpeed "NORMAL";
 			};
 
+			// Waypoint statements run on every machine: only the group's owner broadcasts
 			if (_isFirstWaypoint) then
 			{
-				_waypoint setWaypointStatements ["true", "(vehicle this) setVariable ['SAEF_ASA_INS_HelicopterOnApproach', true, true];"];
+				_waypoint setWaypointStatements ["true", "if (local this) then { (vehicle this) setVariable ['SAEF_ASA_INS_HelicopterOnApproach', true, true]; };"];
 			};
 
 			if (_isLastWaypoint) then
@@ -757,13 +758,13 @@ if (toUpper _type == "WAYPOINTS") exitWith
 				if (_canDeployFastRope) then
 				{
 					_waypoint setWaypointType "MOVE";
-					_waypoint setWaypointStatements ["(vehicle this) getVariable ['SAEF_ASA_INS_FastRopeComplete', false]", "(vehicle this) setVariable ['SAEF_ASA_INS_InsertionComplete', true, true];"];
+					_waypoint setWaypointStatements ["(vehicle this) getVariable ['SAEF_ASA_INS_FastRopeComplete', false]", "if (local this) then { (vehicle this) setVariable ['SAEF_ASA_INS_InsertionComplete', true, true]; };"];
 					_height = 15;
 				}
 				else
 				{
 					_waypoint setWaypointType "TR UNLOAD";
-					_waypoint setWaypointStatements ["(['NoPlayersInVehicle', [(vehicle this)]] call SAEF_ASA_INS_fnc_Helicopter)", "(vehicle this) setVariable ['SAEF_ASA_INS_InsertionComplete', true, true];"];
+					_waypoint setWaypointStatements ["(['NoPlayersInVehicle', [(vehicle this)]] call SAEF_ASA_INS_fnc_Helicopter)", "if (local this) then { (vehicle this) setVariable ['SAEF_ASA_INS_InsertionComplete', true, true]; };"];
 					_height = 1.5;
 				};
 
@@ -853,4 +854,4 @@ if (toUpper _type == "WAYPOINTS") exitWith
 	};
 };
 
-[_scriptTag, 2, format ["Unrecognised type [%1], nothing is being executed!", _type]] call RS_fnc_LoggingHelper;
+[_scriptTag, 2, ["Unrecognised type [%1], nothing is being executed!", _type]] call RS_fnc_LoggingHelper;

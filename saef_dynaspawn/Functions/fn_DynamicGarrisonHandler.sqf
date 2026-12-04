@@ -22,7 +22,7 @@
 
 if (missionNamespace getVariable ["SAEF_DynaSpawn_ExtendedLogging", false]) then
 {
-	["DynaSpawn", 4, (format ["[DynamicGarrisonHandler] <IN> | Parameters: %1", _this])] call RS_fnc_LoggingHelper;
+	["DynaSpawn", 4, ["[DynamicGarrisonHandler] <IN> | Parameters: %1", _this]] call RS_fnc_LoggingHelper;
 };
 
 params
@@ -53,5 +53,5 @@ if (({alive _x} count units _group) > 0) then
 
 if (missionNamespace getVariable ["SAEF_DynaSpawn_ExtendedLogging", false]) then
 {
-	["DynaSpawn", 4, (format ["[DynamicGarrisonHandler] <OUT> | Parameters: %1", _this])] call RS_fnc_LoggingHelper;
+	["DynaSpawn", 4, ["[DynamicGarrisonHandler] <OUT> | Parameters: %1", _this]] call RS_fnc_LoggingHelper;
 };

@@ -45,7 +45,7 @@ private
 _location = nearestLocation [_locationPos, ""];
 
 _script = "RS Civilian Presence";
-[_script, 4, (format ["Starting wait for Player: %1", (text _location)])] call RS_fnc_LoggingHelper;
+[_script, 4, ["Starting wait for Player: %1", (text _location)]] call RS_fnc_LoggingHelper;
 
 // Get All Locations on Map
 _locations = [] call RS_LC_fnc_ListLocations;
@@ -97,11 +97,11 @@ waitUntil {
 		
 		if (_tooClose) then
 		{
-			[_script, 2, (format ["Polling | Players too close to conduct spawning: %1", (text _location)])] call RS_fnc_LoggingHelper;
+			[_script, 2, ["Polling | Players too close to conduct spawning: %1", (text _location)]] call RS_fnc_LoggingHelper;
 		}
 		else
 		{
-			[_script, 4, (format ["Polling | Waiting for Player: %1", (text _location)])] call RS_fnc_LoggingHelper;
+			[_script, 4, ["Polling | Waiting for Player: %1", (text _location)]] call RS_fnc_LoggingHelper;
 		};
 	};
 	_j = _j + 1;
@@ -110,7 +110,7 @@ waitUntil {
 	_valid
 };
 
-[_script, 4, (format ["Wait for Player Finished: %1", (text _location)])] call RS_fnc_LoggingHelper;
+[_script, 4, ["Wait for Player Finished: %1", (text _location)]] call RS_fnc_LoggingHelper;
 
 // Execute the spawn presence module now
 [_location, _debug, _createdCode, _deletedCode, _useAgents, _usePanicMode, _whiteList, _unitTypes, _locations] spawn RS_CP_fnc_SpawnPresenceModule;

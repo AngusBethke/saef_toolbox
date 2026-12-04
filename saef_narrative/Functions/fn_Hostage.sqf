@@ -46,7 +46,7 @@ if (toUpper(_type) == "INIT") exitWith
 	if (!isServer) exitWith 
 	{
 		// Log a warning
-		["SAEF_NF_fnc_Hostage", 2, (format ["Type [%1] may only be executed by the server!", _type])] call RS_fnc_LoggingHelper;
+		["SAEF_NF_fnc_Hostage", 2, ["Type [%1] may only be executed by the server!", _type]] call RS_fnc_LoggingHelper;
 	};
 
 	_params params
@@ -118,7 +118,7 @@ if (toUpper(_type) == "HANDLE") exitWith
 	if (!isServer) exitWith 
 	{
 		// Log a warning
-		["SAEF_NF_fnc_Hostage", 2, (format ["Type [%1] may only be executed by the server!", _type])] call RS_fnc_LoggingHelper;
+		["SAEF_NF_fnc_Hostage", 2, ["Type [%1] may only be executed by the server!", _type]] call RS_fnc_LoggingHelper;
 	};
 
 	if (!canSuspend) exitWith
@@ -155,7 +155,7 @@ if (toUpper(_type) == "HANDLE") exitWith
 	{
 		if (isNil _x) exitWith
 		{
-			["SAEF_NF_fnc_Hostage", 1, (format ["Vehicle [%1] no longer exists!", _x])] call RS_fnc_LoggingHelper;
+			["SAEF_NF_fnc_Hostage", 1, ["Vehicle [%1] no longer exists!", _x]] call RS_fnc_LoggingHelper;
 		};
 
 		private
@@ -178,7 +178,7 @@ if (toUpper(_type) == "HANDLEHOSTAGE") exitWith
 	if (!isServer) exitWith 
 	{
 		// Log a warning
-		["SAEF_NF_fnc_Hostage", 2, (format ["Type [%1] may only be executed by the server!", _type])] call RS_fnc_LoggingHelper;
+		["SAEF_NF_fnc_Hostage", 2, ["Type [%1] may only be executed by the server!", _type]] call RS_fnc_LoggingHelper;
 	};
 
 	if (!canSuspend) exitWith
@@ -259,7 +259,7 @@ if (toUpper(_type) == "ACEACTION") exitWith
 	if (!hasInterface) exitWith 
 	{
 		// Log a warning
-		["SAEF_NF_fnc_Hostage", 2, (format ["Type [%1] may only be executed by a player!", _type])] call RS_fnc_LoggingHelper;
+		["SAEF_NF_fnc_Hostage", 2, ["Type [%1] may only be executed by a player!", _type]] call RS_fnc_LoggingHelper;
 	};
 
 	_params params
@@ -269,7 +269,7 @@ if (toUpper(_type) == "ACEACTION") exitWith
 
 	if (isNil _unitString) exitWith
 	{
-		["SAEF_NF_fnc_Hostage", 1, (format ["Unit [%1] no longer exists!", _unitString])] call RS_fnc_LoggingHelper;
+		["SAEF_NF_fnc_Hostage", 1, ["Unit [%1] no longer exists!", _unitString]] call RS_fnc_LoggingHelper;
 	};
 
 	private
@@ -332,7 +332,7 @@ if (toUpper(_type) == "SETVARIABLES") exitWith
 	if (!isServer) exitWith 
 	{
 		// Log a warning
-		["SAEF_NF_fnc_Hostage", 2, (format ["Type [%1] may only be executed by the server!", _type])] call RS_fnc_LoggingHelper;
+		["SAEF_NF_fnc_Hostage", 2, ["Type [%1] may only be executed by the server!", _type]] call RS_fnc_LoggingHelper;
 	};
 
 	missionNamespace setVariable [_scopedVariablePointer, _params, true];
@@ -365,4 +365,4 @@ if (toUpper(_type) == "GETINTELVARIABLE") exitWith
 	_intelVariable
 };
 
-["SAEF_NF_fnc_Hostage", 1, (format ["Unrecognized type [%1] no execution occurred!", _type])] call RS_fnc_LoggingHelper;
+["SAEF_NF_fnc_Hostage", 1, ["Unrecognized type [%1] no execution occurred!", _type]] call RS_fnc_LoggingHelper;

@@ -39,7 +39,7 @@ if (_whiteList != "") then
 
 if (!(_whiteListedLocations isEqualTo [])) then
 {
-	["RS Civilian Presence", 3, (format ["Starting Location Whitelist..."])] call RS_fnc_LoggingHelper;
+	["RS Civilian Presence", 3, ["Starting Location Whitelist..."]] call RS_fnc_LoggingHelper;
 	
 	{
 		private
@@ -62,7 +62,7 @@ if (!(_whiteListedLocations isEqualTo [])) then
 			{
 				_newLocation = nearestLocation [_pos, ""];
 				_newLocations pushBack _newLocation;
-				["RS Civilian Presence", 3, (format ["White Listing Location %1 at position %2", (text _loc), _pos])] call RS_fnc_LoggingHelper;
+				["RS Civilian Presence", 3, ["White Listing Location %1 at position %2", (text _loc), _pos]] call RS_fnc_LoggingHelper;
 			};
 		} forEach _whiteListedLocations;
 		
@@ -70,7 +70,7 @@ if (!(_whiteListedLocations isEqualTo [])) then
 }
 else
 {
-	["RS Civilian Presence", 2, (format ["No whitelisted locations found!"])] call RS_fnc_LoggingHelper;
+	["RS Civilian Presence", 2, ["No whitelisted locations found!"]] call RS_fnc_LoggingHelper;
 };
 
 // Return: Array

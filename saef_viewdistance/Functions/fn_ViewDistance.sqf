@@ -113,7 +113,7 @@ if (toUpper _type == "INIT") exitWith
 	// Target 0 includes the server, so a hosted host starts too; Start exits on machines without a player
 	["Start", _settings] remoteExecCall ["SAEF_VD_fnc_ViewDistance", 0, "SAEF_VD_Start"];
 
-	[_scriptTag, 0, format ["Server view distance [%1], client settings %2", _serverViewDistance, _settings]]
+	[_scriptTag, 0, ["Server view distance [%1], client settings %2", _serverViewDistance, _settings]]
 		call RS_fnc_LoggingHelper;
 };
 
@@ -159,13 +159,13 @@ if (toUpper _type == "START") exitWith
 
 	if (missionNamespace getVariable ["SAEF_VD_Running", false]) exitWith
 	{
-		[_scriptTag, 0, format ["Settings updated: %1", _settings]] call RS_fnc_LoggingHelper;
+		[_scriptTag, 0, ["Settings updated: %1", _settings]] call RS_fnc_LoggingHelper;
 	};
 
 	missionNamespace setVariable ["SAEF_VD_Running", true];
 	["Sample"] spawn SAEF_VD_fnc_ViewDistance;
 
-	[_scriptTag, 0, format ["Started with settings: %1", _settings]] call RS_fnc_LoggingHelper;
+	[_scriptTag, 0, ["Started with settings: %1", _settings]] call RS_fnc_LoggingHelper;
 };
 
 /*
@@ -402,4 +402,4 @@ if (toUpper _type == "GETENABLED") exitWith
 	missionNamespace getVariable ["SAEF_VD_Enabled", true]
 };
 
-[_scriptTag, 2, format ["Unrecognised type [%1], nothing is being executed!", _type]] call RS_fnc_LoggingHelper;
+[_scriptTag, 2, ["Unrecognised type [%1], nothing is being executed!", _type]] call RS_fnc_LoggingHelper;

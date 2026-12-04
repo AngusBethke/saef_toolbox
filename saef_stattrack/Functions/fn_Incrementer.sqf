@@ -8,6 +8,7 @@
 	@param string _variable
 	@param string _value
 	@param ?bool _pureValue
+	@param ?bool _broadcast Also send the new value to every machine (default false: the stats live on the server)
 
 **/
 
@@ -22,6 +23,7 @@ params
 	"_variable",
 	"_value",
 	["_pureValue", false]
+	,["_broadcast", false]
 ];
 
 private
@@ -34,11 +36,11 @@ if (_pureValue) then
 {
 	_retrievedVariable = missionNamespace getVariable [_variable, 0];
 	_retrievedVariable = _retrievedVariable + _value;
-	missionNamespace setVariable [_variable, _retrievedVariable, true];
+	missionNamespace setVariable [_variable, _retrievedVariable, _broadcast];
 }
 else
 {
 	_retrievedVariable = missionNamespace getVariable [_variable, []];
 	_retrievedVariable pushBack _value;
-	missionNamespace setVariable [_variable, _retrievedVariable, true];
+	missionNamespace setVariable [_variable, _retrievedVariable, _broadcast];
 };

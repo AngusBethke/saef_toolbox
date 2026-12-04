@@ -10,8 +10,11 @@ code can be read and enhanced by a mission maker other than its original author.
 
 ## Scope
 
-- Apply these rules to the code you write or change. Flag problems in surrounding code (much of it
-  is years old) instead of rewriting it, unless cleaning it up is the task.
+- Apply these rules to the code you write or change.
+- Leave it better than you found it. When you change a function or method, also fix the
+  convention sweeps (below) in that function or method, in the same PR. Don't bulk-rewrite files you
+  had no other reason to touch. Flag bigger problems in surrounding code (much of it is years old)
+  instead of rewriting them, unless cleaning them up is the task.
 - When two rules conflict, readability for the next mission maker wins.
 - When a rule here conflicts with how Arma or CBA works, the engine wins.
 
@@ -50,6 +53,8 @@ code can be read and enhanced by a mission maker other than its original author.
 - No `#include` in `.sqf` files. Register functions through `CfgFunctions` instead.
 - `call` when the caller is scheduled or the code is quick; `spawn` when the code `sleep`s,
   `waitUntil`s, or must not block an unscheduled caller (event handlers, triggers).
+  Spawning a function and waiting on its handle (`waitUntil { sleep 0.1; scriptDone _h }`) from
+  scheduled code is an accepted house pattern where the result isn't needed at once; don't flag it.
 - Know where code runs. Check `isServer`, `hasInterface` and `local` at the top of anything that
   must run on one machine; use `remoteExec`/`remoteExecCall` with the narrowest target.
 - Broadcast deliberately: `setVariable [..., true]` and `publicVariable` send to every machine and
@@ -59,7 +64,9 @@ code can be read and enhanced by a mission maker other than its original author.
 - `remoteExec` JIP: key a per-object call to its object (`remoteExec [..., 0, _object]`), not `true`,
   so the JIP entry is dropped when the object is deleted. An object holds one JIP entry, so several
   calls for one object become one method that does them all.
-- Log through `RS_fnc_LoggingHelper` with the function name, not bare `diag_log`.
+- Log through `RS_fnc_LoggingHelper` with the function name, not bare `diag_log`. Pass the message as a
+  format array (`[_scriptTag, 4, ["Spawned %1 at %2", _group, _pos]]`), not `format [...]`: the
+  helper formats it only when the level is logged.
 - Positions: always use `getPosASL` / `setPosASL`. Use `getPosATL` / `setPosATL` only where the
   height above the terrain is the point (HALO and paradrop altitudes, placing something on the
   ground). Never use `getPos` / `setPos`: they are slower and measure height above whatever surface
@@ -67,6 +74,58 @@ code can be read and enhanced by a mission maker other than its original author.
 - Strings: use `in` or `find` (with `toLower` on both sides for a case-insensitive match), not
   `BIS_fnc_inString`.
 - Types: use `isEqualType` (or the type list in `params`), not `typeName` comparisons.
+- Prefer events and timers to polling. No `onEachFrame`/`EachFrame` handlers for game logic: use a
+  CBA per-frame handler with a delay (a timer), or an event. Before writing a `waitUntil` loop that
+  watches for a death or an empty group, use a mission event handler (`EntityKilled`,
+  `GroupDeleted`) or a unit `Killed` handler. Polling is fine when the condition has no event (a
+  player coming within a radius).
+- Shared counters change on the server, never read-add-broadcast from a client: two clients at once
+  lose an update. Clients `remoteExecCall` the server, which owns the value.
+- `remoteExec` a function or command by name. Never `remoteExec ["call", ...]` or
+  `remoteExec ["execVM", ...]` with code or a path.
+- Don't `remoteExec` a command that takes global arguments (`deleteVehicle`, `setDir` on most
+  objects): run it where you are. Do `remoteExec` one that takes local arguments (`lockCargo`,
+  `setCaptive`, `allowDamage`) to the owner.
+
+### SQF gotchas
+
+Each of these has caused a bug in the toolbox:
+
+- `createTrigger` makes a global trigger by default, so every client evaluates it. Pass `false`
+  (`createTrigger ["EmptyDetector", _pos, false]`) for server logic.
+- `deleteWaypoint` re-indexes the rest: delete from the last waypoint to the first.
+- Waypoint statements (`setWaypointStatements`) run on every machine. Guard broadcasts and side
+  effects with `if (local this) then {...}`.
+- `getRelDir` is relative to the object's facing; `getDir` with a target gives a bearing. Compare
+  bearings with a wrapped difference, `((_a - _b + 540) mod 360) - 180`, and average them as vectors
+  (`[sin _dir, cos _dir]`), so 350 and 10 average to 0, not 180. Keep headings in degrees at the
+  edges of the code; convert to vectors only for the maths.
+- A `waitUntil` needs a way out: `createUnit` returns the unit (or `objNull`) at once, so
+  `waitUntil { !isNull _unit }` hangs forever when it fails. Check and exit instead, or add a timeout.
+- A flag written on one namespace and read on another is always its default. Use one owner (a
+  `Get`/`Set` method) for each variable.
+- ACE medical state is in hashmaps now: `ace_medical_openWounds` is keyed by body part, each value a
+  list of `[classID, amountOf, bleeding, damage]`. Check the ACE source
+  (https://github.com/acemod/ACE3) before reading ACE variables.
+
+### Convention sweeps (leave it better)
+
+Mechanical fixes to make in any function or method you change. Each is safe on its own:
+
+| Old | New |
+| --- | --- |
+| `BIS_fnc_inString` | `toLower _needle in toLower _haystack` (or `find`) |
+| `getPos` / `setPos` | `getPosASL` / `setPosASL` (ATL where height above ground is the point) |
+| `private ["_a", "_b"];` | `private _a = ...;` where first assigned |
+| `typeName _x == "ARRAY"` | `_x isEqualType []` |
+| `_this select 0` | `params [...]` |
+| `format` inside a log call | the format array |
+| `BIS_fnc_buildingPositions` | `_building buildingPos -1` |
+| `BIS_fnc_compatibleMagazines` | `compatibleMagazines _weapon` (cache per weapon in a loop) |
+| `BIS_fnc_endMissionServer` | `["end1"] remoteExecCall ["BIS_fnc_endMission", 0, true]` |
+| `acex_*` variables | delete (ACEX is not in the modsets) |
+| `setVariable [_n, _v, true]` read only locally | drop the `true` |
+| undeclared `_local` | `private _local` |
 
 ## Names rules
 

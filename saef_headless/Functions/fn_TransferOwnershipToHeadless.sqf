@@ -41,7 +41,7 @@ if (_headlessPresent) then
 			
 			if !(_transfered) then
 			{
-				["TransferOwnershipToHeadless", 1, (format ["Failed to transfer object %1 to the Headless client", _object])] call RS_fnc_LoggingHelper;
+				["TransferOwnershipToHeadless", 1, ["Failed to transfer object %1 to the Headless client", _object]] call RS_fnc_LoggingHelper;
 			};
 		};
 	} forEach _objects;

@@ -172,7 +172,7 @@ if (toUpper(_type) == "DEBUG_LOG_VARIABLES") exitWith
 	{
 		if ([_variableKey, _x] call BIS_fnc_inString) then
 		{
-			["SAEF_SPTR_fnc_Handler", 0, (format ["%1 variable: [%2, %3]", _variableKey, _x, (player getVariable _x)])] call RS_fnc_LoggingHelper;
+			["SAEF_SPTR_fnc_Handler", 0, ["%1 variable: [%2, %3]", _variableKey, _x, (player getVariable _x)]] call RS_fnc_LoggingHelper;
 		};
 	} forEach (allVariables player);
 };
@@ -205,4 +205,4 @@ if (toUpper(_type) == "GETSPECTATORS") exitWith
 };
 
 // Log warning if type is not recognised
-["SAEF_SPTR_fnc_Handler", 2, (format ["Unrecognised type [%1], nothing is being executed!", _type])] call RS_fnc_LoggingHelper;
+["SAEF_SPTR_fnc_Handler", 2, ["Unrecognised type [%1], nothing is being executed!", _type]] call RS_fnc_LoggingHelper;

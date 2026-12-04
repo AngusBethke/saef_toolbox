@@ -26,7 +26,7 @@ private
 _scriptTag = "RS_fnc_ModuleRespawn";
 
 // Debug full parameter logging
-[_scriptTag, 4, (format ["Debug Parameters: %1", _this])] call RS_fnc_LoggingHelper;
+[_scriptTag, 4, ["Debug Parameters: %1", _this]] call RS_fnc_LoggingHelper;
 
 params
 [
