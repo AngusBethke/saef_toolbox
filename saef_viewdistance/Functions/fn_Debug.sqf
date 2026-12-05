@@ -26,8 +26,8 @@
 		Green		Eye-level enclosure ray that reached its full range (150 m) without a hit
 		Red			Eye-level enclosure ray, drawn up to what it hit
 		Yellow		Overhead ray that found a roof (grey: open sky)
-		Cyan		High-ground ray to a point that counts as open
-		Orange		High-ground ray to a point hidden by terrain, or one that skims the ground on the way
+		Cyan		Look ray to the farthest point the player can see over open country
+		Orange		Look ray along which no point beyond the base view distance can be seen
 
 	Methods:
 		SetEnabled	Turns the debug view on or off
@@ -170,7 +170,8 @@ if (toUpper _type == "SHOW") exitWith
 		format ["Height above surface: %1 m (%2)", "Height" call _value, ["on the ground", "airborne"] select (("Airborne" call _value) isEqualTo true)],
 		format ["Longest clear line: %1 m of %2 m", "OpenDistance" call _value, "EnclosureRange" call _value],
 		format ["Roof overhead: %1", "Sheltered" call _value],
-		format ["High ground: %1 m (%2 of 3 look rays open)", "Overlook" call _value, "OverlookOpen" call _value],
+		format ["High ground: %1 m (look rays left / ahead / right: %2)", "Overlook" call _value, "OverlookRays" call _value],
+		format ["High ground check took %1 ms", "OverlookTime" call _value],
 		"",
 		format ["Target terrain / objects: %1 / %2 m", "TargetTerrain" call _value, "TargetObject" call _value],
 		format ["Target haze and dust: %1", "TargetAtmosphere" call _value],

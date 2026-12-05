@@ -348,10 +348,16 @@ if (toUpper _type == "GETGROUNDTARGET") exitWith
 	private _objectTarget = _baseObject;
 	if (_settings get "Sightlines") then
 	{
+		private _startedAt = diag_tickTime;
 		private _lookBearing = ["GetLookBearing"] call SAEF_VD_fnc_Sightline;
 		private _overlook = ["GetOverlookDistance", [_eye, _baseObject, _settings get "MaxObject", _lookBearing]]
 			call SAEF_VD_fnc_Sightline;
 		_objectTarget = _objectTarget max _overlook;
+
+		if (["GetEnabled"] call SAEF_VD_fnc_Debug) then
+		{
+			["SetValue", ["OverlookTime", (round ((diag_tickTime - _startedAt) * 10000)) / 10]] call SAEF_VD_fnc_Debug;
+		};
 	};
 
 	[_objectTarget, false]

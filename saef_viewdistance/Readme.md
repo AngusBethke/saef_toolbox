@@ -10,10 +10,12 @@ changing. Everything after start-up is local: nothing is broadcast.
 - **Aircraft, parachutes, UAVs, free fall:** object view distance follows height above the ground or sea,
   from the player view distance at the surface to the aircraft view distance at the fixed ceiling.
 - **High ground** (*High Ground Sightlines*): three rays go out where the player is looking (straight ahead
-  and 30 degrees either side). When at least two of them overlook open country, the view distance rises to how
-  far they can see (1, 2 or 4 km, capped at the aircraft value). Only the view ahead counts, so running
-  down a hill keeps the distance up even though the slope behind blocks the view. Turning round changes it
-  at the next sample.
+  and 30 degrees either side). Each ray is checked every 250 m from the aircraft view distance inwards, and
+  its sight distance is the farthest point the player can see: nothing in the way, and the sight line passes
+  well above the ground somewhere (20 m at 2 km), so a far hillside counts even when the valley before it is
+  hidden, and a flat plain doesn't. The view distance rises to the middle of the three sight distances
+  (capped at the aircraft value). Only the view ahead counts, so running down a hill keeps the distance up,
+  and turning more than 25 degrees starts a new sample straight away.
 - **Towns, forest, indoors** (*Enclosed Areas*): when buildings or trees close a player in within 150 m in
   every direction, object view distance drops towards 500 m. The longest clear line decides, so a long
   street or a gap towards open ground keeps the distance up.
@@ -62,11 +64,12 @@ measured values, the targets and the current view distance.
 | Green | Eye-level ray that reached 150 m without a hit |
 | Red | Eye-level ray, drawn up to what it hit |
 | Yellow / grey | Overhead ray: roof found / open sky (only cast when enclosed) |
-| Cyan (thick) | Look ray to a point that counts as open |
-| Orange (thick) | Look ray to a point hidden by terrain, or one that skims the ground on the way (a flat plain) |
+| Cyan (thick) | Look ray to the farthest point the player can see over open country |
+| Orange (thick) | Look ray along which nothing beyond the player view distance can be seen |
 
 The thin eye-level rays go all round the player on purpose: anyone behind you can still see you. The three thick look
-rays are drawn at the distance that decided (4, 2 or 1 km), or at the shortest one tried when none did.
+rays end at the farthest point seen. The hint also shows each ray's sight distance and how long the
+high-ground check took (a rough figure: the scheduler can pause the script mid-check).
 Turning more than 25 degrees starts a new sample straight away.
 
 The eye-level rays are only cast with *Enclosed Areas* on, and the high-ground rays only when the player
