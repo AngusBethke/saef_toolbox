@@ -10,12 +10,13 @@ changing. Everything after start-up is local: nothing is broadcast.
 - **Aircraft, parachutes, UAVs, free fall:** object view distance follows height above the ground or sea,
   from the player view distance at the surface to the aircraft view distance at the fixed ceiling.
 - **High ground** (*High Ground Sightlines*): three rays go out where the player is looking (straight ahead
-  and 30 degrees either side). Each ray is checked every 250 m from the aircraft view distance inwards, and
-  its sight distance is the farthest point the player can see: nothing in the way, and the sight line passes
-  well above the ground somewhere (20 m at 2 km), so a far hillside counts even when the valley before it is
-  hidden, and a flat plain doesn't. The view distance rises to the middle of the three sight distances
-  (capped at the aircraft value). Only the view ahead counts, so running down a hill keeps the distance up,
-  and turning more than 25 degrees starts a new sample straight away.
+  and 30 degrees either side). Each aims sight lines at the ground 30%, 50%, 70% and 100% of the aircraft view
+  distance out (1.5 to 5 km at 5000 m), carried a quarter further, and `terrainIntersectAtASL` gives where
+  each first meets the terrain: ground the player can see. A ray's sight distance is the farthest of those
+  whose sight line passes well above the ground somewhere (20 m at 2 km), so a far hillside counts even when
+  the valley before it is hidden, and a flat plain doesn't. The view distance rises to the middle of the three
+  sight distances (capped at the aircraft value). Only the view ahead counts, so running down a hill keeps the
+  distance up, and turning more than 25 degrees starts a new sample straight away.
 - **Towns, forest, indoors** (*Enclosed Areas*): when buildings or trees close a player in within 150 m in
   every direction, object view distance drops towards 500 m. The longest clear line decides, so a long
   street or a gap towards open ground keeps the distance up.

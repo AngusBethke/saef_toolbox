@@ -55,10 +55,17 @@ private _shelterHeight = 15;
 // High-ground probe: three rays where the player is looking (straight ahead and this many degrees either side)
 private _overlookSpread = 30;
 
-// High-ground probe: each ray is checked at points this far apart (m), from the maximum view distance inwards
-private _overlookStep = 250;
+// High-ground probe: each look ray aims sight lines at the ground at these shares of the maximum view distance
+// (1.5, 2.5, 3.5 and 5 km for 5000 m), and carries each line this much further, so it lands on whatever
+// terrain is actually in view along it
+private _overlookAimShares = [0.3, 0.5, 0.7, 1];
+private _overlookReach = 1.25;
 
-// High-ground probe: somewhere along it, the sight line to a point must pass at least this many metres above the ground
+// High-ground probe: sight lines never dip below this height (m ASL): terrainIntersectAtASL reports a hit for
+// any point below sea level, so a line out over the sea is cut short at the surface instead
+private _overlookSeaFloor = 0.5;
+
+// High-ground probe: somewhere along it, the sight line to a visible point must pass at least this many metres above the ground
 // per metre of distance (1 m per 100 m: 20 m at 2 km). Looking down a valley or across it at the far hills
 // passes high over the ground; looking across a flat plain skims it, so plains don't count as wide sightlines
 private _overlookGradient = 0.01;
@@ -191,12 +198,13 @@ if (toUpper _type == "GETLOOKBEARING") exitWith
 	-- GET OVERLOOK DISTANCE --
 	---------------------------
 
-	Returns how far (m) the player can see over open country where they are looking. Three rays go out along
-	the look bearing (ahead and either side). Each is checked at points every overlook step, from the maximum
-	view distance inwards, and its sight distance is the farthest point that is visible: nothing in the way,
-	and the sight line passes high over the ground somewhere (by the overlook gradient), so a far hillside counts
-	even when the valley before it is hidden, and a flat plain doesn't. The result is the middle of the three
-	sight distances, so one ray through a gap doesn't decide it alone. Never below the base or above the maximum.
+	Returns how far (m) the player can see over open country where they are looking. Three look rays go out
+	along the look bearing (ahead and either side). Each aims a few sight lines at the ground further and
+	further out; terrainIntersectAtASL gives where each line first meets the terrain, which is ground the player
+	can see. A line that meets nothing sees past its end. A ray's sight distance is the farthest of these that
+	also passes high over the ground somewhere (by the overlook gradient), so a far hillside counts and a flat
+	plain doesn't. The result is the middle of the three sight distances, so one ray through a gap doesn't
+	decide it alone. Never below the base or above the maximum.
 */
 if (toUpper _type == "GETOVERLOOKDISTANCE") exitWith
 {
@@ -208,16 +216,10 @@ if (toUpper _type == "GETOVERLOOKDISTANCE") exitWith
 		["_lookBearing", 0, [0]]
 	];
 
-	// terrainIntersectASL always reports a hit when either end is below sea level
-	if ((_eye select 2) <= 0) exitWith { _baseViewDistance };
+	// Terrain intersection always reports a hit when the eye is below sea level
+	if ((_eye select 2) <= _overlookSeaFloor) exitWith { _baseViewDistance };
 
-	// Points beyond the base only: anything nearer can't raise the view distance
-	private _distances = [];
-	for "_distance" from _maxViewDistance to (_baseViewDistance + 1) step -_overlookStep do
-	{
-		_distances pushBack _distance;
-	};
-
+	private _aimDistances = (_overlookAimShares apply { _x * _maxViewDistance }) select { _x > _baseViewDistance };
 	private _debug = ["GetEnabled"] call SAEF_VD_fnc_Debug;
 	private _sightDistances = [];
 	{
@@ -225,28 +227,47 @@ if (toUpper _type == "GETOVERLOOKDISTANCE") exitWith
 		private _sightDistance = _baseViewDistance;
 		private _sightPoint = [];
 
-		// Farthest first, so the first visible point is the answer
 		{
-			private _distance = _x;
-			private _point = _eye vectorAdd [_distance * (sin _bearing), _distance * (cos _bearing), 0];
-			_point set [2, ((getTerrainHeightASL _point) max 0) + _overlookTargetHeight];
+			// Aim at a point just above the ground, then carry the line on past it
+			private _aim = _eye vectorAdd [_x * (sin _bearing), _x * (cos _bearing), 0];
+			_aim set [2, ((getTerrainHeightASL _aim) max 0) + _overlookTargetHeight];
 
-			// Cheap clearance check first; the terrain line check is the expensive one
-			private _sightLine = _point vectorDiff _eye;
-			private _clearance = 0;
+			private _direction = _aim vectorDiff _eye;
+			private _reach = _overlookReach;
+			private _drop = (_eye select 2) - (_aim select 2);
+			if (_drop > 0) then
 			{
-				private _between = _eye vectorAdd (_sightLine vectorMultiply _x);
-				_clearance = _clearance max ((_between select 2) - ((getTerrainHeightASL _between) max 0));
-			} forEach _overlookClearancePoints;
-
-			if ((_clearance >= (_distance * _overlookGradient)) && { !(terrainIntersectASL [_eye, _point]) }) exitWith
-			{
-				_sightDistance = _distance;
-				_sightPoint = _point;
+				_reach = _reach min (((_eye select 2) - _overlookSeaFloor) / _drop);
 			};
-		} forEach _distances;
+			private _end = _eye vectorAdd (_direction vectorMultiply _reach);
 
-		_sightDistances pushBack _sightDistance;
+			// The first terrain the line meets is ground the player can see; no hit sees past the end
+			private _hit = terrainIntersectAtASL [_eye, _end];
+			private _lineLength = _eye vectorDistance _end;
+			if ((_hit isEqualTo [0, 0, 0]) || { (_eye vectorDistance _hit) > (_lineLength + 1) }) then
+			{
+				_hit = _end;
+			};
+
+			private _seen = _eye distance2D _hit;
+			if (_seen > _sightDistance) then
+			{
+				private _sightLine = _hit vectorDiff _eye;
+				private _clearance = 0;
+				{
+					private _between = _eye vectorAdd (_sightLine vectorMultiply _x);
+					_clearance = _clearance max ((_between select 2) - ((getTerrainHeightASL _between) max 0));
+				} forEach _overlookClearancePoints;
+
+				if (_clearance >= (_seen * _overlookGradient)) then
+				{
+					_sightDistance = _seen;
+					_sightPoint = _hit;
+				};
+			};
+		} forEach _aimDistances;
+
+		_sightDistances pushBack (_sightDistance min _maxViewDistance);
 
 		if (_debug) then
 		{
@@ -265,12 +286,12 @@ if (toUpper _type == "GETOVERLOOKDISTANCE") exitWith
 
 	private _sorted = +_sightDistances;
 	_sorted sort true;
-	private _result = (_sorted select 1) min _maxViewDistance;
+	private _result = round (_sorted select 1);
 
 	if (_debug) then
 	{
 		["SetValue", ["Overlook", _result]] call SAEF_VD_fnc_Debug;
-		["SetValue", ["OverlookRays", _sightDistances]] call SAEF_VD_fnc_Debug;
+		["SetValue", ["OverlookRays", _sightDistances apply { round _x }]] call SAEF_VD_fnc_Debug;
 	};
 
 	_result
