@@ -192,10 +192,13 @@ if (toUpper _type == "SAMPLE") exitWith
 
 		if (["GetEnabled"] call SAEF_VD_fnc_ViewDistance) then
 		{
-			(["GetTarget"] call SAEF_VD_fnc_ViewDistance) params ["_target", "_isAirborne"];
+			// A script error in GetTarget returns nothing: keep the ground interval so the loop can't spin
+			private _result = ["GetTarget"] call SAEF_VD_fnc_ViewDistance;
+			if (isNil "_result") then { _result = []; };
+			_result params [["_target", [], [[]]], ["_isAirborne", false, [false]]];
 			_airborne = _isAirborne;
 
-			if !(_target isEqualTo (missionNamespace getVariable ["SAEF_VD_Target", []])) then
+			if ((_target isNotEqualTo []) && { _target isNotEqualTo (missionNamespace getVariable ["SAEF_VD_Target", []]) }) then
 			{
 				missionNamespace setVariable ["SAEF_VD_Target", _target];
 				["Blend"] call SAEF_VD_fnc_ViewDistance;

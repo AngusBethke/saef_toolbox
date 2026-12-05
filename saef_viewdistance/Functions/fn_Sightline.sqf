@@ -173,7 +173,7 @@ if (toUpper _type == "ISSHELTERED") exitWith
 */
 if (toUpper _type == "GETOVERLOOKDISTANCE") exitWith
 {
-	_params
+	_params params
 	[
 		["_eye", [0, 0, 0], [[]], 3],
 		["_baseViewDistance", 1200, [0]],
