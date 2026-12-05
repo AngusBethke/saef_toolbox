@@ -93,7 +93,7 @@ if (toUpper _type == "TICK") exitWith
 					[
 						_scriptTag,
 						3,
-						format ["Optional task [%1] created at %2", _title, mapGridPosition _object]
+						["Optional task [%1] created at %2", _title, mapGridPosition _object]
 					] call RS_fnc_LoggingHelper;
 				};
 			};
@@ -141,4 +141,4 @@ if (toUpper _type == "DESTINATION") exitWith
 	[]
 };
 
-[_scriptTag, 2, format ["Unrecognised type [%1], nothing is being executed!", _type]] call RS_fnc_LoggingHelper;
+[_scriptTag, 2, ["Unrecognised type [%1], nothing is being executed!", _type]] call RS_fnc_LoggingHelper;

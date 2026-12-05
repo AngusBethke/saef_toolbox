@@ -66,7 +66,7 @@ switch (typeOf _logic) do
 		if (_logic getVariable ["Radio", false]) then { _modes pushBack "RADIO"; };
 		if (_logic getVariable ["Gps", false]) then { _modes pushBack "GPS"; };
 
-		if (_synced isEqualTo []) exitWith { [_scriptTag, 1, format ["Jammer module %1 has no synced object", _logic]] call RS_fnc_LoggingHelper; };
+		if (_synced isEqualTo []) exitWith { [_scriptTag, 1, ["Jammer module %1 has no synced object", _logic]] call RS_fnc_LoggingHelper; };
 
 		{
 			["Register", [
@@ -80,7 +80,7 @@ switch (typeOf _logic) do
 		};
 		if ("GPS" in _modes) then
 		{
-			["Note", ["GROUND", "Enemy jammers deny GPS nearby. Expect to lose your position on the map; bring a compass."]] call SAEF_EW_fnc_Briefing;
+			["Note", ["GROUND", "Enemy jammers deny GPS nearby. Expect your GPS to go dark; bring a map and compass."]] call SAEF_EW_fnc_Briefing;
 		};
 	};
 
@@ -135,7 +135,7 @@ switch (typeOf _logic) do
 
 	case "SAEF_ModuleEWArtillery":
 	{
-		if (_synced isEqualTo []) exitWith { [_scriptTag, 1, format ["Artillery module %1 has no synced guns", _logic]] call RS_fnc_LoggingHelper; };
+		if (_synced isEqualTo []) exitWith { [_scriptTag, 1, ["Artillery module %1 has no synced guns", _logic]] call RS_fnc_LoggingHelper; };
 
 		["RegisterArtillery", [_synced, _logic getVariable ["Tag", ""], side group (_synced select 0)]] call SAEF_EW_fnc_Strike;
 	};
@@ -153,6 +153,6 @@ switch (typeOf _logic) do
 
 	default
 	{
-		[_scriptTag, 2, format ["Unrecognised module [%1], nothing is being executed!", typeOf _logic]] call RS_fnc_LoggingHelper;
+		[_scriptTag, 2, ["Unrecognised module [%1], nothing is being executed!", typeOf _logic]] call RS_fnc_LoggingHelper;
 	};
 };

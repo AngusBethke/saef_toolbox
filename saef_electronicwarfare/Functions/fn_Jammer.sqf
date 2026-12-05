@@ -18,7 +18,7 @@
 
 			DRONE	enemy drones inside fall (attack drones) or lose their link (spotters, resupply, a player's UAV)
 			RADIO	enemy players' TFAR range collapses; keying the radio plays static and says "Signal jammed"
-			GPS		enemy players lose their own position on the map
+			GPS		enemy players' GPS panel goes dark
 
 		The server keeps the list (SAEF_EW_Jammers) and broadcasts it only when it changes, so drones and clients
 		check distance against a short list. Destroying the object removes the jammer. Players can switch a jammer
@@ -59,15 +59,19 @@ if (toUpper _type == "REGISTER") exitWith
 	_jammers pushBack [_object, _side, _radius, _active, _modes apply { toUpper _x }];
 	missionNamespace setVariable ["SAEF_EW_Jammers", _jammers, true];
 
-	_object addMPEventHandler ["MPKilled", {
-		params ["_object"];
-		if (isServer) then { ["Remove", [_object]] call SAEF_EW_fnc_Jammer; };
-	}];
-
 	if (_toggle) then
 	{
 		["AddAction", [_object]] remoteExecCall ["SAEF_EW_fnc_Jammer", 0, _object];
 	};
+
+	// Registering again only changes the settings above
+	if (_object getVariable ["SAEF_EW_JammerRegistered", false]) exitWith {};
+	_object setVariable ["SAEF_EW_JammerRegistered", true];
+
+	_object addMPEventHandler ["MPKilled", {
+		params ["_object"];
+		if (isServer) then { ["Remove", [_object]] call SAEF_EW_fnc_Jammer; };
+	}];
 
 	["Track", [
 		[_object],
@@ -79,7 +83,7 @@ if (toUpper _type == "REGISTER") exitWith
 	[
 		_scriptTag,
 		3,
-		format ["Registered jammer %1 for %2, radius %3, modes %4", _object, _side, _radius, _modes]
+		["Registered jammer %1 for %2, radius %3, modes %4", _object, _side, _radius, _modes]
 	] call RS_fnc_LoggingHelper;
 };
 
@@ -157,7 +161,8 @@ if (toUpper _type == "ADDACTION") exitWith
 {
 	_params params ["_object"];
 
-	if (!hasInterface) exitWith {};
+	if (!hasInterface || {_object getVariable ["SAEF_EW_JammerAction", false]}) exitWith {};
+	_object setVariable ["SAEF_EW_JammerAction", true];
 
 	private _action = ["SAEF_EW_ToggleJammer", "Switch jammer on/off", "",
 		{
@@ -201,12 +206,12 @@ if (toUpper _type == "CLIENTINIT") exitWith
 
 /*
 	-- CLIENTTICK --
-	Player: applies radio jamming (TFAR range multipliers), GPS denial and the drone link check. Changes are applied
-	only when the state changes.
+	Player: applies radio jamming (TFAR range multipliers), GPS denial (the GPS panel) and the drone link check.
+	Changes are applied only when the state changes.
 */
 if (toUpper _type == "CLIENTTICK") exitWith
 {
-	if (!alive player || {(missionNamespace getVariable ["SAEF_EW_Jammers", []]) isEqualTo [] && {!(player getVariable ["SAEF_EW_RadioJammed", false])} && {!(player getVariable ["SAEF_EW_GpsJammed", false])}}) exitWith {};
+	if (!alive player || {(missionNamespace getVariable ["SAEF_EW_Jammers", []]) isEqualTo [] && {!(player getVariable ["SAEF_EW_RadioJammed", false])} && {!(missionNamespace getVariable ["SAEF_EW_GpsJammed", false])}}) exitWith {};
 
 	private _side = side group player;
 	private _position = getPosASL player;
@@ -234,11 +239,11 @@ if (toUpper _type == "CLIENTTICK") exitWith
 		};
 	};
 
-	// GPS
+	// GPS (showGPS is for this machine, not the unit, so the flag is too: it survives a respawn)
 	private _gpsJammed = ["IsJammed", [_position, _side, "GPS"]] call SAEF_EW_fnc_Jammer;
-	if (_gpsJammed != (player getVariable ["SAEF_EW_GpsJammed", false])) then
+	if (_gpsJammed != (missionNamespace getVariable ["SAEF_EW_GpsJammed", false])) then
 	{
-		player setVariable ["SAEF_EW_GpsJammed", _gpsJammed];
+		missionNamespace setVariable ["SAEF_EW_GpsJammed", _gpsJammed];
 		showGPS !_gpsJammed;
 		[["GPS signal restored", "GPS signal lost"] select _gpsJammed] call CBA_fnc_notify;
 	};
@@ -252,4 +257,4 @@ if (toUpper _type == "CLIENTTICK") exitWith
 	};
 };
 
-[_scriptTag, 2, format ["Unrecognised type [%1], nothing is being executed!", _type]] call RS_fnc_LoggingHelper;
+[_scriptTag, 2, ["Unrecognised type [%1], nothing is being executed!", _type]] call RS_fnc_LoggingHelper;

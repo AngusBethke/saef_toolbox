@@ -45,13 +45,13 @@ class CfgFunctions
 				postInit = 1;		// PostInit, CanLaunch, DefaultClass, NearestEnemyPlayer, Hostile, Notify, Side
 			};
 			class Module {};		// Eden module handler, dispatches on the module class
-			class Drone {};			// Spawn, Tick, Jammed, Spotter, Fpv, Grenade, Loiter, Resupply, Search, MoveTo, PickTarget, Dive, Detonate, Offset, Remove
+			class Drone {};			// Spawn, Tick, Jammed, Spotter, Fpv, Grenade, Loiter, Resupply, Search, MoveTo, Order, PickTarget, Dive, Detonate, Offset, Remove
 			class Launcher {};		// Start, Tick, Team
 			class Guidance {};		// Missile, Steer, SteerStep, AimPoint, Up
 			class Jammer {};		// Register, Remove, SetActive, IsJammed, State, AddAction, ClientInit, ClientTick
 			class Detector {};		// Init, Has, Signals, Tick, Display, Scan
 			class AirDefence {};	// Register, Town, Live, ServerTick, CoverAt, Launch, FireWatch, Fired, Watch, FindBattery, Intercept, Airburst, UseInterceptor
-			class Strike {};		// Init, Salvo, Round, Warning, Fire, RegisterArtillery, Spotted, StandOffRegister, StandOffActions, StandOffAim, StandOffFire
+			class Strike {};		// Init, Salvo, Round, Warning, Fire, RegisterArtillery, Spotted, StandOffRegister, StandOffActions, StandOffAim, StandOffCancel, StandOffFire
 			class Signature {};		// Register, ClientInit, Transmission, MarkDetected, Tick, Radio, Vehicles, Hit
 			class PlayerDrone {};	// Init, MarkTarget, Arm, ArmLocal, Detonate, ResupplyRegister, ResupplyRequest
 			class Tasks {};			// Track, Tick, HasTask, Destination

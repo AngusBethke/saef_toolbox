@@ -134,7 +134,7 @@ if (toUpper _type == "CANLAUNCH") exitWith
 
 	if (diag_fps < SAEF_EW_LoadGuardFps) exitWith
 	{
-		[_scriptTag, 3, format ["Load guard: %1 FPS, holding drone launches", round diag_fps]] call RS_fnc_LoggingHelper;
+		[_scriptTag, 3, ["Load guard: %1 FPS, holding drone launches", round diag_fps]] call RS_fnc_LoggingHelper;
 		false
 	};
 
@@ -189,4 +189,4 @@ if (toUpper _type == "NOTIFY") exitWith
 	[_text] remoteExecCall ["CBA_fnc_notify", _targets];
 };
 
-[_scriptTag, 2, format ["Unrecognised type [%1], nothing is being executed!", _type]] call RS_fnc_LoggingHelper;
+[_scriptTag, 2, ["Unrecognised type [%1], nothing is being executed!", _type]] call RS_fnc_LoggingHelper;

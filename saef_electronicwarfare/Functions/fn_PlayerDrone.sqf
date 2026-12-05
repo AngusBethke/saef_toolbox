@@ -94,7 +94,9 @@ if (toUpper _type == "INIT") exitWith
 if (toUpper _type == "MARKTARGET") exitWith
 {
 	private _position = screenToWorld [0.5, 0.5];
-	private _name = format ["SAEF_EW_DroneMark_%1_%2", getPlayerUID player, round CBA_missionTime];
+	private _markCount = (missionNamespace getVariable ["SAEF_EW_DroneMarkCount", 0]) + 1;
+	missionNamespace setVariable ["SAEF_EW_DroneMarkCount", _markCount];
+	private _name = format ["SAEF_EW_DroneMark_%1_%2", getPlayerUID player, _markCount];
 
 	private _marker = createMarker [_name, _position, 3, player];
 	_marker setMarkerType "hd_destroy";
@@ -204,4 +206,4 @@ if (toUpper _type == "RESUPPLYREQUEST") exitWith
 	["Notify", [format ["Resupply drone inbound to %1", mapGridPosition _player], group _player]] call SAEF_EW_fnc_Core;
 };
 
-[_scriptTag, 2, format ["Unrecognised type [%1], nothing is being executed!", _type]] call RS_fnc_LoggingHelper;
+[_scriptTag, 2, ["Unrecognised type [%1], nothing is being executed!", _type]] call RS_fnc_LoggingHelper;

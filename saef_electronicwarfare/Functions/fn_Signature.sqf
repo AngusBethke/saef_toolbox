@@ -87,7 +87,7 @@ if (toUpper _type == "REGISTER") exitWith
 	[
 		_scriptTag,
 		3,
-		format ["Signature strikes for %1: direction finding %2, vehicles %3, %4 guns", _side, _directionFinding, _vehicles, count _guns]
+		["Signature strikes for %1: direction finding %2, vehicles %3, %4 guns", _side, _directionFinding, _vehicles, count _guns]
 	] call RS_fnc_LoggingHelper;
 };
 
@@ -190,7 +190,7 @@ if (toUpper _type == "RADIO") exitWith
 	[
 		_scriptTag,
 		3,
-		format ["Radio traffic direction-found at %1", mapGridPosition (ASLToAGL _position)]
+		["Radio traffic direction-found at %1", mapGridPosition (ASLToAGL _position)]
 	] call RS_fnc_LoggingHelper;
 	["Hit", [_position, _entry]] call SAEF_EW_fnc_Signature;
 };
@@ -238,7 +238,7 @@ if (toUpper _type == "VEHICLES") exitWith
 	private _vehicle = _parked select _index;
 	{ if ((_x distance2D _vehicle) < 50) then { _x setVariable ["SAEF_EW_StillSince", time]; }; } forEach _parked;
 
-	[_scriptTag, 3, format ["Parked vehicles detected at %1", mapGridPosition _vehicle]] call RS_fnc_LoggingHelper;
+	[_scriptTag, 3, ["Parked vehicles detected at %1", mapGridPosition _vehicle]] call RS_fnc_LoggingHelper;
 	["Hit", [getPosASL _vehicle, _entry]] call SAEF_EW_fnc_Signature;
 };
 
@@ -271,4 +271,4 @@ if (toUpper _type == "HIT") exitWith
 	["Fire", [_position, _side, _guns, _entry get "kind"]] call SAEF_EW_fnc_Strike;
 };
 
-[_scriptTag, 2, format ["Unrecognised type [%1], nothing is being executed!", _type]] call RS_fnc_LoggingHelper;
+[_scriptTag, 2, ["Unrecognised type [%1], nothing is being executed!", _type]] call RS_fnc_LoggingHelper;

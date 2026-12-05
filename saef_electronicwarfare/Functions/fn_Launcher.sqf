@@ -84,7 +84,7 @@ if (toUpper _type == "START") exitWith
 		};
 	}, 5, [_launcher]] call CBA_fnc_addPerFrameHandler;
 
-	[_scriptTag, 3, format ["Started %1 launcher for %2 (team: %3)", _kind, _side, _group]] call RS_fnc_LoggingHelper;
+	[_scriptTag, 3, ["Started %1 launcher for %2 (team: %3)", _kind, _side, _group]] call RS_fnc_LoggingHelper;
 };
 
 /*
@@ -194,4 +194,4 @@ if (toUpper _type == "TEAM") exitWith
 	]] remoteExecCall ["SAEF_EW_fnc_Tasks", 2];
 };
 
-[_scriptTag, 2, format ["Unrecognised type [%1], nothing is being executed!", _type]] call RS_fnc_LoggingHelper;
+[_scriptTag, 2, ["Unrecognised type [%1], nothing is being executed!", _type]] call RS_fnc_LoggingHelper;

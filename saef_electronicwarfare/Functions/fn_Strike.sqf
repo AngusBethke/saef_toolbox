@@ -3,7 +3,7 @@
 	@class Strike
 	@method SAEF_EW_fnc_Strike
 	@file fn_Strike.sqf
-	@summary Strikes: Init, Salvo, Round, Warning, Fire, RegisterArtillery, Spotted, StandOffRegister, StandOffActions, StandOffAim, StandOffFire
+	@summary Strikes: Init, Salvo, Round, Warning, Fire, RegisterArtillery, Spotted, StandOffRegister, StandOffActions, StandOffAim, StandOffCancel, StandOffFire
 
 	@param string _type The method
 	@param ?array _params The method's parameters
@@ -76,7 +76,7 @@ if (toUpper _type == "SALVO") exitWith
 	[
 		_scriptTag,
 		3,
-		format ["Salvo of %1 %2 at %3 for %4", _rounds, _kind, mapGridPosition (ASLToAGL _target), _side]
+		["Salvo of %1 %2 at %3 for %4", _rounds, _kind, mapGridPosition (ASLToAGL _target), _side]
 	] call RS_fnc_LoggingHelper;
 };
 
@@ -234,7 +234,7 @@ if (toUpper _type == "REGISTERARTILLERY") exitWith
 	[
 		_scriptTag,
 		3,
-		format ["Registered %1 drone-spotted guns for %2 (tag [%3])", count _guns, _side, _tag]
+		["Registered %1 drone-spotted guns for %2 (tag [%3])", count _guns, _side, _tag]
 	] call RS_fnc_LoggingHelper;
 };
 
@@ -265,7 +265,7 @@ if (toUpper _type == "SPOTTED") exitWith
 			[
 				_scriptTag,
 				3,
-				format ["Spotted artillery firing at %1", mapGridPosition (ASLToAGL _position)]
+				["Spotted artillery firing at %1", mapGridPosition (ASLToAGL _position)]
 			] call RS_fnc_LoggingHelper;
 		};
 	} forEach (missionNamespace getVariable ["SAEF_EW_SpottedArtillery", []]);
@@ -330,20 +330,23 @@ if (toUpper _type == "STANDOFFACTIONS") exitWith
 
 /*
 	-- STANDOFFAIM --
-	Player: opens the map; the next click aims the strike.
+	Player: opens the map; the next click aims the strike. Closing the map without a click cancels it, and aiming
+	again replaces an aim that is still open.
 */
 if (toUpper _type == "STANDOFFAIM") exitWith
 {
 	_params params ["_id"];
 
+	["StandOffCancel"] call SAEF_EW_fnc_Strike;
+
 	openMap true;
 	["Click the map to aim the strike"] call CBA_fnc_notify;
 
-	addMissionEventHandler ["MapSingleClick", {
+	private _click = addMissionEventHandler ["MapSingleClick", {
 		params ["", "_position"];
 		_thisArgs params ["_id"];
 
-		removeMissionEventHandler ["MapSingleClick", _thisEventHandler];
+		["StandOffCancel"] call SAEF_EW_fnc_Strike;
 		openMap false;
 
 		["StandOffFire", [
@@ -352,6 +355,26 @@ if (toUpper _type == "STANDOFFAIM") exitWith
 			player
 		]] remoteExecCall ["SAEF_EW_fnc_Strike", 2];
 	}, [_id]];
+
+	private _close = addMissionEventHandler ["Map", {
+		params ["_mapIsOpened"];
+		if (!_mapIsOpened) then { ["StandOffCancel"] call SAEF_EW_fnc_Strike; };
+	}];
+
+	missionNamespace setVariable ["SAEF_EW_StandOffAim", [_click, _close]];
+};
+
+/*
+	-- STANDOFFCANCEL --
+	Player: removes the handlers of an open aim, if there is one.
+*/
+if (toUpper _type == "STANDOFFCANCEL") exitWith
+{
+	(missionNamespace getVariable ["SAEF_EW_StandOffAim", []]) params [["_click", -1], ["_close", -1]];
+	missionNamespace setVariable ["SAEF_EW_StandOffAim", nil];
+
+	if (_click >= 0) then { removeMissionEventHandler ["MapSingleClick", _click]; };
+	if (_close >= 0) then { removeMissionEventHandler ["Map", _close]; };
 };
 
 /*
@@ -367,6 +390,7 @@ if (toUpper _type == "STANDOFFFIRE") exitWith
 	if (_index < 0) exitWith {};
 
 	(_supports select _index) params ["", "_side", "_kind", "_uses", "_timeOfFlight", "_rounds"];
+	if ((side group _caller) != _side) exitWith {};
 	if (_uses <= 0) exitWith { ["Notify", ["No strikes left", _caller]] call SAEF_EW_fnc_Core; };
 
 	(_supports select _index) set [3, _uses - 1];
@@ -379,4 +403,4 @@ if (toUpper _type == "STANDOFFFIRE") exitWith
 	}, [_position, _kind, _rounds, 40, _side], _timeOfFlight] call CBA_fnc_waitAndExecute;
 };
 
-[_scriptTag, 2, format ["Unrecognised type [%1], nothing is being executed!", _type]] call RS_fnc_LoggingHelper;
+[_scriptTag, 2, ["Unrecognised type [%1], nothing is being executed!", _type]] call RS_fnc_LoggingHelper;

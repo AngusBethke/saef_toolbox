@@ -164,4 +164,4 @@ if (toUpper _type == "SCAN") exitWith
 	[format ["%1, %2, about %3 m", _label, _direction, _rounded]] call CBA_fnc_notify;
 };
 
-[_scriptTag, 2, format ["Unrecognised type [%1], nothing is being executed!", _type]] call RS_fnc_LoggingHelper;
+[_scriptTag, 2, ["Unrecognised type [%1], nothing is being executed!", _type]] call RS_fnc_LoggingHelper;

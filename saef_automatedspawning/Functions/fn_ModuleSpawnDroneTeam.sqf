@@ -59,7 +59,7 @@ if (_tagIndex < 0) exitWith
 	[
 		_scriptTag,
 		1,
-		format ["Tag [%1] not found in variable [SAEF_AreaMarkerTags], the drone team will not be spawned!", _tag]
+		["Tag [%1] not found in variable [SAEF_AreaMarkerTags], the drone team will not be spawned!", _tag]
 	] call RS_fnc_LoggingHelper;
 };
 
@@ -71,7 +71,7 @@ if (_unitVar == "" || {_sideVar == ""}) exitWith
 	[
 		_scriptTag,
 		1,
-		format ["Spawn units or side not defined for [%1], the drone team will not be spawned!", _config]
+		["Spawn units or side not defined for [%1], the drone team will not be spawned!", _config]
 	] call RS_fnc_LoggingHelper;
 };
 
@@ -121,5 +121,5 @@ private _groupCode = compile format [
 [
 	_scriptTag,
 	3,
-	format ["[%1] Drone operator team (%2, %3 units) queued at %4", _tag, _kind, _count, mapGridPosition _logic]
+	["[%1] Drone operator team (%2, %3 units) queued at %4", _tag, _kind, _count, mapGridPosition _logic]
 ] call RS_fnc_LoggingHelper;

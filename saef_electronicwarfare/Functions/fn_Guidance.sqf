@@ -73,7 +73,7 @@ if (toUpper _type == "MISSILE") exitWith
 
 	if !(_locked isEqualTo true) then
 	{
-		[_scriptTag, 3, format ["Engine lock refused for [%1], steering instead", _ammo]] call RS_fnc_LoggingHelper;
+		[_scriptTag, 3, ["Engine lock refused for [%1], steering instead", _ammo]] call RS_fnc_LoggingHelper;
 
 		["Steer", [_missile, _target, (_speed max 250), {
 			params ["_missile"];
@@ -191,4 +191,4 @@ if (toUpper _type == "UP") exitWith
 	vectorNormalized (_side vectorCrossProduct _direction)
 };
 
-[_scriptTag, 2, format ["Unrecognised type [%1], nothing is being executed!", _type]] call RS_fnc_LoggingHelper;
+[_scriptTag, 2, ["Unrecognised type [%1], nothing is being executed!", _type]] call RS_fnc_LoggingHelper;

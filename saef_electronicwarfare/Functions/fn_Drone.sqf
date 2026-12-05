@@ -3,7 +3,7 @@
 	@class Drone
 	@method SAEF_EW_fnc_Drone
 	@file fn_Drone.sqf
-	@summary AI drones: Spawn, Tick, Spotter, Fpv, Grenade, Loiter, Resupply, Jammed, Dive, Detonate, PickTarget, Ditch
+	@summary AI drones: Spawn, Tick, Jammed, Spotter, Fpv, Grenade, Loiter, Resupply, Search, MoveTo, Order, PickTarget, Dive, Detonate, Offset, Remove
 
 	@param string _type The method
 	@param ?array _params The method's parameters
@@ -124,7 +124,7 @@ if (toUpper _type == "SPAWN") exitWith
 		};
 		default
 		{
-			(driver _drone) doMove (ASLToAGL _center);
+			["Order", [_drone, _center]] call SAEF_EW_fnc_Drone;
 		};
 	};
 
@@ -140,7 +140,7 @@ if (toUpper _type == "SPAWN") exitWith
 		};
 	}, _interval, [_drone]] call CBA_fnc_addPerFrameHandler;
 
-	[_scriptTag, 3, format ["Launched %1 drone %2 for %3", _kind, _class, _side]] call RS_fnc_LoggingHelper;
+	[_scriptTag, 3, ["Launched %1 drone %2 for %3", _kind, _class, _side]] call RS_fnc_LoggingHelper;
 
 	_drone
 };
@@ -190,14 +190,14 @@ if (toUpper _type == "JAMMED") exitWith
 	if (_kind in ["SPOTTER", "RESUPPLY"]) exitWith
 	{
 		_state set ["awareness", createHashMap];
-		(driver _drone) doMove (ASLToAGL (_state get "home"));
+		["MoveTo", [_drone, _state get "home"]] call SAEF_EW_fnc_Drone;
 		true
 	};
 
 	if ((_state get "jammedSince") < 0) then
 	{
 		_state set ["jammedSince", time];
-		(driver _drone) doMove (getPosATL _drone);
+		["Order", [_drone, getPosASL _drone]] call SAEF_EW_fnc_Drone;
 	};
 
 	if ((time - (_state get "jammedSince")) > 3) exitWith
@@ -248,7 +248,7 @@ if (toUpper _type == "SPOTTER") exitWith
 			if (_value >= 1) then
 			{
 				["SAEF_EW_DroneSpotted", [getPosASL _player, _side, _player, _tag, _drone]] call CBA_fnc_globalEvent;
-				[_scriptTag, 3, format ["Spotter %1 spotted %2", _drone, name _player]] call RS_fnc_LoggingHelper;
+				[_scriptTag, 3, ["Spotter %1 spotted %2", _drone, name _player]] call RS_fnc_LoggingHelper;
 				_value = -1;
 			};
 		};
@@ -333,7 +333,7 @@ if (toUpper _type == "GRENADE") exitWith
 
 				_state set ["sorties", (_state get "sorties") - 1];
 				_state set ["phase", "RETURN"];
-				(driver _drone) doMove (ASLToAGL _home);
+				["Order", [_drone, _home]] call SAEF_EW_fnc_Drone;
 			};
 			true
 		};
@@ -357,7 +357,7 @@ if (toUpper _type == "GRENADE") exitWith
 			};
 
 			_state set ["phase", "SEARCH"];
-			(driver _drone) doMove (ASLToAGL (_state get "center"));
+			["Order", [_drone, _state get "center"]] call SAEF_EW_fnc_Drone;
 			true
 		};
 		default { false };
@@ -432,7 +432,7 @@ if (toUpper _type == "RESUPPLY") exitWith
 				] call CBA_fnc_waitUntilAndExecute;
 
 				_state set ["phase", "RETURN"];
-				(driver _drone) doMove (ASLToAGL (_state get "home"));
+				["Order", [_drone, _state get "home"]] call SAEF_EW_fnc_Drone;
 			};
 			true
 		};
@@ -469,7 +469,7 @@ if (toUpper _type == "SEARCH") exitWith
 	if (unitReady (driver _drone)) then
 	{
 		private _point = ["Offset", [_state get "center", random (_state get "radius"), random 360]] call SAEF_EW_fnc_Drone;
-		(driver _drone) doMove (ASLToAGL _point);
+		["Order", [_drone, _point]] call SAEF_EW_fnc_Drone;
 	};
 	true
 };
@@ -483,14 +483,25 @@ if (toUpper _type == "MOVETO") exitWith
 {
 	_params params ["_drone", "_position"];
 
-	private _state = _drone getVariable "SAEF_EW_State";
-	private _last = _state get "orderPosition";
+	private _last = (_drone getVariable "SAEF_EW_State") get "orderPosition";
 
 	if ((_last isEqualTo []) || {(_last distance2D _position) > 25}) then
 	{
-		_state set ["orderPosition", _position];
-		(driver _drone) doMove (ASLToAGL _position);
+		["Order", [_drone, _position]] call SAEF_EW_fnc_Drone;
 	};
+};
+
+/*
+	-- ORDER --
+	Orders the drone to an ASL position and remembers it, so MoveTo compares against the order the pilot really has.
+	Every move order goes through here.
+*/
+if (toUpper _type == "ORDER") exitWith
+{
+	_params params ["_drone", "_position"];
+
+	(_drone getVariable "SAEF_EW_State") set ["orderPosition", _position];
+	(driver _drone) doMove (ASLToAGL _position);
 };
 
 /*
@@ -608,4 +619,4 @@ if (toUpper _type == "REMOVE") exitWith
 	deleteVehicle _drone;
 };
 
-[_scriptTag, 2, format ["Unrecognised type [%1], nothing is being executed!", _type]] call RS_fnc_LoggingHelper;
+[_scriptTag, 2, ["Unrecognised type [%1], nothing is being executed!", _type]] call RS_fnc_LoggingHelper;

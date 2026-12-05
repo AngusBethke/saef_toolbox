@@ -6,8 +6,10 @@ down missiles and bombs fired from altitude; strikes that punish long radio call
 players' own drones, detector and stand-off strikes.
 
 Everything is set up with the **EW:** Eden modules (category SAEF), the **AI Spawn Drone Operator Team** module in
-Automated Spawning, or the Zeus modules. Nothing runs until a module is placed. Functions are `SAEF_EW_fnc_<Class>`
-and are called as `["Method", [params]] call SAEF_EW_fnc_<Class>`.
+Automated Spawning, or the Zeus modules. Without a module nothing spawns or fires; every mission still starts the
+players' light checks (jammers once a second, the detector twice a second, both stopping early when there is
+nothing to check), the radio handlers and the "Drones and fires" menu. Functions are `SAEF_EW_fnc_<Class>` and are
+called as `["Method", [params]] call SAEF_EW_fnc_<Class>`.
 
 #### Eden modules
 
@@ -43,8 +45,8 @@ All under the self-action **Drones and fires**:
 
 On a Darter-type drone, the ACE action **Arm as FPV** uses a demolition charge to turn it into an FPV.
 
-A jammed radio plays static and says "Signal jammed" when keyed. Inside GPS jamming the map loses the player's
-position.
+A jammed radio plays static and says "Signal jammed" when keyed. Inside GPS jamming the GPS panel goes dark (the
+player's own map marker is set by the server's difficulty settings and stays).
 
 #### Zeus
 

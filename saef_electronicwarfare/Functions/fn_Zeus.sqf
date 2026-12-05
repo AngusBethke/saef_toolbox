@@ -177,4 +177,4 @@ if (toUpper _type == "STRIKE") exitWith
 	}, {}, _position] call zen_dialog_fnc_create;
 };
 
-[_scriptTag, 2, format ["Unrecognised type [%1], nothing is being executed!", _type]] call RS_fnc_LoggingHelper;
+[_scriptTag, 2, ["Unrecognised type [%1], nothing is being executed!", _type]] call RS_fnc_LoggingHelper;

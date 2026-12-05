@@ -3,7 +3,7 @@
 	@class AirDefence
 	@method SAEF_EW_fnc_AirDefence
 	@file fn_AirDefence.sqf
-	@summary Air defence and counter-missile batteries: Register, ServerTick, CoverAt, Launch, FireWatch, Fired, Watch, FindBattery, Intercept, Airburst, UseInterceptor
+	@summary Air defence and counter-missile batteries: Register, Town, Live, ServerTick, CoverAt, Launch, FireWatch, Fired, Watch, FindBattery, Intercept, Airburst, UseInterceptor
 
 	@param string _type The method
 	@param ?array _params The method's parameters
@@ -60,7 +60,7 @@ if (toUpper _type == "REGISTER") exitWith
 
 	_radars = _radars select { !isNull _x };
 	_launchers = _launchers select { !isNull _x };
-	if (_radars isEqualTo []) exitWith { [_scriptTag, 1, format ["Site [%1] has no radar, not registered", _name]] call RS_fnc_LoggingHelper; };
+	if (_radars isEqualTo []) exitWith { [_scriptTag, 1, ["Site [%1] has no radar, not registered", _name]] call RS_fnc_LoggingHelper; };
 
 	if (_radius <= 0) then { _radius = SAEF_EW_ADRadius; };
 	if (_height <= 0) then { _height = SAEF_EW_ADHeight; };
@@ -101,7 +101,7 @@ if (toUpper _type == "REGISTER") exitWith
 	[
 		_scriptTag,
 		3,
-		format ["Registered air-defence site [%1]: %2 radars, %3 launchers, %4 m, above %5 m", _name, count _radars, count _launchers, _radius, _height]
+		["Registered air-defence site [%1]: %2 radars, %3 launchers, %4 m, above %5 m", _name, count _radars, count _launchers, _radius, _height]
 	] call RS_fnc_LoggingHelper;
 };
 
@@ -146,7 +146,7 @@ if (toUpper _type == "SERVERTICK") exitWith
 			_changed = true;
 			private _town = ["Town", [getPosASL ((_x select 1) select 0)]] call SAEF_EW_fnc_AirDefence;
 			["Notify", [format ["Enemy air defence near %1 is down", _town], 0]] call SAEF_EW_fnc_Core;
-			[_scriptTag, 3, format ["Site [%1] is down", _x select 0]] call RS_fnc_LoggingHelper;
+			[_scriptTag, 3, ["Site [%1] is down", _x select 0]] call RS_fnc_LoggingHelper;
 		};
 	} forEach _sites;
 
@@ -154,12 +154,14 @@ if (toUpper _type == "SERVERTICK") exitWith
 
 	{
 		private _aircraft = _x;
-		private _site = ["CoverAt", [
-			getPosASL _aircraft,
-			(getPosATL _aircraft) select 2,
-			side _aircraft,
-			0
-		]] call SAEF_EW_fnc_AirDefence;
+		private _height = (getPosATL _aircraft) select 2;
+
+		// Aircraft down low are out of sight, so a landed helicopter gets a fresh warning when it climbs again
+		private _site = [];
+		if (_height > 20) then
+		{
+			_site = ["CoverAt", [getPosASL _aircraft, _height, side _aircraft, 0]] call SAEF_EW_fnc_AirDefence;
+		};
 
 		if (_site isEqualTo []) then
 		{
@@ -184,7 +186,7 @@ if (toUpper _type == "SERVERTICK") exitWith
 				};
 			};
 		};
-	} forEach ((entities "Air") select { alive _x && {((getPosATL _x) select 2) > 20} && {(crew _x) isNotEqualTo []} });
+	} forEach ((entities "Air") select { alive _x && {!(_x isKindOf "ParachuteBase")} && {(crew _x) isNotEqualTo []} });
 };
 
 /*
@@ -381,4 +383,4 @@ if (toUpper _type == "USEINTERCEPTOR") exitWith
 	};
 };
 
-[_scriptTag, 2, format ["Unrecognised type [%1], nothing is being executed!", _type]] call RS_fnc_LoggingHelper;
+[_scriptTag, 2, ["Unrecognised type [%1], nothing is being executed!", _type]] call RS_fnc_LoggingHelper;
