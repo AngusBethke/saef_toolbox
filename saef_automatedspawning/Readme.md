@@ -227,4 +227,4 @@ configuration as the Hunter Killer module) when a player comes within its activa
 drones of the chosen kind (spotter, FPV, grenade drop or loitering munition) at nearby players, moves after each
 launch, and stops when it is killed. While one of its drones is up, the drone detector picks the team up.
 
-It needs `saef_electronicwarfare`; see `saef_electronicwarfare/Functions/README.MD`.
+It needs `saef_electronicwarfare`; see `saef_electronicwarfare/Readme.md`.
