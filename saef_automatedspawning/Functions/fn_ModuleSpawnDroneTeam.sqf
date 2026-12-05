@@ -76,7 +76,8 @@ if (_unitVar == "" || {_sideVar == ""}) exitWith
 };
 
 private _kind = _logic getVariable ["Kind", "FPV"];
-private _count = _logic getVariable ["Count", 3];
+// At least two: the spawner treats a single unit as a vehicle
+private _count = (_logic getVariable ["Count", 3]) max 2;
 private _activation = _logic getVariable ["Activation", 2000];
 private _interval = _logic getVariable ["Interval", 120];
 private _stock = _logic getVariable ["Stock", -1];

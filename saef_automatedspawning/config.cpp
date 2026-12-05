@@ -777,6 +777,7 @@ class CfgVehicles
 			{
 				property = "SAEF_ModuleSpawnDroneTeam_Count";
 				displayName = "Team size";
+				tooltip = "Units in the team (at least 2)";
 				typeName = "NUMBER";
 				defaultValue = "3";
 			};
