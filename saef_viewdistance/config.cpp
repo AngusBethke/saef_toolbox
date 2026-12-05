@@ -100,7 +100,7 @@ class CfgVehicles
 			{
 				property = "SAEF_ModuleViewDistance_AircraftViewDistance";
 				displayName = "Aircraft View Distance";
-				tooltip = "The view distance used by the automated height based view distance handler";
+				tooltip = "Farthest the players can see, in aircraft at the fixed ceiling and on high ground. Terrain follows it up to 5000 m, objects stop at 3000 m";
 				typeName = "NUMBER";
 				defaultValue = "5000";
 			};

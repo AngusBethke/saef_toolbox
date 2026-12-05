@@ -20,7 +20,9 @@ changing. Everything after start-up is local: nothing is broadcast.
 - **Towns, forest, indoors** (*Enclosed Areas*): when buildings or trees close a player in within 150 m in
   every direction, object view distance drops towards 500 m. The longest clear line decides, so a long
   street or a gap towards open ground keeps the distance up.
-- **Terrain** view distance never drops below 800 m, so ridgelines keep their shape.
+- **Limits in every case:** object view distance stays between 500 and 3000 m, and terrain view distance
+  between 800 and 5000 m (aircraft, high ground, towns and the terrain override included). Terrain follows
+  how far the player can see up to 5000 m, so distant hills keep their shape while objects stop at 3000 m.
 - **Haze and Dust**: local haze and drifting dust fade in as the view distance drops, so the edge reads as
   weather instead of a cut-off. Fog can't do this, because the server sets fog for everyone.
 
@@ -29,7 +31,7 @@ changing. Everything after start-up is local: nothing is broadcast.
 |---|---|---|
 | Server View Distance | 1200 | The server's own view distance |
 | Player View Distance | 1200 | Players' object view distance on open ground |
-| Aircraft View Distance | 5000 | Highest object view distance (aircraft at the ceiling, high ground) |
+| Aircraft View Distance | 5000 | Farthest the player can see (aircraft at the ceiling, high ground); terrain follows it up to 5000 m, objects stop at 3000 m |
 | Shadow View Distance | 50 | Shadow distance for everyone |
 | Fixed Ceiling | 150 | Height (m) at which aircraft reach the aircraft view distance |
 | High Ground Sightlines | on | Raise the view distance on high ground |

@@ -51,9 +51,12 @@ params
 
 private _scriptTag = "SAEF_VD_fnc_ViewDistance";
 
-// Lowest object view distance in towns and forest, and lowest terrain view distance (keeps ridgelines whole)
+// Limits that hold in every case (aircraft, high ground, towns, overrides): object view distance stays between
+// 500 and 3000 m, terrain view distance between 800 m (keeps ridgelines whole) and 5000 m
 private _objectFloor = 500;
+private _objectCeiling = 3000;
 private _terrainFloor = 800;
+private _terrainCeiling = 5000;
 
 // Seconds between samples on the ground and in the air
 private _groundInterval = 2;
@@ -150,10 +153,12 @@ if (toUpper _type == "START") exitWith
 
 	private _settings = createHashMapFromArray
 	[
-		["BaseObject", _playerViewDistance],
-		["BaseTerrain", _playerViewDistance max _terrainFloor],
-		["MaxObject", _aircraftViewDistance max _playerViewDistance],
-		["ObjectFloor", _objectFloor min _playerViewDistance],
+		["BaseObject", (_playerViewDistance max _objectFloor) min _objectCeiling],
+		["BaseTerrain", (_playerViewDistance max _terrainFloor) min _terrainCeiling],
+		// How far the player can see at most (aircraft at the ceiling, high ground); terrain follows it, objects stop
+		// at their ceiling
+		["MaxSight", ((_aircraftViewDistance max _playerViewDistance) max _objectFloor) min _terrainCeiling],
+		["ObjectFloor", _objectFloor],
 		["Shadow", _shadowViewDistance],
 		["FixedCeiling", _fixedCeiling max 1],
 		["Sightlines", _sightlines],
@@ -279,6 +284,10 @@ if (toUpper _type == "GETTARGET") exitWith
 	};
 	if (_terrainOverride > 0) then { _terrainTarget = _terrainOverride; };
 
+	// The fixed limits apply in every case, the override included
+	_objectTarget = (_objectTarget max _objectFloor) min _objectCeiling;
+	_terrainTarget = (_terrainTarget max _terrainFloor) min _terrainCeiling;
+
 	private _atmosphereIntensity = 0;
 	if ((_settings get "Atmosphere") && { !_sheltered } && { _baseObject > _objectFloorValue }) then
 	{
@@ -311,7 +320,7 @@ if (toUpper _type == "GETAIRTARGET") exitWith
 	private _baseObject = _settings get "BaseObject";
 	private _heightFactor = (_height / (_settings get "FixedCeiling")) min 1;
 
-	_baseObject + (((_settings get "MaxObject") - _baseObject) * _heightFactor)
+	_baseObject + (((_settings get "MaxSight") - _baseObject) * _heightFactor)
 };
 
 /*
@@ -350,7 +359,7 @@ if (toUpper _type == "GETGROUNDTARGET") exitWith
 	{
 		private _startedAt = diag_tickTime;
 		private _lookBearing = ["GetLookBearing"] call SAEF_VD_fnc_Sightline;
-		private _overlook = ["GetOverlookDistance", [_eye, _baseObject, _settings get "MaxObject", _lookBearing]]
+		private _overlook = ["GetOverlookDistance", [_eye, _baseObject, _settings get "MaxSight", _lookBearing]]
 			call SAEF_VD_fnc_Sightline;
 		_objectTarget = _objectTarget max _overlook;
 
