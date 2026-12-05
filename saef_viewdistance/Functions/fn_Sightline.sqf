@@ -213,11 +213,13 @@ if (toUpper _type == "GETOVERLOOKDISTANCE") exitWith
 	private _debug = ["GetEnabled"] call SAEF_VD_fnc_Debug;
 	private _result = _baseViewDistance;
 	private _resultOpen = 0;
+	private _resultRays = [];
 	{
 		private _distance = _x min _maxViewDistance;
 		if (_distance <= _baseViewDistance) then { continue; };
 
 		private _openDirections = 0;
+		private _distanceRays = [];
 		{
 			private _end = _eye vectorAdd [_distance * (sin _x), _distance * (cos _x), 0];
 			_end set [2, ((getTerrainHeightASL _end) max 0) + _overlookTargetHeight];
@@ -230,20 +232,18 @@ if (toUpper _type == "GETOVERLOOKDISTANCE") exitWith
 				_openDirections = _openDirections + 1;
 			};
 
-			if (_debug) then
-			{
-				["AddRay", [_eye, _end, ["Blocked", "Open"] select _isOpen]] call SAEF_VD_fnc_Debug;
-			};
-
-			if (_openDirections >= _overlookDirectionsNeeded) then { break; };
+			_distanceRays pushBack [_eye, _end, ["Blocked", "Open"] select _isOpen];
 		} forEach _bearings;
 
-		_resultOpen = _resultOpen max _openDirections;
+		// Debug shows the rays of the distance that decided, or of the shortest one tried when none did
+		_resultRays = _distanceRays;
+		_resultOpen = _openDirections;
 		if (_openDirections >= _overlookDirectionsNeeded) exitWith { _result = _distance; };
 	} forEach _overlookDistances;
 
 	if (_debug) then
 	{
+		{ ["AddRay", _x] call SAEF_VD_fnc_Debug; } forEach _resultRays;
 		["SetValue", ["Overlook", _result]] call SAEF_VD_fnc_Debug;
 		["SetValue", ["OverlookOpen", _resultOpen]] call SAEF_VD_fnc_Debug;
 	};

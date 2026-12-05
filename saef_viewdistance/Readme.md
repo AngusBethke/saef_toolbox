@@ -62,8 +62,12 @@ measured values, the targets and the current view distance.
 | Green | Eye-level ray that reached 150 m without a hit |
 | Red | Eye-level ray, drawn up to what it hit |
 | Yellow / grey | Overhead ray: roof found / open sky (only cast when enclosed) |
-| Cyan | High-ground ray to a point that counts as open |
-| Orange | High-ground ray to a point hidden by terrain or not far enough below the eye |
+| Cyan (thick) | Look ray to a point that counts as open |
+| Orange (thick) | Look ray to a point hidden by terrain or not far enough below the eye |
+
+The thin eye-level rays go all round the player on purpose: anyone behind you can still see you. The three thick look
+rays are drawn at the distance that decided (4, 2 or 1 km), or at the shortest one tried when none did.
+Turning more than 25 degrees starts a new sample straight away.
 
 The eye-level rays are only cast with *Enclosed Areas* on, and the high-ground rays only when the player
 isn't enclosed and *High Ground Sightlines* is on. Nothing is drawn in the air.

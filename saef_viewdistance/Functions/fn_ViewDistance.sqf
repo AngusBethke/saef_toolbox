@@ -59,6 +59,10 @@ private _terrainFloor = 800;
 private _groundInterval = 2;
 private _airInterval = 0.5;
 
+// Turning further than this (degrees) since the last sample starts a new sample early, so the high-ground
+// check follows where the player is looking
+private _lookResampleAngle = 25;
+
 // Height (m) above the surface before a unit off the ground counts as airborne
 private _airborneHeight = 5;
 
@@ -205,7 +209,15 @@ if (toUpper _type == "SAMPLE") exitWith
 			};
 		};
 
-		sleep ([_groundInterval, _airInterval] select _airborne);
+		// Wait for the next sample, checking every air interval whether the player has turned far enough
+		private _sampleBearing = ["GetLookBearing"] call SAEF_VD_fnc_Sightline;
+		private _nextSampleAt = diag_tickTime + ([_groundInterval, _airInterval] select _airborne);
+		waitUntil
+		{
+			sleep _airInterval;
+			private _turn = abs (((["GetLookBearing"] call SAEF_VD_fnc_Sightline) - _sampleBearing + 540) mod 360 - 180);
+			(diag_tickTime >= _nextSampleAt) || { _turn > _lookResampleAngle }
+		};
 	};
 };
 

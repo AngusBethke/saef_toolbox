@@ -56,7 +56,9 @@ private _colours = createHashMapFromArray
 	["Open", [0.2, 1, 1, 1]],
 	["Blocked", [1, 0.6, 0.1, 1]]
 ];
-private _lineWidth = 4;
+// Look rays (high ground) are drawn thick so they stand out from the eye-level rays all around
+private _lineWidths = createHashMapFromArray [["Open", 8], ["Blocked", 8]];
+private _lineWidthDefault = 2;
 
 /*
 	-----------------
@@ -128,7 +130,12 @@ if (toUpper _type == "ADDRAY") exitWith
 	_params params [["_start", [0, 0, 0], [[]], 3], ["_end", [0, 0, 0], [[]], 3], ["_colourName", "Clear", [""]]];
 
 	(missionNamespace getVariable ["SAEF_VD_DebugRays", []]) pushBack
-		[_start, _end, _colours getOrDefault [_colourName, [1, 1, 1, 1]]];
+	[
+		_start,
+		_end,
+		_colours getOrDefault [_colourName, [1, 1, 1, 1]],
+		_lineWidths getOrDefault [_colourName, _lineWidthDefault]
+	];
 };
 
 /*
@@ -186,8 +193,8 @@ if (toUpper _type == "SHOW") exitWith
 if (toUpper _type == "DRAW") exitWith
 {
 	{
-		_x params ["_start", "_end", "_colour"];
-		drawLine3D [ASLToAGL _start, ASLToAGL _end, _colour, _lineWidth];
+		_x params ["_start", "_end", "_colour", "_width"];
+		drawLine3D [ASLToAGL _start, ASLToAGL _end, _colour, _width];
 	} forEach (missionNamespace getVariable ["SAEF_VD_DebugRays", []]);
 };
 
