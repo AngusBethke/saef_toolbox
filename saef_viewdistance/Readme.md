@@ -9,8 +9,11 @@ changing. Everything after start-up is local: nothing is broadcast.
 
 - **Aircraft, parachutes, UAVs, free fall:** object view distance follows height above the ground or sea,
   from the player view distance at the surface to the aircraft view distance at the fixed ceiling.
-- **High ground** (*High Ground Sightlines*): when a player overlooks open country in at least three
-  directions, the view distance rises to how far they can see (1, 2 or 4 km, capped at the aircraft value).
+- **High ground** (*High Ground Sightlines*): three rays go out where the player is looking (straight ahead
+  and 30 degrees either side). When at least two of them overlook open country, the view distance rises to how
+  far they can see (1, 2 or 4 km, capped at the aircraft value). Only the view ahead counts, so running
+  down a hill keeps the distance up even though the slope behind blocks the view. Turning round changes it
+  at the next sample.
 - **Towns, forest, indoors** (*Enclosed Areas*): when buildings or trees close a player in within 150 m in
   every direction, object view distance drops towards 500 m. The longest clear line decides, so a long
   street or a gap towards open ground keeps the distance up.

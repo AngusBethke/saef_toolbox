@@ -336,7 +336,8 @@ if (toUpper _type == "GETGROUNDTARGET") exitWith
 	private _objectTarget = _baseObject;
 	if (_settings get "Sightlines") then
 	{
-		private _overlook = ["GetOverlookDistance", [_eye, _baseObject, _settings get "MaxObject"]]
+		private _lookBearing = ["GetLookBearing"] call SAEF_VD_fnc_Sightline;
+		private _overlook = ["GetOverlookDistance", [_eye, _baseObject, _settings get "MaxObject", _lookBearing]]
 			call SAEF_VD_fnc_Sightline;
 		_objectTarget = _objectTarget max _overlook;
 	};

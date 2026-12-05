@@ -14,7 +14,9 @@
 	How to call:
 		["GetHeightAboveSurface", [_unit]] call SAEF_VD_fnc_Sightline;
 		["GetOpenDistance", [_unit, eyePos _unit]] call SAEF_VD_fnc_Sightline;
-		["GetOverlookDistance", [eyePos _unit, _baseViewDistance, _maxViewDistance]] call SAEF_VD_fnc_Sightline;
+		["GetLookBearing"] call SAEF_VD_fnc_Sightline;
+		["GetOverlookDistance", [eyePos _unit, _baseViewDistance, _maxViewDistance, _lookBearing]]
+			call SAEF_VD_fnc_Sightline;
 	``` @endusages
 **/
 
@@ -29,7 +31,8 @@
 		GetEnclosureRange		The distance GetOpenDistance looks out to
 		GetOpenDistance			Longest clear line at eye level, out to the enclosure range
 		IsSheltered				Whether there is a roof or cover directly overhead
-		GetOverlookDistance		How far the unit overlooks open country, from high ground
+		GetLookBearing			Compass bearing the camera is looking along
+		GetOverlookDistance		How far the unit overlooks open country ahead, from high ground
 */
 
 params
@@ -40,7 +43,7 @@ params
 
 private _scriptTag = "SAEF_VD_fnc_Sightline";
 
-// Number of compass directions each probe checks
+// Number of compass directions the eye-level probe checks
 private _directionCount = 8;
 
 // Eye-level probe: how far out (m) a place counts as enclosed
@@ -49,9 +52,13 @@ private _enclosureRange = 150;
 // Overhead probe: how high (m) cover above the eye counts as shelter
 private _shelterHeight = 15;
 
-// High-ground probe: distances (m) tried, furthest first, and how many directions must be open at a distance
+// High-ground probe: distances (m) tried, furthest first
 private _overlookDistances = [4000, 2000, 1000];
-private _overlookDirectionsNeeded = 3;
+
+// High-ground probe: three rays where the player is looking (straight ahead and this many degrees either side),
+// and how many of them must be open at a distance
+private _overlookSpread = 30;
+private _overlookDirectionsNeeded = 2;
 
 // High-ground probe: the eye must be at least this many metres above the far ground per metre of distance
 // (1 m per 100 m), so flat plains and forest floors don't count as wide sightlines
@@ -163,13 +170,30 @@ if (toUpper _type == "ISSHELTERED") exitWith
 };
 
 /*
+	----------------------
+	-- GET LOOK BEARING --
+	----------------------
+
+	Returns the compass bearing (degrees) the camera looks along: where the player is actually looking, with
+	free look, third person and turrets included.
+*/
+if (toUpper _type == "GETLOOKBEARING") exitWith
+{
+	((positionCameraToWorld [0, 0, 1]) vectorDiff (positionCameraToWorld [0, 0, 0])) params ["_dx", "_dy"];
+
+	((_dx atan2 _dy) + 360) mod 360
+};
+
+/*
 	---------------------------
 	-- GET OVERLOOK DISTANCE --
 	---------------------------
 
-	Returns how far (m) the eye overlooks open country: the furthest probe distance at which enough compass
-	directions are both below the eye (by the overlook gradient) and not hidden by terrain. Returns the base
-	view distance when none qualify. Never returns more than the maximum.
+	Returns how far (m) the eye overlooks open country where the player is looking: the furthest probe
+	distance at which enough of the three look rays (ahead and either side) reach ground that is below the eye
+	(by the overlook gradient) and not hidden by terrain. Only the view ahead counts, so running down a hill
+	keeps the distance up even though the slope behind blocks the view. Returns the base view distance when
+	none qualify. Never returns more than the maximum.
 */
 if (toUpper _type == "GETOVERLOOKDISTANCE") exitWith
 {
@@ -177,8 +201,11 @@ if (toUpper _type == "GETOVERLOOKDISTANCE") exitWith
 	[
 		["_eye", [0, 0, 0], [[]], 3],
 		["_baseViewDistance", 1200, [0]],
-		["_maxViewDistance", 5000, [0]]
+		["_maxViewDistance", 5000, [0]],
+		["_lookBearing", 0, [0]]
 	];
+
+	private _bearings = [_lookBearing - _overlookSpread, _lookBearing, _lookBearing + _overlookSpread];
 
 	// terrainIntersectASL always reports a hit when either end is below sea level
 	if ((_eye select 2) <= 0) exitWith { _baseViewDistance };
@@ -191,10 +218,8 @@ if (toUpper _type == "GETOVERLOOKDISTANCE") exitWith
 		if (_distance <= _baseViewDistance) then { continue; };
 
 		private _openDirections = 0;
-		for "_i" from 0 to (_directionCount - 1) do
 		{
-			private _bearing = _i * (360 / _directionCount);
-			private _end = _eye vectorAdd [_distance * (sin _bearing), _distance * (cos _bearing), 0];
+			private _end = _eye vectorAdd [_distance * (sin _x), _distance * (cos _x), 0];
 			_end set [2, ((getTerrainHeightASL _end) max 0) + _overlookTargetHeight];
 
 			// Cheap height check first; the terrain line check is the expensive one
@@ -211,7 +236,7 @@ if (toUpper _type == "GETOVERLOOKDISTANCE") exitWith
 			};
 
 			if (_openDirections >= _overlookDirectionsNeeded) then { break; };
-		};
+		} forEach _bearings;
 
 		_resultOpen = _resultOpen max _openDirections;
 		if (_openDirections >= _overlookDirectionsNeeded) exitWith { _result = _distance; };

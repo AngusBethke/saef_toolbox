@@ -163,7 +163,7 @@ if (toUpper _type == "SHOW") exitWith
 		format ["Height above surface: %1 m (%2)", "Height" call _value, ["on the ground", "airborne"] select (("Airborne" call _value) isEqualTo true)],
 		format ["Longest clear line: %1 m of %2 m", "OpenDistance" call _value, "EnclosureRange" call _value],
 		format ["Roof overhead: %1", "Sheltered" call _value],
-		format ["High ground: %1 m (%2 of 8 directions open)", "Overlook" call _value, "OverlookOpen" call _value],
+		format ["High ground: %1 m (%2 of 3 look rays open)", "Overlook" call _value, "OverlookOpen" call _value],
 		"",
 		format ["Target terrain / objects: %1 / %2 m", "TargetTerrain" call _value, "TargetObject" call _value],
 		format ["Target haze and dust: %1", "TargetAtmosphere" call _value],
