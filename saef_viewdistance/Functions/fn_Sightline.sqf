@@ -60,9 +60,13 @@ private _overlookDistances = [4000, 2000, 1000];
 private _overlookSpread = 30;
 private _overlookDirectionsNeeded = 2;
 
-// High-ground probe: the eye must be at least this many metres above the far ground per metre of distance
-// (1 m per 100 m), so flat plains and forest floors don't count as wide sightlines
+// High-ground probe: somewhere along it, the sight line must pass at least this many metres above the ground
+// per metre of distance (1 m per 100 m: 20 m at 2 km). Looking down a valley or across it at the far hills
+// passes high over the ground; looking across a flat plain skims it, so plains don't count as wide sightlines
 private _overlookGradient = 0.01;
+
+// High-ground probe: where along the sight line (share of its length) the clearance is measured
+private _overlookClearancePoints = [0.25, 0.5, 0.75];
 
 // High-ground probe: the point looked at sits this far (m) above the far ground
 private _overlookTargetHeight = 2;
@@ -190,8 +194,9 @@ if (toUpper _type == "GETLOOKBEARING") exitWith
 	---------------------------
 
 	Returns how far (m) the eye overlooks open country where the player is looking: the furthest probe
-	distance at which enough of the three look rays (ahead and either side) reach ground that is below the eye
-	(by the overlook gradient) and not hidden by terrain. Only the view ahead counts, so running down a hill
+	distance at which enough of the three look rays (ahead and either side) reach the ground with nothing in
+	the way, passing high over the ground between (by the overlook gradient). That covers looking down from a
+	hill and looking across a valley at the far slopes. Only the view ahead counts, so running down a hill
 	keeps the distance up even though the slope behind blocks the view. Returns the base view distance when
 	none qualify. Never returns more than the maximum.
 */
@@ -224,9 +229,16 @@ if (toUpper _type == "GETOVERLOOKDISTANCE") exitWith
 			private _end = _eye vectorAdd [_distance * (sin _x), _distance * (cos _x), 0];
 			_end set [2, ((getTerrainHeightASL _end) max 0) + _overlookTargetHeight];
 
-			// Cheap height check first; the terrain line check is the expensive one
-			private _isBelowEye = ((_eye select 2) - (_end select 2)) >= (_distance * _overlookGradient);
-			private _isOpen = _isBelowEye && { !(terrainIntersectASL [_eye, _end]) };
+			// Cheap clearance check first; the terrain line check is the expensive one
+			private _sightLine = _end vectorDiff _eye;
+			private _clearance = 0;
+			{
+				private _point = _eye vectorAdd (_sightLine vectorMultiply _x);
+				_clearance = _clearance max ((_point select 2) - ((getTerrainHeightASL _point) max 0));
+			} forEach _overlookClearancePoints;
+
+			private _isHighAboveGround = _clearance >= (_distance * _overlookGradient);
+			private _isOpen = _isHighAboveGround && { !(terrainIntersectASL [_eye, _end]) };
 			if (_isOpen) then
 			{
 				_openDirections = _openDirections + 1;

@@ -27,7 +27,7 @@
 		Red			Eye-level enclosure ray, drawn up to what it hit
 		Yellow		Overhead ray that found a roof (grey: open sky)
 		Cyan		High-ground ray to a point that counts as open
-		Orange		High-ground ray to a point that is hidden by terrain or not far enough below the eye
+		Orange		High-ground ray to a point hidden by terrain, or one that skims the ground on the way
 
 	Methods:
 		SetEnabled	Turns the debug view on or off
