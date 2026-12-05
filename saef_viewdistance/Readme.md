@@ -44,3 +44,23 @@ go back to the adaptive terrain view distance.
 // Client: turn the adaptive view distance off or on for this player (for a cutscene, say)
 ["SetEnabled", [false]] call SAEF_VD_fnc_ViewDistance;
 ```
+
+## Debugging
+Run this in the debug console with **Local Exec** to see what the view distance measures. Use **Global Exec** to
+turn it on for every player.
+```sqf
+["SetEnabled", [true]] call SAEF_VD_fnc_Debug;   // false turns it off
+```
+Every sample (2 seconds on the ground), the rays it cast are drawn in the world, and a hint shows the
+measured values, the targets and the current view distance.
+
+| Colour | Ray |
+|---|---|
+| Green | Eye-level ray that reached 150 m without a hit |
+| Red | Eye-level ray, drawn up to what it hit |
+| Yellow / grey | Overhead ray: roof found / open sky (only cast when enclosed) |
+| Cyan | High-ground ray to a point that counts as open |
+| Orange | High-ground ray to a point hidden by terrain or not far enough below the eye |
+
+The eye-level rays are only cast with *Enclosed Areas* on, and the high-ground rays only when the player
+isn't enclosed and *High Ground Sightlines* is on. Nothing is drawn in the air.

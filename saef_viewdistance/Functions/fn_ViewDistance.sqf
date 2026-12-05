@@ -228,6 +228,14 @@ if (toUpper _type == "GETTARGET") exitWith
 	private _isAirborne = (_height > _airborneHeight)
 		&& { (_subject isKindOf "Air") || { !(isTouchingGround (vehicle _subject)) } };
 
+	private _debug = ["GetEnabled"] call SAEF_VD_fnc_Debug;
+	if (_debug) then
+	{
+		["Clear"] call SAEF_VD_fnc_Debug;
+		["SetValue", ["Height", round _height]] call SAEF_VD_fnc_Debug;
+		["SetValue", ["Airborne", _isAirborne]] call SAEF_VD_fnc_Debug;
+	};
+
 	private _objectTarget = 0;
 	private _sheltered = false;
 	if (_isAirborne) then
@@ -260,6 +268,14 @@ if (toUpper _type == "GETTARGET") exitWith
 	if ((_settings get "Atmosphere") && { !_sheltered } && { _baseObject > _objectFloorValue }) then
 	{
 		_atmosphereIntensity = (((_baseObject - _objectTarget) / (_baseObject - _objectFloorValue)) max 0) min 1;
+	};
+
+	if (_debug) then
+	{
+		["SetValue", ["TargetTerrain", round _terrainTarget]] call SAEF_VD_fnc_Debug;
+		["SetValue", ["TargetObject", _objectTarget]] call SAEF_VD_fnc_Debug;
+		["SetValue", ["TargetAtmosphere", (round (_atmosphereIntensity * 100)) / 100]] call SAEF_VD_fnc_Debug;
+		["Show"] call SAEF_VD_fnc_Debug;
 	};
 
 	[[_terrainTarget, _objectTarget, _atmosphereIntensity], _isAirborne]

@@ -110,16 +110,30 @@ if (toUpper _type == "GETOPENDISTANCE") exitWith
 		_rays pushBack [_eye, _end, _unit, _ignore, true, 1, "VIEW", "GEOM"];
 	};
 
+	private _debug = ["GetEnabled"] call SAEF_VD_fnc_Debug;
 	private _longest = 0;
 	{
 		private _distance = _enclosureRange;
+		private _rayEnd = (_rays select _forEachIndex) select 1;
 		if (_x isNotEqualTo []) then
 		{
 			(_x select 0) params ["_hitPosition"];
 			_distance = _eye vectorDistance _hitPosition;
+			_rayEnd = _hitPosition;
 		};
 		_longest = _longest max _distance;
+
+		if (_debug) then
+		{
+			["AddRay", [_eye, _rayEnd, ["Hit", "Clear"] select (_x isEqualTo [])]] call SAEF_VD_fnc_Debug;
+		};
 	} forEach (lineIntersectsSurfaces [_rays]);
+
+	if (_debug) then
+	{
+		["SetValue", ["OpenDistance", round _longest]] call SAEF_VD_fnc_Debug;
+		["SetValue", ["EnclosureRange", _enclosureRange]] call SAEF_VD_fnc_Debug;
+	};
 
 	_longest
 };
@@ -135,8 +149,17 @@ if (toUpper _type == "ISSHELTERED") exitWith
 {
 	_params params [["_unit", objNull, [objNull]], ["_eye", [0, 0, 0], [[]], 3]];
 
-	(lineIntersectsSurfaces [_eye, _eye vectorAdd [0, 0, _shelterHeight], _unit, vehicle _unit, true, 1, "VIEW", "GEOM"])
-		isNotEqualTo []
+	private _top = _eye vectorAdd [0, 0, _shelterHeight];
+	private _sheltered = (lineIntersectsSurfaces [_eye, _top, _unit, vehicle _unit, true, 1, "VIEW", "GEOM"])
+		isNotEqualTo [];
+
+	if (["GetEnabled"] call SAEF_VD_fnc_Debug) then
+	{
+		["AddRay", [_eye, _top, ["Sky", "Roof"] select _sheltered]] call SAEF_VD_fnc_Debug;
+		["SetValue", ["Sheltered", _sheltered]] call SAEF_VD_fnc_Debug;
+	};
+
+	_sheltered
 };
 
 /*
@@ -160,7 +183,9 @@ if (toUpper _type == "GETOVERLOOKDISTANCE") exitWith
 	// terrainIntersectASL always reports a hit when either end is below sea level
 	if ((_eye select 2) <= 0) exitWith { _baseViewDistance };
 
+	private _debug = ["GetEnabled"] call SAEF_VD_fnc_Debug;
 	private _result = _baseViewDistance;
+	private _resultOpen = 0;
 	{
 		private _distance = _x min _maxViewDistance;
 		if (_distance <= _baseViewDistance) then { continue; };
@@ -174,16 +199,29 @@ if (toUpper _type == "GETOVERLOOKDISTANCE") exitWith
 
 			// Cheap height check first; the terrain line check is the expensive one
 			private _isBelowEye = ((_eye select 2) - (_end select 2)) >= (_distance * _overlookGradient);
-			if (_isBelowEye && { !(terrainIntersectASL [_eye, _end]) }) then
+			private _isOpen = _isBelowEye && { !(terrainIntersectASL [_eye, _end]) };
+			if (_isOpen) then
 			{
 				_openDirections = _openDirections + 1;
+			};
+
+			if (_debug) then
+			{
+				["AddRay", [_eye, _end, ["Blocked", "Open"] select _isOpen]] call SAEF_VD_fnc_Debug;
 			};
 
 			if (_openDirections >= _overlookDirectionsNeeded) then { break; };
 		};
 
+		_resultOpen = _resultOpen max _openDirections;
 		if (_openDirections >= _overlookDirectionsNeeded) exitWith { _result = _distance; };
 	} forEach _overlookDistances;
+
+	if (_debug) then
+	{
+		["SetValue", ["Overlook", _result]] call SAEF_VD_fnc_Debug;
+		["SetValue", ["OverlookOpen", _resultOpen]] call SAEF_VD_fnc_Debug;
+	};
 
 	_result
 };

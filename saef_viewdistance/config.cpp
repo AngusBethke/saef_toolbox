@@ -27,6 +27,7 @@ class CfgFunctions
 		{
 			file = "saef_viewdistance\Functions";
 			class Atmosphere {};
+			class Debug {};
 			class ModuleViewDistance {};
 			class Sightline {};
 			class ViewDistance {};
