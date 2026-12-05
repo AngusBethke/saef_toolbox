@@ -89,7 +89,7 @@ if (toUpper(_type) == "HANDLE") exitWith
 
 	if ((_waveNumber > 1) && !(missionNamespace getVariable [_runVariable, false])) exitWith
 	{
-		[_scriptTag, 0, (format ["Ending dynamic attack, variable: [%1] is set to false!", _runVariable])] call RS_fnc_LoggingHelper;
+		[_scriptTag, 0, ["Ending dynamic attack, variable: [%1] is set to false!", _runVariable]] call RS_fnc_LoggingHelper;
 	};
 
 	(["GetConfigByTagOrMarker", [_areaTag]] call SAEF_AC_fnc_Helpers) params
@@ -304,12 +304,12 @@ if (toUpper(_type) == "HANDLE") exitWith
 			_escalatingParams
 		];
 
-		[_scriptTag, 4, (format ["Recursing with params: %1", _newParams])] call RS_fnc_LoggingHelper;
+		[_scriptTag, 4, ["Recursing with params: %1", _newParams]] call RS_fnc_LoggingHelper;
 
 		["Handle", _newParams] spawn SAEF_AS_fnc_DynamicAttack;
 	};
 
-	[_scriptTag, 0, (format ["Cannot add any more units to spawn, the attack limit has been reached. This must now be ended with the following command: ['End', ['%1']] call SAEF_AS_fnc_DynamicAttack;", _areaTag])] call RS_fnc_LoggingHelper;
+	[_scriptTag, 0, ["Cannot add any more units to spawn, the attack limit has been reached. This must now be ended with the following command: ['End', ['%1']] call SAEF_AS_fnc_DynamicAttack;", _areaTag]] call RS_fnc_LoggingHelper;
 };
 
 /*
@@ -334,8 +334,8 @@ if (toUpper(_type) == "END") exitWith
 	_runVariable = format ["saef_ac_run_dynamicattack_%1", _areaTag];
 	missionNamespace setVariable [_runVariable, false, true];
 
-	[_scriptTag, 0, (format ["Ended dynamic attack for this variable: [%1]", _runVariable])] call RS_fnc_LoggingHelper;
+	[_scriptTag, 0, ["Ended dynamic attack for this variable: [%1]", _runVariable]] call RS_fnc_LoggingHelper;
 };
 
 // Log warning if type is not recognised
-[_scriptTag, 2, (format ["Unrecognised type [%1], nothing is being executed!", _type])] call RS_fnc_LoggingHelper;
+[_scriptTag, 2, ["Unrecognised type [%1], nothing is being executed!", _type]] call RS_fnc_LoggingHelper;

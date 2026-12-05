@@ -172,7 +172,7 @@ if (toUpper _type == "AMBIENTAIRDROP") exitWith
 				["PlaneCleanup", [_plane, _endPosition]] spawn RS_INV_fnc_Server;
 				["PlanePosDebug", [_plane, _startPosition, (markerDir _strMarker), _endPosition]] spawn RS_INV_fnc_Server;
 
-				["RS_INV_fnc_Server (AmbientAirDrop)", 3, (format ["Invasion Function: Spawned Ambient Plane No.%1 (%2) and called [RS_INV_fnc_Server AmbientAirDropPara] / [RS_INV_fnc_Server PlaneCleanup]", _i, _plane])] call RS_fnc_LoggingHelper;
+				["RS_INV_fnc_Server (AmbientAirDrop)", 3, ["Invasion Function: Spawned Ambient Plane No.%1 (%2) and called [RS_INV_fnc_Server AmbientAirDropPara] / [RS_INV_fnc_Server PlaneCleanup]", _i, _plane]] call RS_fnc_LoggingHelper;
 
 				if (_i == _planeCount) then
 				{
@@ -223,7 +223,7 @@ if (toUpper _type == "AMBIENTAIRDROPPARA") exitWith
 
 		if (!isNull _plane) then
 		{
-			["RS_INV_fnc_Server (AmbientAirDropPara)", 3, (format ["Ambient Para Drop Started for [%1] at Position %2", _plane, _position])] call RS_fnc_LoggingHelper;
+			["RS_INV_fnc_Server (AmbientAirDropPara)", 3, ["Ambient Para Drop Started for [%1] at Position %2", _plane, _position]] call RS_fnc_LoggingHelper;
 
 			// Execute Dummy Parachute Spawn
 			for "_i" from 0 to 11 do
@@ -360,7 +360,7 @@ if (toUpper _type == "PLANECLEANUP") exitWith
 			"_position"
 		];
 
-		["RS_INV_fnc_Server (PlaneCleanup)", 3, (format ["Cleanup started for Vehicle %1", _plane])] call RS_fnc_LoggingHelper;
+		["RS_INV_fnc_Server (PlaneCleanup)", 3, ["Cleanup started for Vehicle %1", _plane]] call RS_fnc_LoggingHelper;
 
 		// Waits until plane is near its destination
 		waitUntil {
@@ -368,7 +368,7 @@ if (toUpper _type == "PLANECLEANUP") exitWith
 			(_plane distance2D _position) <= 300
 		};
 
-		["RS_INV_fnc_Server (PlaneCleanup)", 3, (format ["Deleting Crew and Vehicle for %1", _plane])] call RS_fnc_LoggingHelper;
+		["RS_INV_fnc_Server (PlaneCleanup)", 3, ["Deleting Crew and Vehicle for %1", _plane]] call RS_fnc_LoggingHelper;
 
 		/* 
 			Double Check that there are no players in the plane. 
@@ -419,17 +419,17 @@ if (toUpper _type == "PLANELIGHTS") exitWith
 		switch toUpper(_type) do
 		{
 			case "RED" : {
-				["RS_INV_fnc_Server (PlaneLights)", 3, (format ["Switching light to [%1] for _plane [%2]", _type, _plane])] call RS_fnc_LoggingHelper;
+				["RS_INV_fnc_Server (PlaneLights)", 3, ["Switching light to [%1] for _plane [%2]", _type, _plane]] call RS_fnc_LoggingHelper;
 				[_plane] spawn LIB_fnc_turnInteriorLightStatement;
 			};
 
 			case "GREEN" : {
-				["RS_INV_fnc_Server (PlaneLights)", 3, (format ["Switching light to [%1] for _plane [%2]", _type, _plane])] call RS_fnc_LoggingHelper;
+				["RS_INV_fnc_Server (PlaneLights)", 3, ["Switching light to [%1] for _plane [%2]", _type, _plane]] call RS_fnc_LoggingHelper;
 				[_plane, true] spawn LIB_fnc_changeLightStatement;
 			};
 
 			default {
-				["RS_INV_fnc_Server (PlaneLights)", 1, (format ["Unrecognised _type variable [%1] for _plane [%2]", _type, _plane])] call RS_fnc_LoggingHelper;
+				["RS_INV_fnc_Server (PlaneLights)", 1, ["Unrecognised _type variable [%1] for _plane [%2]", _type, _plane]] call RS_fnc_LoggingHelper;
 			};
 		};
 	};
@@ -457,7 +457,7 @@ if (toUpper _type == "PLANEPOSDEBUG") exitWith
 			"_control"
 		];
 
-		["RS_INV_fnc_Server (PlaneCleanup)", 3, (format ["Position Debug started for Vehicle %1", _plane])] call RS_fnc_LoggingHelper;
+		["RS_INV_fnc_Server (PlaneCleanup)", 3, ["Position Debug started for Vehicle %1", _plane]] call RS_fnc_LoggingHelper;
 
 		// While this plane is not null do this check
 		_control = 1;
@@ -565,7 +565,7 @@ if (toUpper _type == "PLAYERAIRDROP") exitWith
 		} forEach crew _plane;
 		_countPArray = (count _playerArray) - 1;
 
-		["RS_INV_fnc_Server (PlayerAirDrop)", 4, (format ["Players in Array (%1), Array Size (%2)", _playerArray, (_countPArray + 1)])] call RS_fnc_LoggingHelper;
+		["RS_INV_fnc_Server (PlayerAirDrop)", 4, ["Players in Array (%1), Array Size (%2)", _playerArray, (_countPArray + 1)]] call RS_fnc_LoggingHelper;
 
 		["PlaneLights", [_plane, "Red"]] remoteExec ["RS_INV_fnc_Server", 2, false];
 
@@ -573,14 +573,14 @@ if (toUpper _type == "PLAYERAIRDROP") exitWith
 		{
 			["RemoteParaPlane", [(_playerArray select 0), "toJStand"]] remoteExec ["RS_INV_fnc_Client", (_playerArray select 0), false];
 
-			["RS_INV_fnc_Server (PlayerAirDrop)", 4, (format ["Players (%1), Executing toJStand", (_playerArray select 0)])] call RS_fnc_LoggingHelper;
+			["RS_INV_fnc_Server (PlayerAirDrop)", 4, ["Players (%1), Executing toJStand", (_playerArray select 0)]] call RS_fnc_LoggingHelper;
 		};
 
 		for "_i" from 1 to _countPArray do
 		{
 			["RemoteParaPlane", [(_playerArray select _i), "toStand"]] remoteExec ["RS_INV_fnc_Client", (_playerArray select _i), false];
 
-			["RS_INV_fnc_Server (PlayerAirDrop)", 4, (format ["Players (%1), Executing toStand", (_playerArray select _i)])] call RS_fnc_LoggingHelper;
+			["RS_INV_fnc_Server (PlayerAirDrop)", 4, ["Players (%1), Executing toStand", (_playerArray select _i)]] call RS_fnc_LoggingHelper;
 		};
 
 		// Waits until the plane makes it to the drop zone
@@ -603,7 +603,7 @@ if (toUpper _type == "PLAYERAIRDROP") exitWith
 		{
 			["RemoteParaPlane", [(_playerArray select _countPArray), "toDoor"]] remoteExec ["RS_INV_fnc_Client", (_playerArray select _countPArray), false];
 
-			["RS_INV_fnc_Server (PlayerAirDrop)", 4, (format ["Players (%1), Executing toDoor", (_playerArray select _countPArray)])] call RS_fnc_LoggingHelper;
+			["RS_INV_fnc_Server (PlayerAirDrop)", 4, ["Players (%1), Executing toDoor", (_playerArray select _countPArray)]] call RS_fnc_LoggingHelper;
 
 			_countPArray = _countPArray - 1;
 
@@ -652,7 +652,7 @@ if (toUpper _type == "SPAWNEXTRAAI") exitWith
 			_units = _units + [(selectRandom _unitArr)];
 		};
 
-		["RS_INV_fnc_SpawnExtraAI", 4, (format ["Units [%1] that will be spawned for the extra AI", _units])] call RS_fnc_LoggingHelper;
+		["RS_INV_fnc_SpawnExtraAI", 4, ["Units [%1] that will be spawned for the extra AI", _units]] call RS_fnc_LoggingHelper;
 
 		// Get the spawn position for the friendly units
 		_friendlySpawn = missionNamespace getVariable ["RS_INV_DefaultFriendlyAI_Spawn", ""];
@@ -664,11 +664,11 @@ if (toUpper _type == "SPAWNEXTRAAI") exitWith
 		// Spawn the group and move them into the plane
 		_group = [(markerPos _friendlySpawn), (missionNamespace getVariable ["RS_FriendlySide", INDEPENDENT]), _units, [], [], [], [], [], 0] call BIS_fnc_spawnGroup;
 
-		["RS_INV_fnc_SpawnExtraAI", 3, (format ["Group [%1] created moving them to plane [%2]", _group, _plane])] call RS_fnc_LoggingHelper;
+		["RS_INV_fnc_SpawnExtraAI", 3, ["Group [%1] created moving them to plane [%2]", _group, _plane]] call RS_fnc_LoggingHelper;
 
 		// Move all the units to the provided plane
 		{
-			["RS_INV_fnc_SpawnExtraAI", 4, (format ["Moving unit [%1] to plane [%2]", _x, _plane])] call RS_fnc_LoggingHelper;
+			["RS_INV_fnc_SpawnExtraAI", 4, ["Moving unit [%1] to plane [%2]", _x, _plane]] call RS_fnc_LoggingHelper;
 			_x assignAsCargo _plane;
 			_x moveInCargo _plane;
 		} forEach (units _group);
@@ -752,7 +752,7 @@ if (toUpper _type == "SPAWNPLANE") exitWith
 
 		if (_newPlane) then
 		{
-			["RS_INV_fnc_Server (SpawnPlane)", 3, (format ["Plane (%1) is a Player Specific Plane", _vehicle])] call RS_fnc_LoggingHelper;
+			["RS_INV_fnc_Server (SpawnPlane)", 3, ["Plane (%1) is a Player Specific Plane", _vehicle]] call RS_fnc_LoggingHelper;
 
 			missionNamespace setVariable ["RS_INV_ActivePlane", [true, _vehicle], true];
 
@@ -765,7 +765,7 @@ if (toUpper _type == "SPAWNPLANE") exitWith
 			["PlanePosDebug", [_vehicle, _strPos, _direction, _endPos]] spawn RS_INV_fnc_Server;
 		};
 
-		["RS_INV_fnc_Server (SpawnPlane)", 3, (format ["Plane (%1) Created and Returned, Flying at Height %2", _vehicle, _height])] call RS_fnc_LoggingHelper;
+		["RS_INV_fnc_Server (SpawnPlane)", 3, ["Plane (%1) Created and Returned, Flying at Height %2", _vehicle, _height]] call RS_fnc_LoggingHelper;
 
 		// Return the Vehicle
 		_vehicle
@@ -825,4 +825,4 @@ if (toUpper _type == "WATCHCARGONUMBER") exitWith
 	};
 };
 
-[_scriptTag, 2, format ["Unrecognised type [%1], nothing is being executed!", _type]] call RS_fnc_LoggingHelper;
+[_scriptTag, 2, ["Unrecognised type [%1], nothing is being executed!", _type]] call RS_fnc_LoggingHelper;

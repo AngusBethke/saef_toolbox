@@ -487,9 +487,9 @@ if (toUpper(_type) == "TENT_BUILDER") exitWith
 		_commandTentItems pushBack [(typeOf _item), (round _direction), _position];
 	} forEach (_commandTent nearEntities 3);
 
-	["SAEF_LRRP_fnc_CommandTent", 3, (format ["TENT_BUILDER: %1", _commandTentItems])] call RS_fnc_LoggingHelper;
+	["SAEF_LRRP_fnc_CommandTent", 3, ["TENT_BUILDER: %1", _commandTentItems]] call RS_fnc_LoggingHelper;
 };
 
 
 // Log warning if type is not recognised
-["SAEF_LRRP_fnc_CommandTent", 2, (format ["Unrecognised type [%1], nothing is being executed!", _type])] call RS_fnc_LoggingHelper;
+["SAEF_LRRP_fnc_CommandTent", 2, ["Unrecognised type [%1], nothing is being executed!", _type]] call RS_fnc_LoggingHelper;

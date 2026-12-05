@@ -54,12 +54,12 @@ if (toUpper _type == "ACTIONREARM") exitWith
 
 		if (isNil _vehString) exitWith
 		{
-			[_logName, 2, (format ["Vehicle [%1] does not exist!", _vehString])] call RS_fnc_LoggingHelper;
+			[_logName, 2, ["Vehicle [%1] does not exist!", _vehString]] call RS_fnc_LoggingHelper;
 		};
 
 		if (isNil _objString) exitWith
 		{
-			[_logName, 2, (format ["Object [%1] does not exist!", _objString])] call RS_fnc_LoggingHelper;
+			[_logName, 2, ["Object [%1] does not exist!", _objString]] call RS_fnc_LoggingHelper;
 		};
 
 		private
@@ -114,7 +114,7 @@ if (toUpper _type == "ACTIONREARM") exitWith
 		// Map the action to the given object
 		[_vehicle, 0, ["ACE_MainActions"], _action] call ace_interact_menu_fnc_addActionToObject;
 
-		[_logName, 0, (format ["Registering action [%1] for rearming vehicle [%2]", _name, _vehString])] call RS_fnc_LoggingHelper;
+		[_logName, 0, ["Registering action [%1] for rearming vehicle [%2]", _name, _vehString]] call RS_fnc_LoggingHelper;
 	};
 };
 
@@ -144,7 +144,7 @@ if (toUpper _type == "ACTIONRESPAWN") exitWith
 
 		if (isNil _objString) exitWith
 		{
-			[_logName, 2, (format ["Object [%1] does not exist!", _objString])] call RS_fnc_LoggingHelper;
+			[_logName, 2, ["Object [%1] does not exist!", _objString]] call RS_fnc_LoggingHelper;
 		};
 
 		private
@@ -193,7 +193,7 @@ if (toUpper _type == "ACTIONRESPAWN") exitWith
 		// Map the Action to the Player
 		[player, 1, ["ACE_SelfActions"], _action, true] call ace_interact_menu_fnc_addActionToObject;
 
-		[_logName, 0, (format ["Registering action [%1] for respawning vehicle [%2]", _name, _vehString])] call RS_fnc_LoggingHelper;
+		[_logName, 0, ["Registering action [%1] for respawning vehicle [%2]", _name, _vehString]] call RS_fnc_LoggingHelper;
 	};
 };
 
@@ -392,13 +392,13 @@ if (toUpper _type == "PLAYERSETUP") exitWith
 			if ((_tVehString == "") || (_tObjString == "") || (_tVehType == "")) exitWith
 			{
 				// We cannot do anything with no saved variables
-				[_logName, 1, (format ["Variable [%1] missing configuration [_tVehString: %2, _tObjString: %3, _tVehType: %4]", _variable, _tVehString, _tObjString, _tVehType])] call RS_fnc_LoggingHelper;
+				[_logName, 1, ["Variable [%1] missing configuration [_tVehString: %2, _tObjString: %3, _tVehType: %4]", _variable, _tVehString, _tObjString, _tVehType]] call RS_fnc_LoggingHelper;
 			};
 
 			if (isNil _tObjString) exitWith
 			{
 				// We cannot do anything if the respawn position is gone
-				[_logName, 1, (format ["Object [%1] must Exist!", _tObjString])] call RS_fnc_LoggingHelper;
+				[_logName, 1, ["Object [%1] must Exist!", _tObjString]] call RS_fnc_LoggingHelper;
 			};
 
 			// Source any additional scripts
@@ -614,13 +614,13 @@ if (toUpper _type == "SETUP") exitWith
 		if (isNil _vehString) exitWith
 		{
 			// Vehicle is required for initial setup
-			[_logName, 1, (format ["Vehicle [%1] is required for initial setup!", _vehString])] call RS_fnc_LoggingHelper;
+			[_logName, 1, ["Vehicle [%1] is required for initial setup!", _vehString]] call RS_fnc_LoggingHelper;
 		};
 
 		if (isNil _objString) exitWith
 		{
 			// Object is required for initial setup
-			[_logName, 1, (format ["Object [%1] is required for initial setup!", _objString])] call RS_fnc_LoggingHelper;
+			[_logName, 1, ["Object [%1] is required for initial setup!", _objString]] call RS_fnc_LoggingHelper;
 		};
 
 		private
@@ -664,4 +664,4 @@ if (toUpper _type == "SETUP") exitWith
 	};
 };
 
-[_scriptTag, 2, format ["Unrecognised type [%1], nothing is being executed!", _type]] call RS_fnc_LoggingHelper;
+[_scriptTag, 2, ["Unrecognised type [%1], nothing is being executed!", _type]] call RS_fnc_LoggingHelper;

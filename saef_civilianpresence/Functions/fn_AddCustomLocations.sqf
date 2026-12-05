@@ -31,7 +31,7 @@ if (_customLocationString != "") then
 
 if (_locations isEqualTo []) then 
 {
-	["RS Civilian Presence", 2, (format ["No Custom Locations Found"])] call RS_fnc_LoggingHelper;
+	["RS Civilian Presence", 2, ["No Custom Locations Found"]] call RS_fnc_LoggingHelper;
 }
 else
 {
@@ -54,7 +54,7 @@ else
 			_customLocation setVariable _x;
 		} forEach _customVariables;
 		
-		["RS Civilian Presence", 3, (format ["Added Custom Location %1, at position %2", _name, (_location select 1)])] call RS_fnc_LoggingHelper;
+		["RS Civilian Presence", 3, ["Added Custom Location %1, at position %2", _name, (_location select 1)]] call RS_fnc_LoggingHelper;
 		
 	} forEach _locations;
 };

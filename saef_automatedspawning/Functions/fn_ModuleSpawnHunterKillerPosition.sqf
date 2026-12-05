@@ -32,7 +32,7 @@ _scriptTag = "SAEF_AS_fnc_ModuleSpawnHunterKillerPosition";
 // Debug full parameter logging
 if (missionNamespace getVariable ["SAEF_AutomatedSpawning_ExtendedLogging", false]) then
 {
-	[_scriptTag, 4, (format ["Debug Parameters: %1", _this])] call RS_fnc_LoggingHelper;
+	[_scriptTag, 4, ["Debug Parameters: %1", _this]] call RS_fnc_LoggingHelper;
 };
 
 params
@@ -210,7 +210,7 @@ _infoString = _infoString + _tInfoHolder;
 // Hint the message to Zeus
 if (missionNamespace getVariable ["SAEF_AutomatedSpawning_ZeusHint", false]) then
 {
-	[_infoString] remoteExecCall ["SAEF_AS_fnc_CuratorHint", 0, false];
+	[_infoString, true] call SAEF_AS_fnc_CuratorHint;
 };
 
 // We are going to cleanup the module at this point

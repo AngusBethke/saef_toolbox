@@ -105,7 +105,7 @@ if (toUpper _type == "HANDLER") exitWith
 								[
 									"RS_fnc_RespawnPlayer (Handler)", 
 									2, 
-									(format ["Unit with uid [%1] not returned by allPlayers!", _uid])
+									["Unit with uid [%1] not returned by allPlayers!", _uid]
 								] call RS_fnc_LoggingHelper;
 							};
 
@@ -134,7 +134,7 @@ if (toUpper _type == "HANDLER") exitWith
 								[
 									"RS_fnc_RespawnPlayer (Handler)", 
 									2, 
-									(format ["Unit with uid [%1] not returned by allPlayers!", _uid])
+									["Unit with uid [%1] not returned by allPlayers!", _uid]
 								] call RS_fnc_LoggingHelper;
 
 								// Return false
@@ -320,4 +320,4 @@ if (toUpper _type == "INIT") exitWith
 	};
 };
 
-[_scriptTag, 2, format ["Unrecognised type [%1], nothing is being executed!", _type]] call RS_fnc_LoggingHelper;
+[_scriptTag, 2, ["Unrecognised type [%1], nothing is being executed!", _type]] call RS_fnc_LoggingHelper;

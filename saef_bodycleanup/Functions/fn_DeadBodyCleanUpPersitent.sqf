@@ -62,7 +62,7 @@ while {missionNamespace getVariable ["RS_DeadBodyCleanup", true]} do
 			_deleteNum = _deleteNum + 1;
 		} forEach _delNow;
 
-		[_logName, 3, (format ["%1 dead bodies more than %2m away from players have been deleted", _deleteNum, _instCleanDist])] call RS_fnc_LoggingHelper;
+		[_logName, 3, ["%1 dead bodies more than %2m away from players have been deleted", _deleteNum, _instCleanDist]] call RS_fnc_LoggingHelper;
 		
 		if (_countDead > _bodyLimit) then
 		{
@@ -73,7 +73,7 @@ while {missionNamespace getVariable ["RS_DeadBodyCleanup", true]} do
 				deleteVehicle (_deadUnits select _i);
 			};
 
-			[_logName, 3, (format ["%1 dead bodies have been deleted", _deleteNum])] call RS_fnc_LoggingHelper;
+			[_logName, 3, ["%1 dead bodies have been deleted", _deleteNum]] call RS_fnc_LoggingHelper;
 		};
 	};
 	

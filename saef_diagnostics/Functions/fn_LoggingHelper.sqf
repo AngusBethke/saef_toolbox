@@ -54,7 +54,7 @@ private _levelTags = ["ALWAYS", "ERROR", "WARNING", "INFO", "DEBUG", "VERBOSE"];
 
 if (!(_level isEqualType 0) || {(_level < 0) || {_level >= (count _levelTags)}}) exitWith
 {
-	["RS_fnc_LoggingHelper", 1, (format ["Level type [%1] not recognised! Message: %2", _level, _message])] call RS_fnc_LoggingHelper;
+	["RS_fnc_LoggingHelper", 1, ["Level type [%1] not recognised! Message: %2", _level, _message]] call RS_fnc_LoggingHelper;
 };
 
 if (_level > (missionNamespace getVariable ["RS_Global_LogLevel", 2])) exitWith {};

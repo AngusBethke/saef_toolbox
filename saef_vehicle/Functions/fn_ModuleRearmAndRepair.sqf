@@ -61,7 +61,7 @@ if (_activated) then
 
 	if (_syncedObjects isEqualTo []) exitWith
 	{
-		[_scriptTag, 1, (format ["Cannot create configuration with no synchronised entities!"])] call RS_fnc_LoggingHelper;
+		[_scriptTag, 1, ["Cannot create configuration with no synchronised entities!"]] call RS_fnc_LoggingHelper;
 	};
 
 	// Fetch information from sync'd objects
@@ -82,7 +82,7 @@ if (_activated) then
 		if (_childSyncedObjects isEqualTo []) exitWith
 		{
 			_failed = true;
-			[_scriptTag, 1, (format ["Synchronised object [%1: %2] has no child synchronised objects!", _syncedObject, (typeOf _syncedObject)])] call RS_fnc_LoggingHelper;
+			[_scriptTag, 1, ["Synchronised object [%1: %2] has no child synchronised objects!", _syncedObject, (typeOf _syncedObject)]] call RS_fnc_LoggingHelper;
 		};
 
 		private
@@ -112,7 +112,7 @@ if (_activated) then
 
 	if (_failed) exitWith
 	{
-		[_scriptTag, 1, (format ["Synchronised object processing failed!"])] call RS_fnc_LoggingHelper;
+		[_scriptTag, 1, ["Synchronised object processing failed!"]] call RS_fnc_LoggingHelper;
 	};
 
 	// Validation step
@@ -152,7 +152,7 @@ if (_activated) then
 				if (_objects isEqualTo []) then
 				{
 					_valid = false;
-					[_scriptTag, 1, (format ["Vehicle classname validation removed all classnames!"])] call RS_fnc_LoggingHelper;
+					[_scriptTag, 1, ["Vehicle classname validation removed all classnames!"]] call RS_fnc_LoggingHelper;
 				}
 				else
 				{
@@ -178,7 +178,7 @@ if (_activated) then
 				if (_objects isEqualTo []) then
 				{
 					_valid = false;
-					[_scriptTag, 1, (format ["Object classname validation removed all classnames!"])] call RS_fnc_LoggingHelper;
+					[_scriptTag, 1, ["Object classname validation removed all classnames!"]] call RS_fnc_LoggingHelper;
 				}
 				else
 				{
@@ -193,7 +193,7 @@ if (_activated) then
 
 	if (!_valid) exitWith
 	{
-		[_scriptTag, 1, (format ["Validation for synchronised objects failed!"])] call RS_fnc_LoggingHelper;
+		[_scriptTag, 1, ["Validation for synchronised objects failed!"]] call RS_fnc_LoggingHelper;
 	};
 
 	private

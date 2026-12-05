@@ -30,7 +30,7 @@ _activeVar = format ["SAEF_ASA_INS_%1_CurrentlyActive", toUpper(_type)];
 // Cannot have two vehicles of the same type active at the same time
 if (missionNamespace getVariable [_activeVar, false]) exitWith
 {
-	["SAEF Insertion Spawn Vehicle", 1, format ["Script already running! Params: %1", _this]] call RS_fnc_LoggingHelper;
+	["SAEF Insertion Spawn Vehicle", 1, ["Script already running! Params: %1", _this]] call RS_fnc_LoggingHelper;
 
 	// Exit with null object
 	objNull
@@ -73,7 +73,7 @@ _vehicles = missionNamespace getVariable [_vehicleVariable, []];
 
 if (_vehicles isEqualTo []) exitWith
 {
-	["SAEF_ASA_INS_fnc_SpawnVehicle", 1, format ["No vehicles found for variable: %1", _vehicleVariable]] call RS_fnc_LoggingHelper;
+	["SAEF_ASA_INS_fnc_SpawnVehicle", 1, ["No vehicles found for variable: %1", _vehicleVariable]] call RS_fnc_LoggingHelper;
 	
 	// Exit with null object
 	objNull

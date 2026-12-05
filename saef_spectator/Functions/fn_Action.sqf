@@ -118,4 +118,4 @@ if (toUpper(_type) == "WATCH_ME_ACTION") exitWith
 	[player, 1, ["ACE_SelfActions", "SAEF_Tools"], _action] call ace_interact_menu_fnc_addActionToObject;
 };
 
-["SAEF_SPTR_fnc_View", 2, (format ["Unrecognised type [%1], nothing is being executed!", _type])] call RS_fnc_LoggingHelper;
+["SAEF_SPTR_fnc_View", 2, ["Unrecognised type [%1], nothing is being executed!", _type]] call RS_fnc_LoggingHelper;

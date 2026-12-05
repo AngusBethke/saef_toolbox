@@ -5,11 +5,16 @@
 		Monitors units and attaches local event handlers
 */
 
-private "_eventHandlerCode";
-_eventHandlerCode = {
-	params ["_unit", "_firer", "_distance", "_weapon", "_muzzle", "_mode", "_ammo", "_gunner"];
+// Spectators on other machines read the time of the last shot near a unit to pick targets. Fired near
+// handlers fire for every bullet, so it is broadcast at most every 10 seconds, as CBA_missionTime (synced).
+private _eventHandlerCode = {
+	params ["_unit"];
 
-	_unit setVariable ["SAEF_SPTR_EH_FiredNear_Time", (["GET"] call SAEF_SPTR_fnc_Time), true];
+	private _now = CBA_missionTime;
+	if (_now >= ((_unit getVariable ["SAEF_SPTR_EH_FiredNear_Time", -1000]) + 10)) then
+	{
+		_unit setVariable ["SAEF_SPTR_EH_FiredNear_Time", _now, true];
+	};
 };
 
 // If this is a player, then add a personalised event handler

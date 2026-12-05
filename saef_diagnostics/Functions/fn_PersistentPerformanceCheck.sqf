@@ -95,5 +95,5 @@ while {missionNamespace getVariable ["SAEF_PerformanceDiagnostics_Run", false]} 
 	} forEach allUnits;
 	
 	// Log the result
-	["Performance Diagnostics", 0, (format ["Currently Active Players: %1 || Current AI Amount: %2 || Current Local AI Amount: %3 || Average FPS: %4", _playerCount, _aiCount, _localCount, _avgFPS])] call RS_fnc_LoggingHelper;
+	["Performance Diagnostics", 0, ["Currently Active Players: %1 || Current AI Amount: %2 || Current Local AI Amount: %3 || Average FPS: %4", _playerCount, _aiCount, _localCount, _avgFPS]] call RS_fnc_LoggingHelper;
 };

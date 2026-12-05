@@ -198,4 +198,4 @@ if (toUpper _type == "CLOSE") exitWith
 	[missionNamespace, "SAEF_RIFT_Closed", true] call RS_fnc_SetVariableIfChanged;
 };
 
-[_scriptTag, 2, format ["Unrecognised type [%1], nothing is being executed!", _type]] call RS_fnc_LoggingHelper;
+[_scriptTag, 2, ["Unrecognised type [%1], nothing is being executed!", _type]] call RS_fnc_LoggingHelper;

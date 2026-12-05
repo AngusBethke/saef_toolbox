@@ -15,7 +15,6 @@
 	@param ?code _queueValidation				Condition passed to the Message Queue to evaluate message for processing
 
 	@todo Empty script? Strange.
-	@todo Description says `spawn RS_AS...` when namespace is `SAEF_AS`
 **/
 /* 
 	fn_Persistence.sqf
@@ -33,7 +32,7 @@
 			,"_position"					// Array: Position array to evaluate for distance from the area
 			,"_playerValidation"			// (Optional) Code Block: Condition passed to GetClosestPlayer to evaluate players for inclusion
 			,"_queueValidation"				// (Optional) Code Block: Condition passed to the Message Queue to evaluate message for processing
-		] spawn RS_AS_fnc_Persistence;
+		] spawn SAEF_AS_fnc_Persistence;
 */
 
 params
@@ -49,7 +48,7 @@ params
 ];
 
 // Wait until the group is dead
-_j = 1;
+private _j = 1;
 waitUntil {
 	// Suspend
 	sleep 10;
@@ -63,29 +62,18 @@ waitUntil {
 	_j = _j + 1;
 	
 	// Test if player is close by
-	_closePlayer = ["GetClosest", [_position, _range, _playerValidation]] call RS_PLYR_fnc_Players;
+	private _closePlayer = ["GetClosest", [_position, _range, _playerValidation]] call RS_PLYR_fnc_Players;
 	
 	// If there is no player close by, then we exit out
 	(_closePlayer isEqualTo [0,0,0])
 };
 
-private
-[
-	"_groupCount"
-];
-
-_groupCount = 0;
+private _groupCount = 0;
 
 // Once the player is out of range we need to clean up the group
 {
-	private
-	[
-		"_group",
-		"_count"
-	];
-
-	_group = _x;
-	_count = (count (units _group));
+	private _group = _x;
+	private _count = (count (units _group));
 
 	if (_count > _groupCount) then
 	{

@@ -54,7 +54,7 @@ if (_var_SAEF_CivilianPresence_Enabled) exitWith
 	[
 		"RS Civilian Presence", 
 		0, 
-		(format [
+		[
 			"Civilian Presence Launching with Parameters: [RunOnServer: %1], [RunOnClient: %2], [RunUnitTypeHandler: %3], [Debug: %4], [UseAgents: %5], [UsePanicMode: %6], [MaxUnitCount: %7], [MaxTotalUnitCount: %8]",
 			_var_SAEF_CivilianPresence_RunOnServer,
 			_var_SAEF_CivilianPresence_RunOnClient,
@@ -64,7 +64,7 @@ if (_var_SAEF_CivilianPresence_Enabled) exitWith
 			_var_SAEF_CivilianPresence_UsePanicMode,
 			_var_SAEF_CivilianPresence_MaxUnitCount,
 			_var_SAEF_CivilianPresence_MaxTotalUnitCount
-		])
+		]
 	] call RS_fnc_LoggingHelper;
 
 	_supportedLocationTypes = [];

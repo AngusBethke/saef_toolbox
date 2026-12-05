@@ -55,7 +55,7 @@ if (toUpper(_type) == "CREATE") exitWith
 	// State must be in allowed states
 	if (!(_state in _taskStates)) exitWith
 	{
-		[_scriptTag, 1, (format ["Unrecognised state [%1], cannot create the task!", _state])] call RS_fnc_LoggingHelper;
+		[_scriptTag, 1, ["Unrecognised state [%1], cannot create the task!", _state]] call RS_fnc_LoggingHelper;
 	};
 
 	// Get a safe id
@@ -90,7 +90,7 @@ if (toUpper(_type) == "CREATE") exitWith
 		[
 			_scriptTag, 
 			1, 
-			(format ["Condition of compeletion for task [%1] defaulted, states are now controlled by the following variables: %2", _taskId, [(format ["%1_complete", _taskId]), (format ["%1_failed", _taskId]), (format ["%1_cancelled", _taskId])]])
+			["Condition of compeletion for task [%1] defaulted, states are now controlled by the following variables: %2", _taskId, [(format ["%1_complete", _taskId]), (format ["%1_failed", _taskId]), (format ["%1_cancelled", _taskId])]]
 		] call RS_fnc_LoggingHelper;
 
 		_conditionOfCompletion = [
@@ -274,4 +274,4 @@ if (toUpper(_type) == "GETSAFEID") exitWith
 };
 
 // Log warning if type is not recognised
-[_scriptTag, 2, (format ["Unrecognised type [%1], nothing is being executed!", _type])] call RS_fnc_LoggingHelper;
+[_scriptTag, 2, ["Unrecognised type [%1], nothing is being executed!", _type]] call RS_fnc_LoggingHelper;

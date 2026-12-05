@@ -36,7 +36,7 @@ _scriptTag = "Loadout: ReplaceMissingRadio";
 
 if (!canSuspend) exitWith
 {
-	[_scriptTag, 1, (format ["Function must be executed with suspension using 'spawn' instead of 'call'"])] call RS_fnc_LoggingHelper;
+	[_scriptTag, 1, ["Function must be executed with suspension using 'spawn' instead of 'call'"]] call RS_fnc_LoggingHelper;
 };
 
 params
@@ -79,7 +79,7 @@ while {_watchTime >= _control} do
 
 	if (!_found) exitWith
 	{
-		[_scriptTag, 0, (format ["Radio [%1] missing from unit's [%2] inventory, replacing it now...", _radio, _unit])] call RS_fnc_LoggingHelper;
+		[_scriptTag, 0, ["Radio [%1] missing from unit's [%2] inventory, replacing it now...", _radio, _unit]] call RS_fnc_LoggingHelper;
 		
 		_unit linkItem _radio;
 	};
@@ -88,4 +88,4 @@ while {_watchTime >= _control} do
 	sleep 1;
 };
 
-[_scriptTag, 0, (format ["Helper for Unit [%2] and Radio [%1] Complete...", _radio, _unit])] call RS_fnc_LoggingHelper;
+[_scriptTag, 0, ["Helper for Unit [%2] and Radio [%1] Complete...", _radio, _unit]] call RS_fnc_LoggingHelper;

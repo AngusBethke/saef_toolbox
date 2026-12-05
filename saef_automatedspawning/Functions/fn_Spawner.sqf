@@ -20,7 +20,6 @@
 	@param ?arry _customScripts				String scripts for execution against spawned groups
 	@param ?code _queueValidation				Condition passed to the Message Queue to evaluate message for processing
 
-	@todo Description says `spawn RS_AS...` when namespace is `SAEF_AS`
 **/
 /* 
 	fn_Spawner.sqf
@@ -44,7 +43,7 @@
 			,"_playerValidation				// (Optional) Code Block: Condition passed to GetClosestPlayer to evaluate players for inclusion
 			,"_customScripts				// (Optional) Array: String scripts for execution against spawned groups
 			,"_queueValidation				// (Optional) Code Block: Condition passed to the Message Queue to evaluate message for processing
-		] spawn RS_AS_fnc_Spawner;
+		] spawn SAEF_AS_fnc_Spawner;
 */
 
 params 
@@ -67,74 +66,54 @@ params
 	,["_respawnParams", []]
 ];
 
-private
-[
-	"_scriptTag"
-];
+private _scriptTag = "SAEF_AS_fnc_Spawner";
 
-_scriptTag = "SAEF_AS_fnc_Spawner";
-
-[_scriptTag, 3, (format["<IN> [%1]", _marker])] call RS_fnc_LoggingHelper;
+[_scriptTag, 3, ["<IN> [%1]", _marker]] call RS_fnc_LoggingHelper;
 
 // Set the ai up to spawn if the players enter the area
 if (_radiusSpawn) exitWith
 {
-	private
-	[
-		"_params"
-	];
-
 	// AI Re-balance
 	["UpdateRemote", [clientOwner, _count]] remoteExecCall ["SAEF_AS_fnc_AiCount", 2, false];
 
-	_params = _this;
+	private _params = _this;
 	_params set [9, false];
 	[_params, "SAEF_AS_fnc_Spawner", _range, (markerPos [_secondaryMarker, true]), _playerValidation, _queueValidation] spawn SAEF_AS_fnc_Radius;
 
-	[_scriptTag, 3, (format["<OUT> [%1]", _marker])] call RS_fnc_LoggingHelper;
+	[_scriptTag, 3, ["<OUT> [%1]", _marker]] call RS_fnc_LoggingHelper;
 };
 
 // If our variable for running these spawns is still active
 if ((missionNamespace getVariable [_persistenceVariable, true]) || (_persistenceVariable == "")) then
 {
-	private
-	[
-		"_units",
-		"_unitArr",
-		"_side",
-		"_group",
-		"_script",
-		"_isVehicle"
-	];
-
 	// Mission variables used to derive information for spawning
-	_units = [];
-	_unitArr = missionNamespace getVariable [_unitVar, []];
-	_side = missionNamespace getVariable [_sideVar, "EMPTY"];
+	private _units = [];
+	private _unitArr = missionNamespace getVariable [_unitVar, []];
+	private _side = missionNamespace getVariable [_sideVar, "EMPTY"];
 
 	// Error Handling - If variables are unset we can get this to retry itself, because those can be fixed at runtime
 	if (_unitArr isEqualTo []) exitWith
 	{
-		[_scriptTag, 1, (format ["No value found in variable [%1] re-queueing in 60 seconds...", _unitVar])] call RS_fnc_LoggingHelper;
+		[_scriptTag, 1, ["No value found in variable [%1] re-queueing in 60 seconds...", _unitVar]] call RS_fnc_LoggingHelper;
 
 		// AI Re-balance
 		["UpdateRemote", [clientOwner, _count]] remoteExecCall ["SAEF_AS_fnc_AiCount", 2, false];
 
 		sleep 60;
 
-		["Enqueue", ["SAEF_SpawnerQueue", _this, "RS_AS_fnc_Spawner", _queueValidation]] call RS_MQ_fnc_Message;
+		["Enqueue", ["SAEF_SpawnerQueue", _this, "SAEF_AS_fnc_Spawner", _queueValidation]] call RS_MQ_fnc_Message;
 	};
 
 	if (toUpper(format ["%1", _side]) == "EMPTY") exitWith
 	{
-		[_scriptTag, 1, (format ["No value found in variable [%1] re-queueing in 60 seconds...", _sideVar])] call RS_fnc_LoggingHelper;
+		[_scriptTag, 1, ["No value found in variable [%1] re-queueing in 60 seconds...", _sideVar]] call RS_fnc_LoggingHelper;
 
 		// AI Re-balance
 		["UpdateRemote", [clientOwner, _count]] remoteExecCall ["SAEF_AS_fnc_AiCount", 2, false];
 
 		sleep 60;
 
-		["Enqueue", ["SAEF_SpawnerQueue", _this, "RS_AS_fnc_Spawner", _queueValidation]] call RS_MQ_fnc_Message;
+		["Enqueue", ["SAEF_SpawnerQueue", _this, "SAEF_AS_fnc_Spawner", _queueValidation]] call RS_MQ_fnc_Message;
 	};
 
 	// If set, AI Director will take control of the number of AI to spawn
@@ -150,7 +129,7 @@ if ((missionNamespace getVariable [_persistenceVariable, true]) || (_persistence
 	};
 	
 	// If there is only one unit we need to yank this out of the array
-	_isVehicle = false;
+	private _isVehicle = false;
 	if ((count _units) == 1) then
 	{
 		_units = (_units select 0);
@@ -160,14 +139,8 @@ if ((missionNamespace getVariable [_persistenceVariable, true]) || (_persistence
 	{
 		if (_useAiDirector) then
 		{
-			private
-			[
-				"_areaSize",
-				"_varSpawn"
-			];
-
-			_areaSize = ["DetermineAreaSize", [_marker]] call SAEF_AID_fnc_Difficulty;
-			_varSpawn = "";
+			private _areaSize = ["DetermineAreaSize", [_marker]] call SAEF_AID_fnc_Difficulty;
+			private _varSpawn = "";
 
 			if (toUpper(_type) == "PAT") then
 			{
@@ -187,8 +160,8 @@ if ((missionNamespace getVariable [_persistenceVariable, true]) || (_persistence
 	};
 
 	// Spawns the Group
-	_group = createGroup [_side, true];
-	_script = [_marker, _type, _units, _side, _area, _secondaryMarker, false, [], _group] spawn RS_DS_fnc_DynaSpawn;
+	private _group = createGroup [_side, true];
+	private _script = [_marker, _type, _units, _side, _area, _secondaryMarker, false, [], _group] spawn RS_DS_fnc_DynaSpawn;
 		
 	waitUntil {
 		sleep 0.1;
@@ -203,12 +176,7 @@ if ((missionNamespace getVariable [_persistenceVariable, true]) || (_persistence
 	// Mark the vehicle for persistence deletion
 	if (_isVehicle) then
 	{
-		private
-		[
-			"_vehicle"
-		];
-
-		_vehicle = (vehicle (leader _group));
+		private _vehicle = (vehicle (leader _group));
 
 		if (((typeOf _vehicle) == _units) && (_vehicle != (leader _group))) then
 		{
@@ -218,6 +186,13 @@ if ((missionNamespace getVariable [_persistenceVariable, true]) || (_persistence
 
 	// Ensure linked area is set so we can track this group
 	_group setVariable ["SAEF_AS_Linked_Area", _marker, true];
+
+	// A patrol spawned into an area that is already under attack is released straight away (later counter-attacks
+	// release it through RS_DS_fnc_TaskPatrolV2's ReleasePatrols)
+	if (missionNamespace getVariable [(format ["Area_%1_UnderAttack", _marker]), false]) then
+	{
+		["ReleasePatrol", [_group]] call RS_DS_fnc_TaskPatrolV2;
+	};
 
 	// Group Specific Settings
 	_groupCode forEach units _group;
@@ -230,16 +205,11 @@ if ((missionNamespace getVariable [_persistenceVariable, true]) || (_persistence
 	// Set the ai up to de-spawn if the players leave the area again
 	if (_persistenceVariable != "") exitWith
 	{
-		private
-		[
-			"_params"
-		];
-		
-		_params = _this;
+		private _params = _this;
 		_params set [9, true];
 		[_params, [_group], "SAEF_AS_fnc_Spawner", _persistenceVariable, _range, (markerPos [_secondaryMarker, true]), _playerValidation, _queueValidation] spawn SAEF_AS_fnc_Persistence;
 
-		[_scriptTag, 3, (format["<OUT> [%1] | Persisting...", _marker])] call RS_fnc_LoggingHelper;
+		[_scriptTag, 3, ["<OUT> [%1] | Persisting...", _marker]] call RS_fnc_LoggingHelper;
 	};
 
 	// Respawn the group if the variable is still set
@@ -254,7 +224,7 @@ if ((missionNamespace getVariable [_persistenceVariable, true]) || (_persistence
 		// Set up our Variable
 		missionNamespace setVariable [_respawnVariable, true, true];
 
-		[_scriptTag, 0, (format["Persisting squad with variable [%1], toggle to false to end persistence.", _respawnVariable])] call RS_fnc_LoggingHelper;
+		[_scriptTag, 0, ["Persisting squad with variable [%1], toggle to false to end persistence.", _respawnVariable]] call RS_fnc_LoggingHelper;
 		
 		[_this, _group, "SAEF_AS_fnc_Spawner", _respawnVariable, _respawnTime, _queueValidation] spawn SAEF_AS_fnc_Recursive;
 
@@ -266,10 +236,10 @@ else
 	// AI Re-balance
 	["UpdateRemote", [clientOwner, _count]] remoteExecCall ["SAEF_AS_fnc_AiCount", 2, false];
 	
-	[_scriptTag, 2, (format["Spawn will not occur as the area [%1] has been disabled [%2]", _persistenceVariable, _marker])] call RS_fnc_LoggingHelper;
+	[_scriptTag, 2, ["Spawn will not occur as the area [%1] has been disabled [%2]", _persistenceVariable, _marker]] call RS_fnc_LoggingHelper;
 };
 
-[_scriptTag, 3, (format["<OUT> [%1]", _marker])] call RS_fnc_LoggingHelper;
+[_scriptTag, 3, ["<OUT> [%1]", _marker]] call RS_fnc_LoggingHelper;
 
 /*
 	END

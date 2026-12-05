@@ -12,7 +12,6 @@
 	@param ?code _playerValidation			Condition passed to GetClosestPlayer to evaluate players for inclusion
 	@param ?code _queueValidation				Condition passed to the Message Queue to evaluate message for processing
 
-	@todo Description says `spawn RS_AS...` when namespace is `SAEF_AS`
 **/
 /*
 	fn_Radius.sqf
@@ -28,7 +27,7 @@
 			,"_position"					// Array: Position array to evaluate for distance from the area
 			,"_playerValidation"			// (Optional) Code Block: Condition passed to GetClosestPlayer to evaluate players for inclusion
 			,"_queueValidation"				// (Optional) Code Block: Condition passed to the Message Queue to evaluate message for processing
-		] spawn RS_AS_fnc_Radius;
+		] spawn SAEF_AS_fnc_Radius;
 */
 
 params 
@@ -43,15 +42,15 @@ params
 
 [_script, 3, "Starting wait for Player"] call RS_fnc_LoggingHelper;
 
-_j = 1;
+private _j = 1;
 waitUntil {
 	// Suspend
 	sleep 5;
-	_valid = false;
-	_tooClose = false;
+	private _valid = false;
+	private _tooClose = false;
 	
 	// Test if player is close by
-	_closePlayer = ["GetClosest", [_position, _range, _playerValidation]] call RS_PLYR_fnc_Players;
+	private _closePlayer = ["GetClosest", [_position, _range, _playerValidation]] call RS_PLYR_fnc_Players;
 	
 	// If there is a player close by
 	if (!(_closePlayer isEqualTo [0,0,0])) then
