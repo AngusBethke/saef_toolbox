@@ -351,7 +351,7 @@ variables, renamed as follows. See `saef_airborne\readme.md`.
 | `SAEF_ASA_INS_ParadropCargoItems` | `SAEF_ABN_CargoItems` |
 | `SAEF_ASA_INS_Helicopters` | `SAEF_ABN_Helicopters` |
 | `RS_INV_*` set by the old `Invasion_Start_Server.sqf` | one `SAEF_ABN_Invasion` array (see `fn_Invasion.sqf`) |
-| `RS_MissionPhase` (stopped the AA guns and ambient planes) | `SAEF_ABN_Invasion_Stop` |
+| `RS_MissionPhase` (stopped the AA guns and ambient planes) | `SAEF_ABN_Invasion_Stop`, or the ambient timeout (third value of the ambient array, 7200 s by default, 0 for never) |
 
 | Old function | New call |
 |---|---|
