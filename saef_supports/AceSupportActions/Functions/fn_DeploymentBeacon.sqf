@@ -32,7 +32,7 @@ if (toUpper(_type) == "DEPLOY") then
 	_position = (player getRelPos [1, 0]);
 	_direction = (getDir player);
 
-	["Enqueue", ["SAEF_ASA_INS_Queue", [_beaconObj, _beaconName, _deployPara, _position, _direction], "SAEF_ASA_fnc_HandleDeploymentBeaconPlacement"]] call RS_MQ_fnc_Message;
+	["Enqueue", ["SAEF_ASA_Queue", [_beaconObj, _beaconName, _deployPara, _position, _direction], "SAEF_ASA_fnc_HandleDeploymentBeaconPlacement"]] call RS_MQ_fnc_Message;
 };
 
 if (toUpper(_type) == "DEPLOYNOPLAYER") then
@@ -46,7 +46,7 @@ if (toUpper(_type) == "DEPLOYNOPLAYER") then
 		"_direction"
 	];
 
-	["Enqueue", ["SAEF_ASA_INS_Queue", [_beaconObj, _beaconName, _deployPara, _position, _direction], "SAEF_ASA_fnc_HandleDeploymentBeaconPlacement"]] call RS_MQ_fnc_Message;
+	["Enqueue", ["SAEF_ASA_Queue", [_beaconObj, _beaconName, _deployPara, _position, _direction], "SAEF_ASA_fnc_HandleDeploymentBeaconPlacement"]] call RS_MQ_fnc_Message;
 };
 
 if (toUpper(_type) == "DEPLOYACTION") then
@@ -102,7 +102,7 @@ if (toUpper(_type) == "MOVE") then
 		// Either paradrop the player or move them to the beacon
 		if (_beacon getVariable ["SAEF_ASA_DeployObject_Para", false]) then
 		{
-			[_beacon, "PARA", ["ACE_NonSteerableParachute"]] spawn SAEF_ASA_INS_fnc_HandleInsertion;
+			["Request", ["PARA", _beacon, player]] remoteExecCall ["SAEF_ABN_fnc_Flight", 2];
 		}
 		else
 		{
@@ -177,7 +177,7 @@ if (toUpper(_type) == "CARGOACTIONS") then
 
 	// Parse the objects
 	_beaconObj = (call compile _beaconObjString);
-	_cargoItems = missionNamespace getVariable ["SAEF_ASA_INS_ParadropCargoItems", []];
+	_cargoItems = missionNamespace getVariable ["SAEF_ABN_CargoItems", []];
 
 	{
 		_x params
@@ -196,10 +196,11 @@ if (toUpper(_type) == "CARGOACTIONS") then
 		_action = [(format ["SAEF_ASA_Deploy_Cargo_%1", _forEachIndex]), (format ["Request: %1", _itemDisplayName]), "",
 			{
 				params ["_target", "_player", "_params"];
+				_params params ["_beacon", "_cargo"];
 
-				_params spawn SAEF_ASA_INS_fnc_HandleInsertion;
+				["Request", ["CARGO", _beacon, _player, _cargo]] remoteExecCall ["SAEF_ABN_fnc_Flight", 2];
 			},
-			{true}, {}, [_beaconObj, "CARGO", [_itemClassName, _additionalScripts]] , [0,0,0], 100
+			{true}, {}, [_beaconObj, [_itemClassName, _additionalScripts]], [0,0,0], 100
 		] call ace_interact_menu_fnc_createAction;			
 
 		[_beaconObj, 0, ["ACE_MainActions"], _action] call ace_interact_menu_fnc_addActionToObject;
