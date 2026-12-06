@@ -116,6 +116,10 @@ if (toUpper _type == "GET") exitWith
 	_params params [["_id", "", [""]], ["_key", "", [""]], ["_default", nil]];
 
 	private _state = (["Registry"] call SAEF_ABN_fnc_Flight) getOrDefault [_id, createHashMap];
+
+	// An undefined variable can't go in an array, so a call without a default reads the key directly (nil if missing)
+	if (isNil "_default") exitWith { _state get _key };
+
 	_state getOrDefault [_key, _default]
 };
 
