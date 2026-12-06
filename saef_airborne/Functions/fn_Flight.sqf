@@ -18,7 +18,7 @@
 		A flight is one aircraft on one route with a drop zone: the invasion's planes, a beacon paradrop or
 		cargo drop, an ambient fly-over. Flights live on the server in the SAEF_ABN_Flights registry (a hashmap
 		of flight id to state), read and written only through Get and Set. Clients see a flight through its
-		aircraft: SAEF_ABN_Phase and SAEF_ABN_JumpStyle are set on it for every machine.
+		aircraft: SAEF_ABN_JumpStyle and SAEF_ABN_FlightId are set on it for every machine (SAEF_ABN_Phase on the server only).
 
 		Phases: BOARDING > CLOSED (no more boarding) > RED (stand up) > GREEN (jump or drop) > EGRESS > DONE
 
@@ -120,7 +120,7 @@ if (toUpper _type == "GET") exitWith
 
 /*
 	-- SET --
-	Sets a value in a flight's state. The phase is also set on the aircraft for every machine.
+	Sets a value in a flight's state. The phase is also set on the aircraft (server only).
 */
 if (toUpper _type == "SET") exitWith
 {
@@ -134,7 +134,7 @@ if (toUpper _type == "SET") exitWith
 		private _aircraft = _state getOrDefault ["aircraft", objNull];
 		if (!isNull _aircraft) then
 		{
-			_aircraft setVariable ["SAEF_ABN_Phase", _value, true];
+			_aircraft setVariable ["SAEF_ABN_Phase", _value];
 		};
 
 		[_scriptTag, 3, ["Flight [%1] is now %2", _id, _value]] call RS_fnc_LoggingHelper;
@@ -451,4 +451,4 @@ if (toUpper _type == "END") exitWith
 	(["Registry"] call SAEF_ABN_fnc_Flight) deleteAt _id;
 };
 
-[_scriptTag, 2, format ["Unrecognised type [%1], nothing is being executed!", _type]] call RS_fnc_LoggingHelper;
+[_scriptTag, 2, ["Unrecognised type [%1], nothing is being executed!", _type]] call RS_fnc_LoggingHelper;

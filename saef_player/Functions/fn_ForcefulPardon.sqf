@@ -26,7 +26,7 @@ if (_var_SAEF_Player_ForcefulPardon) then
 	{
 		player setVariable ["SAEF_Player_ForcefulPardon_Run", true, true];
 
-		["SAEF Player", 0, (format ["Forceful Pardon Enabled, set variable [SAEF_Player_ForcefulPardon_Run] on player [%1] to false to disable.", player])] call RS_fnc_LoggingHelper;
+		["SAEF Player", 0, ["Forceful Pardon Enabled, set variable [SAEF_Player_ForcefulPardon_Run] on player [%1] to false to disable.", player]] call RS_fnc_LoggingHelper;
 
 		private
 		[

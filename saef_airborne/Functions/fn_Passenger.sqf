@@ -166,9 +166,16 @@ if (toUpper _type == "JUMP") exitWith
 		unassignVehicle player;
 		player action ["EJECT", _aircraft];
 
+		private _timeout = time + 5;
 		waitUntil {
 			sleep 0.1;
-			(vehicle player) != _aircraft
+			((vehicle player) != _aircraft) || {time > _timeout}
+		};
+
+		// Eject can fail (a locked seat, a busy animation): get the player out regardless
+		if ((vehicle player) == _aircraft) then
+		{
+			moveOut player;
 		};
 
 		sleep 2;
@@ -219,7 +226,7 @@ if (toUpper _type == "FLAK") exitWith
 
 	waitUntil {
 		sleep 5;
-		((getPosATL _unit) select 2) > _minimumHeight
+		(!alive _unit) || {((getPosATL _unit) select 2) > _minimumHeight}
 	};
 
 	while { (alive _unit) && {((getPosATL _unit) select 2) > _minimumHeight} } do
@@ -297,4 +304,4 @@ if (toUpper _type == "NOTIFY") exitWith
 	};
 };
 
-[_scriptTag, 2, format ["Unrecognised type [%1], nothing is being executed!", _type]] call RS_fnc_LoggingHelper;
+[_scriptTag, 2, ["Unrecognised type [%1], nothing is being executed!", _type]] call RS_fnc_LoggingHelper;

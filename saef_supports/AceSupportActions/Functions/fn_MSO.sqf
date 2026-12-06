@@ -45,7 +45,7 @@ if (toUpper _type == "ADDACTIONS") exitWith
 		// Exits script if the object requested doesn't exist
 		if (isNull _object) exitWith 
 		{
-			["SAEF_ASA_fnc_MSO (AddActions)", 1, (format ["Cannot add ACE Actions to an object that does not exist!"])] call RS_fnc_LoggingHelper;
+			["SAEF_ASA_fnc_MSO (AddActions)", 1, ["Cannot add ACE Actions to an object that does not exist!"]] call RS_fnc_LoggingHelper;
 		};
 
 		/* Supports Region */
@@ -225,7 +225,7 @@ if (toUpper _type == "ADDSUBFOLDERS") exitWith
 
 				if (missionNamespace getVariable ["SAEF_ASA_ExtendedLogging", false]) then
 				{
-					["SAEF_ASA_fnc_MSO (AddActions)", 4, (format ["Sub Folder Name [%1] Description [%2]", _subfolderName, _subFolder])] call RS_fnc_LoggingHelper;
+					["SAEF_ASA_fnc_MSO (AddActions)", 4, ["Sub Folder Name [%1] Description [%2]", _subfolderName, _subFolder]] call RS_fnc_LoggingHelper;
 				};
 
 				// Add the Subfolder to Air Supports
@@ -238,7 +238,7 @@ if (toUpper _type == "ADDSUBFOLDERS") exitWith
 
 				if (missionNamespace getVariable ["SAEF_ASA_ExtendedLogging", false]) then
 				{
-					["SAEF_ASA_fnc_MSO (AddActions)", 4, (format ["Adding action to object [%1] with air support parent [%2]", _object, _airSupportsParent])] call RS_fnc_LoggingHelper;
+					["SAEF_ASA_fnc_MSO (AddActions)", 4, ["Adding action to object [%1] with air support parent [%2]", _object, _airSupportsParent]] call RS_fnc_LoggingHelper;
 				};
 			};
 
@@ -265,7 +265,7 @@ if (toUpper _type == "ADDSUBFOLDERS") exitWith
 
 				if (missionNamespace getVariable ["SAEF_ASA_ExtendedLogging", false]) then
 				{
-					["SAEF_ASA_fnc_MSO (AddActions)", 4, (format ["Name [%1] Description [%2]", _name, _description])] call RS_fnc_LoggingHelper;
+					["SAEF_ASA_fnc_MSO (AddActions)", 4, ["Name [%1] Description [%2]", _name, _description]] call RS_fnc_LoggingHelper;
 				};
 
 				_action = [_name, _description, _image, _airSupportCodeBlock, _airSupportValidationCodeBlock, {}, [_plane, _scripts, _loadout, _customCallsigns], [0,0,0], 100] call ace_interact_menu_fnc_createAction;
@@ -274,7 +274,7 @@ if (toUpper _type == "ADDSUBFOLDERS") exitWith
 
 				if (missionNamespace getVariable ["SAEF_ASA_ExtendedLogging", false]) then
 				{
-					["SAEF_ASA_fnc_MSO (AddActions)", 4, (format ["Adding action to object [%1] with current air support parent [%2]", _object, _currentAirSupportsParent])] call RS_fnc_LoggingHelper;
+					["SAEF_ASA_fnc_MSO (AddActions)", 4, ["Adding action to object [%1] with current air support parent [%2]", _object, _currentAirSupportsParent]] call RS_fnc_LoggingHelper;
 				};
 
 			} forEach _airSupports;
@@ -283,4 +283,4 @@ if (toUpper _type == "ADDSUBFOLDERS") exitWith
 	};
 };
 
-[_scriptTag, 2, format ["Unrecognised type [%1], nothing is being executed!", _type]] call RS_fnc_LoggingHelper;
+[_scriptTag, 2, ["Unrecognised type [%1], nothing is being executed!", _type]] call RS_fnc_LoggingHelper;

@@ -20,25 +20,22 @@ if !(hasInterface) exitWith
 };
 
 // Wait until mission setup is complete (off for older missions whose initMissionSetup.sqf never sets
-// initMissionSetup_Complete; otherwise every client would run the setup again after the timeout)
+// initMissionSetup_Complete). The setup runs on the server only: a client never runs it itself, because it
+// broadcasts every spawn config. If it is slow, keep waiting and say so in the RPT every 30 seconds.
 if (["Player_SetupWait"] call SAEF_FMW_fnc_Enabled) then
 {
-	private _control = 0;
+	private _waitStart = diag_tickTime;
+	private _nextWarning = _waitStart + 30;
 	waitUntil {
 		sleep 0.1;
-		_control = _control + 1;
-		((_control >= 100) || (missionNamespace getVariable ["initMissionSetup_Complete", false]))
-	};
 
-	if (!(missionNamespace getVariable ["initMissionSetup_Complete", false])) then
-	{
-		["initPlayerLocal", 1, "InitMissionSetup did not complete for player within alotted timeout, executing locally..."] call RS_fnc_LoggingHelper;
-
-		private _scriptHandle = [] execVM "initMissionSetup.sqf";
-		waitUntil {
-			sleep 0.1;
-			((scriptDone _scriptHandle) || (isNull _scriptHandle))
+		if (diag_tickTime >= _nextWarning) then
+		{
+			_nextWarning = diag_tickTime + 30;
+			["initPlayerLocal", 2, ["Still waiting for the server's mission setup after %1 seconds", round (diag_tickTime - _waitStart)]] call RS_fnc_LoggingHelper;
 		};
+
+		(missionNamespace getVariable ["initMissionSetup_Complete", false])
 	};
 };
 

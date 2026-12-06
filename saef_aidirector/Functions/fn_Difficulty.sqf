@@ -61,7 +61,7 @@ if (toUpper(_type) == "GET") exitWith
 
 			if (_difficultyCount > _maxDifficultyCount) then
 			{
-				["SAEF_AID_fnc_Difficulty", 3, (format ["[GET] Difficulty [%1] is higher than max difficulty [%2], returning the max...", _difficulty, _maxDifficulty])] call RS_fnc_LoggingHelper;
+				["SAEF_AID_fnc_Difficulty", 3, ["[GET] Difficulty [%1] is higher than max difficulty [%2], returning the max...", _difficulty, _maxDifficulty]] call RS_fnc_LoggingHelper;
 				_difficulty = _maxDifficulty;
 			};
 		};
@@ -77,7 +77,7 @@ if (toUpper(_type) == "GET") exitWith
 
 			if (_difficultyCount < _minDifficultyCount) then
 			{
-				["SAEF_AID_fnc_Difficulty", 3, (format ["[GET] Difficulty [%1] is lower than min difficulty [%2], returning the min...", _difficulty, _minDifficulty])] call RS_fnc_LoggingHelper;
+				["SAEF_AID_fnc_Difficulty", 3, ["[GET] Difficulty [%1] is lower than min difficulty [%2], returning the min...", _difficulty, _minDifficulty]] call RS_fnc_LoggingHelper;
 				_difficulty = _minDifficulty;
 			};
 		};
@@ -239,7 +239,7 @@ if (toUpper(_type) == "CLAMPDIFFICULTYBYPLAYERNUMBER") exitWith
 
 	if (_clamped) then
 	{
-		["SAEF_AID_fnc_Difficulty", 3, (format ["[CLAMPDIFFICULTYBYPLAYERNUMBER] Clamping difficulty to [%1] in order to match the number of players [%2]...", _difficulty, (count _players)])] call RS_fnc_LoggingHelper;
+		["SAEF_AID_fnc_Difficulty", 3, ["[CLAMPDIFFICULTYBYPLAYERNUMBER] Clamping difficulty to [%1] in order to match the number of players [%2]...", _difficulty, (count _players)]] call RS_fnc_LoggingHelper;
 	};
 
 	// Default is to return the given difficulty and count
@@ -264,10 +264,10 @@ if (toUpper(_type) == "SET") exitWith
 
 	if (!(_difficulty in _difficultyLevels)) exitWith
 	{
-		["SAEF_AID_fnc_Difficulty", 1, (format ["[SET] Unrecognised difficulty [%1], value cannot be set!", _difficulty])] call RS_fnc_LoggingHelper;
+		["SAEF_AID_fnc_Difficulty", 1, ["[SET] Unrecognised difficulty [%1], value cannot be set!", _difficulty]] call RS_fnc_LoggingHelper;
 	};
 
-	[_scriptTag, 3, (format ["Setting the difficulty: [%1]", _difficulty])] call RS_fnc_LoggingHelper;
+	[_scriptTag, 3, ["Setting the difficulty: [%1]", _difficulty]] call RS_fnc_LoggingHelper;
 
 	missionNamespace setVariable ["SAEF_AID_Difficulty", _difficulty, true];
 };
@@ -290,7 +290,7 @@ if (toUpper(_type) == "SETMAXDIFFICULTY") exitWith
 
 	if (!(_difficulty in _difficultyLevels)) exitWith
 	{
-		["SAEF_AID_fnc_Difficulty", 1, (format ["[SETMAXDIFFICULTY] Unrecognised difficulty [%1], value cannot be set!", _difficulty])] call RS_fnc_LoggingHelper;
+		["SAEF_AID_fnc_Difficulty", 1, ["[SETMAXDIFFICULTY] Unrecognised difficulty [%1], value cannot be set!", _difficulty]] call RS_fnc_LoggingHelper;
 	};
 
 	missionNamespace setVariable ["SAEF_AID_MaxDifficulty", _difficulty, true];
@@ -314,7 +314,7 @@ if (toUpper(_type) == "SETMINDIFFICULTY") exitWith
 
 	if (!(_difficulty in _difficultyLevels)) exitWith
 	{
-		["SAEF_AID_fnc_Difficulty", 1, (format ["[SETMINDIFFICULTY] Unrecognised difficulty [%1], value cannot be set!", _difficulty])] call RS_fnc_LoggingHelper;
+		["SAEF_AID_fnc_Difficulty", 1, ["[SETMINDIFFICULTY] Unrecognised difficulty [%1], value cannot be set!", _difficulty]] call RS_fnc_LoggingHelper;
 	};
 
 	missionNamespace setVariable ["SAEF_AID_MinDifficulty", _difficulty, true];
@@ -367,7 +367,7 @@ if (toUpper(_type) == "SETBYRECOMMENDED") exitWith
 			};
 
 			default {
-				["SAEF_AID_fnc_Difficulty", 1, (format ["[SETBYRECOMMENDED] Unrecognised difficulty [%1]!", _x])] call RS_fnc_LoggingHelper;
+				["SAEF_AID_fnc_Difficulty", 1, ["[SETBYRECOMMENDED] Unrecognised difficulty [%1]!", _x]] call RS_fnc_LoggingHelper;
 			};
 		};
 	} forEach _recDifficulties;
@@ -492,95 +492,27 @@ if (toUpper(_type) == "GETAICOUNT") exitWith
 		["_clampByPositions", false]
 	];
 
-	// Set the radius
-	private
-	[
-		"_radius",
-		"_min",
-		"_max"
-	];
+	// Set the radius and the min/max from the area's settings
+	private _radius = 0;
+	private _min = 0;
+	private _max = 0;
 
-	_radius = 0;
-	_min = 0;
-	_max = 0;
-
-	switch toUpper(_areaSize) do
+	private _areaParams = ["GetAreaParams", [_areaSize]] call SAEF_AID_fnc_Difficulty;
+	if (_areaParams isEqualTo []) then
 	{
-		case "SML": {
-			(missionNamespace getVariable ["SAEF_AreaSpawner_Small_Params", []]) params
-			[
-				["_tBaseAICount", 4],
-				["_tBaseAreaSize", 40],
-				["_tBaseActivationRange", 500],
-				["_tBaseAICountMinMax", [2, 4]]
-			];
-
-			_tBaseAICountMinMax params
-			[
-				"_tMin",
-				"_tMax"
-			];
-			
-			_radius = _tBaseAreaSize;
-			_min = _tMin;
-			_max = _tMax;
-		};
-
-		case "MED": {
-			(missionNamespace getVariable ["SAEF_AreaSpawner_Medium_Params", []]) params
-			[
-				["_tBaseAICount", 8],
-				["_tBaseAreaSize", 50],
-				["_tBaseActivationRange", 500],
-				["_tBaseAICountMinMax", [4, 12]]
-			];
-
-			_tBaseAICountMinMax params
-			[
-				"_tMin",
-				"_tMax"
-			];
-			
-			_radius = _tBaseAreaSize;
-			_min = _tMin;
-			_max = _tMax;
-		};
-
-		case "LRG": {
-			(missionNamespace getVariable ["SAEF_AreaSpawner_Large_Params", []]) params
-			[
-				["_tBaseAICount", 12],
-				["_tBaseAreaSize", 60],
-				["_tBaseActivationRange", 500],
-				["_tBaseAICountMinMax", [12, 20]]
-			];
-
-			_tBaseAICountMinMax params
-			[
-				"_tMin",
-				"_tMax"
-			];
-			
-			_radius = _tBaseAreaSize;
-			_min = _tMin;
-			_max = _tMax;
-		};
-
-		default {
-			["SAEF_AID_fnc_Difficulty", 1, (format ["[GETAICOUNT] Unrecognised area size [%1], ai count cannot be determined!", _areaSize])] call RS_fnc_LoggingHelper;
-		};
+		["SAEF_AID_fnc_Difficulty", 1, ["[GETAICOUNT] Unrecognised area size [%1], ai count cannot be determined!", _areaSize]] call RS_fnc_LoggingHelper;
+	}
+	else
+	{
+		_areaParams params ["", "_baseAreaSize", "", "_baseAICountMinMax"];
+		_baseAICountMinMax params ["_areaMin", "_areaMax"];
+		_radius = _baseAreaSize;
+		_min = _areaMin;
+		_max = _areaMax;
 	};
-	
-	// Determine the ai count
-	private
-	[
-		"_count"
-	];
 
-	_count = ["GetAiCountMinMax", [_position, _min, _max, [_clampByPositions, _radius]]] call SAEF_AID_fnc_Difficulty;
-
-	// Return the count
-	_count
+	// Return the ai count
+	["GetAiCountMinMax", [_position, _min, _max, [_clampByPositions, _radius]]] call SAEF_AID_fnc_Difficulty
 };
 
 /*
@@ -811,81 +743,57 @@ if (toUpper(_type) == "GETAREAMINMAX") exitWith
 		"_areaSize"
 	];
 
-	private
-	[
-		"_min",
-		"_max"
-	];
-
-	_min = 0;
-	_max = 0;
-
-	switch toUpper(_areaSize) do
+	private _areaParams = ["GetAreaParams", [_areaSize]] call SAEF_AID_fnc_Difficulty;
+	if (_areaParams isEqualTo []) exitWith
 	{
-		case "SML": {
-			(missionNamespace getVariable ["SAEF_AreaSpawner_Small_Params", []]) params
-			[
-				["_tBaseAICount", 4],
-				["_tBaseAreaSize", 40],
-				["_tBaseActivationRange", 500],
-				["_tBaseAICountMinMax", [2, 4]]
-			];
-
-			_tBaseAICountMinMax params
-			[
-				"_tMin",
-				"_tMax"
-			];
-			
-			_min = _tMin;
-			_max = _tMax;
-		};
-
-		case "MED": {
-			(missionNamespace getVariable ["SAEF_AreaSpawner_Medium_Params", []]) params
-			[
-				["_tBaseAICount", 8],
-				["_tBaseAreaSize", 50],
-				["_tBaseActivationRange", 500],
-				["_tBaseAICountMinMax", [4, 12]]
-			];
-
-			_tBaseAICountMinMax params
-			[
-				"_tMin",
-				"_tMax"
-			];
-			
-			_min = _tMin;
-			_max = _tMax;
-		};
-
-		case "LRG": {
-			(missionNamespace getVariable ["SAEF_AreaSpawner_Large_Params", []]) params
-			[
-				["_tBaseAICount", 12],
-				["_tBaseAreaSize", 60],
-				["_tBaseActivationRange", 500],
-				["_tBaseAICountMinMax", [12, 20]]
-			];
-
-			_tBaseAICountMinMax params
-			[
-				"_tMin",
-				"_tMax"
-			];
-			
-			_min = _tMin;
-			_max = _tMax;
-		};
-
-		default {
-			["SAEF_AID_fnc_Difficulty", 1, (format ["[GETAICOUNT] Unrecognised area size [%1], ai count cannot be determined!", _areaSize])] call RS_fnc_LoggingHelper;
-		};
+		["SAEF_AID_fnc_Difficulty", 1, ["[GETAREAMINMAX] Unrecognised area size [%1], ai count cannot be determined!", _areaSize]] call RS_fnc_LoggingHelper;
+		[0, 0]
 	};
 
 	// Return the min and max
-	[_min, _max]
+	+(_areaParams select 3)
+};
+
+/*
+	-------------------
+	-- GETAREAPARAMS --
+	-------------------
+
+	The one source of an area size's settings: [baseAICount, baseAreaSize, activationRange, [minAI, maxAI]], from the
+	mission's SAEF_AreaSpawner_<Small|Medium|Large>_Params with these defaults for anything it leaves out.
+	Returns [] for an unrecognised size.
+
+	["GetAreaParams", ["MED"]] call SAEF_AID_fnc_Difficulty;
+*/
+if (toUpper(_type) == "GETAREAPARAMS") exitWith
+{
+	_params params
+	[
+		["_areaSize", "", [""]]
+	];
+
+	private _defaults = switch (toUpper _areaSize) do
+	{
+		case "SML": { ["SAEF_AreaSpawner_Small_Params", [4, 40, 500, [2, 4]]] };
+		case "MED": { ["SAEF_AreaSpawner_Medium_Params", [6, 50, 500, [4, 12]]] };
+		case "LRG": { ["SAEF_AreaSpawner_Large_Params", [12, 60, 500, [12, 20]]] };
+		default { [] };
+	};
+
+	if (_defaults isEqualTo []) exitWith { [] };
+
+	_defaults params ["_variable", "_default"];
+	_default params ["_dAICount", "_dAreaSize", "_dActivationRange", "_dMinMax"];
+
+	(missionNamespace getVariable [_variable, []]) params
+	[
+		["_baseAICount", _dAICount],
+		["_baseAreaSize", _dAreaSize],
+		["_baseActivationRange", _dActivationRange],
+		["_baseAICountMinMax", _dMinMax]
+	];
+
+	[_baseAICount, _baseAreaSize, _baseActivationRange, _baseAICountMinMax]
 };
 
 /*
@@ -907,7 +815,7 @@ if (toUpper(_type) == "GETAICOUNTMINMAX") exitWith
 
 	if ((_min == 0) || (_max == 0)) exitWith
 	{
-		["SAEF_AID_fnc_Difficulty", 2, (format ["[GETAICOUNTMINMAX] Either min [%1] or max [%2] were 0, cannot determine AI count!", _min, _max])] call RS_fnc_LoggingHelper;
+		["SAEF_AID_fnc_Difficulty", 2, ["[GETAICOUNTMINMAX] Either min [%1] or max [%2] were 0, cannot determine AI count!", _min, _max]] call RS_fnc_LoggingHelper;
 
 		// Return Zero
 		0
@@ -915,7 +823,7 @@ if (toUpper(_type) == "GETAICOUNTMINMAX") exitWith
 
 	if (_min > _max) exitWith
 	{
-		["SAEF_AID_fnc_Difficulty", 2, (format ["[GETAICOUNTMINMAX] Either min [%1] or max [%2] are out of range, cannot determine AI count!", _min, _max])] call RS_fnc_LoggingHelper;
+		["SAEF_AID_fnc_Difficulty", 2, ["[GETAICOUNTMINMAX] Either min [%1] or max [%2] are out of range, cannot determine AI count!", _min, _max]] call RS_fnc_LoggingHelper;
 
 		// Return Zero
 		0
@@ -1005,7 +913,7 @@ if (toUpper(_type) == "GETAICOUNTMINMAX") exitWith
 		};
 
 		default {
-			["SAEF_AID_fnc_Difficulty", 2, (format ["[GETAICOUNTMINMAX] Unrecognised difficulty [%1], cannot determine AI count!",_difficulty])] call RS_fnc_LoggingHelper;
+			["SAEF_AID_fnc_Difficulty", 2, ["[GETAICOUNTMINMAX] Unrecognised difficulty [%1], cannot determine AI count!",_difficulty]] call RS_fnc_LoggingHelper;
 			_count = 0;
 		};
 	};
@@ -1031,7 +939,7 @@ if (toUpper(_type) == "GETAICOUNTMINMAX") exitWith
 			if (_count > (count _positions)) then
 			{
 				_count = (count _positions);
-				["SAEF_AID_fnc_Difficulty", 2, (format ["[GETAICOUNTMINMAX] Clamping number of AI to fit available building positions: %1", [_position, _radius, _count]])] call RS_fnc_LoggingHelper;
+				["SAEF_AID_fnc_Difficulty", 2, ["[GETAICOUNTMINMAX] Clamping number of AI to fit available building positions: %1", [_position, _radius, _count]]] call RS_fnc_LoggingHelper;
 			};
 		};
 	};
@@ -1093,31 +1001,20 @@ if (toUpper(_type) == "DETERMINEAREASIZE") exitWith
 		"_marker"
 	];
 
-	private
-	[
-		"_areaSize"
-	];
+	private _upperMarker = toUpper _marker;
+	private _areaSize = "";
 
-	_areaSize = "";
-
-	if (["LRG", _marker] call BIS_fnc_InString) then
+	// The last tag found wins, as before: SML over MED over LRG
 	{
-		_areaSize = "LRG";
-	};
-
-	if (["MED", _marker] call BIS_fnc_InString) then
-	{
-		_areaSize = "MED";
-	};
-
-	if (["SML", _marker] call BIS_fnc_InString) then
-	{
-		_areaSize = "SML";
-	};
+		if (_x in _upperMarker) then
+		{
+			_areaSize = _x;
+		};
+	} forEach ["LRG", "MED", "SML"];
 
 	// Return the area size
 	_areaSize
 };
 
 // Log warning if type is not recognised
-["SAEF_AID_fnc_Difficulty", 2, (format ["Unrecognised type [%1], nothing is being executed!", _type])] call RS_fnc_LoggingHelper;
+["SAEF_AID_fnc_Difficulty", 2, ["Unrecognised type [%1], nothing is being executed!", _type]] call RS_fnc_LoggingHelper;

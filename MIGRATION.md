@@ -322,6 +322,19 @@ The Rift was rebuilt as `saef_rift` (`SAEF_RIFT` classes). It is opt-in: `["Init
 | `RS_Rift_fnc_RiftMarkerHandler` | `["Markers"] spawn SAEF_RIFT_fnc_Site` |
 | `RS_Rift_fnc_RiftSwitch` | `["Switch", [_state]] spawn SAEF_RIFT_fnc_Rift` |
 
+### `SAEF_VD_fnc_ViewDistance` (saef_viewdistance)
+
+The view distance was redesigned rather than ported one to one. Missions use the View Distance module and
+need no changes; these functions were only called by the module.
+
+| Before | After |
+|---|---|
+| `SAEF_VD_fnc_Init` | `["Init", [...]] call SAEF_VD_fnc_ViewDistance` (three new optional parameters at the end) |
+| `SAEF_VD_fnc_PlayerInit` | `(sent to every client by Init)` |
+| `SAEF_VD_fnc_HeightBasedViewDistance` | `(part of the client sample loop)` |
+| `["PLAYER"] call SAEF_VD_fnc_ViewDistance` | `(part of the client sample loop)` |
+| `player setVariable ["SAEF_HeightBasedViewDistance_Run", false]` | `["SetEnabled", [false]] call SAEF_VD_fnc_ViewDistance` |
+
 ## Airborne: saef_invasion and saef_supports Insertion became saef_airborne
 
 The invasion toolkit (`RS_INV`) and the deployment-beacon insertion (`SAEF_ASA_INS`) were merged into one

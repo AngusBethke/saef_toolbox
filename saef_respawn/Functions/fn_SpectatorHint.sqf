@@ -41,7 +41,7 @@ if ((missionNamespace getVariable ["RespawnHandlerHint", false]) && (player getV
 			hint parseText (_text + _image);
 		};
 		default {
-			["RS Respawn", 2, (format ["Hint type %1 not recognised", _type])] call RS_fnc_LoggingHelper;
+			["RS Respawn", 2, ["Hint type %1 not recognised", _type]] call RS_fnc_LoggingHelper;
 		};
 	};
 };

@@ -27,4 +27,7 @@ These functions are for mission makers and admins to call directly; nothing in t
 | `SAEF_SH_fnc_GetSafeMarkerName` | saef_scenery | Returns a marker name with the given tag that isn't in use yet | `private _name = ["my_tag"] call SAEF_SH_fnc_GetSafeMarkerName;` |
 | `SAEF_LRRP_fnc_Init` | saef_lrrp | Starts the long-range recon patrol mechanics (tents, command tent, bergens, gear); call on every machine | `[] call SAEF_LRRP_fnc_Init;` in `init.sqf` |
 
+Electronic warfare (`saef_electronicwarfare`: drones, jammers, air defence, signature strikes) is set up with its
+**EW:** Eden modules and Zeus modules; see `saef_electronicwarfare/Readme.md`.
+
 The spectator (`saef_spectator`) starts itself (post-init) for players in a Virtual Spectator slot.

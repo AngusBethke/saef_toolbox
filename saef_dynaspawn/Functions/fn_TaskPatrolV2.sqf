@@ -63,7 +63,7 @@ if (toUpper(_type) == "STARTPATROL") exitWith
 
 	if (_waypoints isEqualTo []) exitWith
 	{
-		[_scriptTag, 1, (format ["Unable to create waypoints at position %1, for group [%2], with area size [%3]. Waypoints might be underwater, consider flagging '_allowWaterCreation' to true", _pos, _group, _area])] call RS_fnc_LoggingHelper;
+		[_scriptTag, 1, ["Unable to create waypoints at position %1, for group [%2], with area size [%3]. Waypoints might be underwater, consider flagging '_allowWaterCreation' to true", _pos, _group, _area]] call RS_fnc_LoggingHelper;
 	};
 
 	// Create the waypoints for the group
@@ -87,7 +87,7 @@ if (toUpper(_type) == "STARTPATROL") exitWith
 		_wp setWaypointBehaviour _wpBehaviour;
 	} forEach _waypoints;
 
-	["HANDLEPATROL", [_group]] spawn RS_DS_fnc_TaskPatrolV2;
+	["HandlePatrol", [_group]] call RS_DS_fnc_TaskPatrolV2;
 };
 
 /*
@@ -95,55 +95,76 @@ if (toUpper(_type) == "STARTPATROL") exitWith
 	-- HANDLEPATROL --
 	------------------
 
-	Handles the patrol for this group, if their linked area comes under attack, then remove their waypoints and turn them into Hunter Killers
+	Marks the group as a patrol, so a counter-attack on its linked area turns it into hunter killers
+	(ReleasePatrols). SAEF_AS_fnc_Spawner links the area, and releases a patrol whose area is already under attack.
 */
 if (toUpper(_type) == "HANDLEPATROL") exitWith
 {
-	// Wait to initialise
-	sleep 5;
-	
 	_params params
 	[
-		"_group"
+		["_group", grpNull, [grpNull]]
 	];
 
-	private
+	_group setVariable ["RS_DS_TaskPatrol_Patrolling", true, true];
+};
+
+/*
+	--------------------
+	-- RELEASEPATROLS --
+	--------------------
+
+	Server: the area is under attack, so every patrol linked to it becomes a hunter killer, on the machine that
+	owns the group. Called by SAEF_AS_fnc_CounterAttack.
+*/
+if (toUpper(_type) == "RELEASEPATROLS") exitWith
+{
+	_params params
 	[
-		"_marker"
+		["_marker", "", [""]]
 	];
 
-	_marker = _group getVariable ["SAEF_AS_Linked_Area", ""];
-
-	// If no linked area is set, we don't need to manage this
-	if (_marker == "") exitWith {};
-
-	[_scriptTag, 3, (format ["[HANDLEPATROL] Handling patrol for group [%1]...", _group])] call RS_fnc_LoggingHelper;
-
-	private
-	[
-		"_counterAttackVar"
-	];
-
-	_counterAttackVar = (format["Area_%1_UnderAttack", _marker]);
-
-	waitUntil {
-		sleep 10;
-		((missionNamespace getVariable [_counterAttackVar, false]) || (({alive _x} count (units _group)) == 0))
-	};
-
-	// If there are any units left alive, they should become Hunter Killers
-	if (({alive _x} count (units _group)) > 0) then
+	if (!isServer) exitWith
 	{
-		[_scriptTag, 3, (format ["[HANDLEPATROL] Starting hunter killer for group [%1]...", _group])] call RS_fnc_LoggingHelper;
-
-		// Remove waypoints
-		for "_i" from 0 to ((count (waypoints _group)) - 1) do
-		{
-			deleteWaypoint [_group, _i];
-		};
-
-		[_group, 4000, false, []] spawn RS_DS_fnc_HunterKiller;
+		[_scriptTag, 1, "[RELEASEPATROLS] Must run on the server"] call RS_fnc_LoggingHelper;
 	};
+
+	{
+		["ReleasePatrol", [_x]] remoteExecCall ["RS_DS_fnc_TaskPatrolV2", groupOwner _x];
+	} forEach (allGroups select {
+		(_x getVariable ["RS_DS_TaskPatrol_Patrolling", false]) && {(_x getVariable ["SAEF_AS_Linked_Area", ""]) == _marker}
+	});
+};
+
+/*
+	-------------------
+	-- RELEASEPATROL --
+	-------------------
+
+	Local to the group: drops the patrol route and, if anyone is left alive, turns the group into hunter killers.
+*/
+if (toUpper(_type) == "RELEASEPATROL") exitWith
+{
+	_params params
+	[
+		["_group", grpNull, [grpNull]]
+	];
+
+	// Only the owner acts, whatever target the call was sent to
+	if (isNull _group || {!(local _group)} || {!(_group getVariable ["RS_DS_TaskPatrol_Patrolling", false])}) exitWith {};
+
+	_group setVariable ["RS_DS_TaskPatrol_Patrolling", false, true];
+
+	// Waypoints re-index when one is deleted, so delete from the last to the first
+	for "_i" from ((count (waypoints _group)) - 1) to 0 step -1 do
+	{
+		deleteWaypoint [_group, _i];
+	};
+
+	if (({alive _x} count (units _group)) == 0) exitWith {};
+
+	[_scriptTag, 3, ["[RELEASEPATROL] Starting hunter killer for group [%1]...", _group]] call RS_fnc_LoggingHelper;
+
+	[_group, 4000, false, []] spawn RS_DS_fnc_HunterKiller;
 };
 
 /*
@@ -173,7 +194,7 @@ if (toUpper(_type) == "CREATEMARKERS") exitWith
 
 	if (_waypoints isEqualTo []) exitWith
 	{
-		[_scriptTag, 1, (format ["Unable to create waypoints at position %1, for group [%2], with area size [%3]. Waypoints might be underwater, consider flagging '_allowWaterCreation' to true", _pos, _group, _area])] call RS_fnc_LoggingHelper;
+		[_scriptTag, 1, ["Unable to create waypoints at position %1, for group [%2], with area size [%3]. Waypoints might be underwater, consider flagging '_allowWaterCreation' to true", _pos, _group, _area]] call RS_fnc_LoggingHelper;
 	};
 
 	// Create the waypoints for the group
@@ -375,4 +396,4 @@ if (toUpper(_type) == "GETBUILDINGPOSITIONS") exitWith
 };
 
 // Log warning if type is not recognised
-[_scriptTag, 2, (format ["Unrecognised type [%1], nothing is being executed!", _type])] call RS_fnc_LoggingHelper;
+[_scriptTag, 2, ["Unrecognised type [%1], nothing is being executed!", _type]] call RS_fnc_LoggingHelper;

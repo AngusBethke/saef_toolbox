@@ -80,7 +80,7 @@ _supportedLocations = missionNamespace getVariable ["SAEF_CivilianPresence_Suppo
 // Exit if the type of location isn't catered for
 if (!(_type in _supportedLocations)) exitWith 
 {
-	["RS Civilian Presence", 3, (format ["Location %1 is of type: %2, which is not one of the supported locations: %3", (text _location), _type, _supportedLocations])] call RS_fnc_LoggingHelper;
+	["RS Civilian Presence", 3, ["Location %1 is of type: %2, which is not one of the supported locations: %3", (text _location), _type, _supportedLocations]] call RS_fnc_LoggingHelper;
 };
 
 ([_pos, _locations, _supportedLocations] call RS_CP_fnc_GetPositionInfo) params
@@ -94,7 +94,7 @@ if (!(_type in _supportedLocations)) exitWith
 
 if (_debug) then
 {
-	["RS Civilian Presence", 4, (format ["Size Arrays: %1 %2", _sizeLoc, _size])] call RS_fnc_LoggingHelper;
+	["RS Civilian Presence", 4, ["Size Arrays: %1 %2", _sizeLoc, _size]] call RS_fnc_LoggingHelper;
 };
 
 // Create Group
@@ -111,7 +111,7 @@ _maxUnitCount = _location getVariable ["SAEF_CivilianPresence_MaxUnitCount", (mi
 
 if (_debug) then
 {
-	["RS Civilian Presence", 4, (format ["MaxUnitCount: %1", _maxUnitCount])] call RS_fnc_LoggingHelper;
+	["RS Civilian Presence", 4, ["MaxUnitCount: %1", _maxUnitCount]] call RS_fnc_LoggingHelper;
 };
 
 // Derive Unit Count Based on Number of Buildings
@@ -144,7 +144,7 @@ else
 {
 	if (_debug) then
 	{
-		["RS Civilian Presence", 4, (format ["Custom Locations: %1", _customLoc])] call RS_fnc_LoggingHelper;
+		["RS Civilian Presence", 4, ["Custom Locations: %1", _customLoc]] call RS_fnc_LoggingHelper;
 	};
 	
 	_bPosArray = _customLoc;
@@ -152,12 +152,12 @@ else
 
 if (_debug) then
 {
-	["RS Civilian Presence", 4, (format ["Building Positions: %1", _bPosArray])] call RS_fnc_LoggingHelper;
+	["RS Civilian Presence", 4, ["Building Positions: %1", _bPosArray]] call RS_fnc_LoggingHelper;
 };
 
 if (_bPosArray isEqualTo []) exitWith 
 {
-	["RS Civilian Presence", 2, (format ["Civilian Presence Module cannot be created with no building positions in the area: %1", text _location])] call RS_fnc_LoggingHelper;
+	["RS Civilian Presence", 2, ["Civilian Presence Module cannot be created with no building positions in the area: %1", text _location]] call RS_fnc_LoggingHelper;
 };
 
 {
@@ -180,12 +180,12 @@ _heightArray = [];
 
 if (_debug) then
 {
-	["RS Civilian Presence", 4, (format ["Height Array: %1", _heightArray])] call RS_fnc_LoggingHelper;
+	["RS Civilian Presence", 4, ["Height Array: %1", _heightArray]] call RS_fnc_LoggingHelper;
 };
 
 if (_heightArray isEqualTo []) exitWith 
 {
-	["RS Civilian Presence", 2, (format ["Civilian Presence Module cannot be created with no returned heights for buidlings in the area: %1", text _location])] call RS_fnc_LoggingHelper;
+	["RS Civilian Presence", 2, ["Civilian Presence Module cannot be created with no returned heights for buidlings in the area: %1", text _location]] call RS_fnc_LoggingHelper;
 };
 
 _maxHeight = selectMax _heightArray;
@@ -215,12 +215,12 @@ for "_i" from 0 to (_safeBuildNum - 1) do
 
 if (_spwnPosObjects isEqualTo []) exitWith 
 {
-	["RS Civilian Presence", 2, (format ["Civilian Presence Module cannot be created with no linked spawn spots: %1", text _location])] call RS_fnc_LoggingHelper;
+	["RS Civilian Presence", 2, ["Civilian Presence Module cannot be created with no linked spawn spots: %1", text _location]] call RS_fnc_LoggingHelper;
 };
 
 if (_safePosObjetcs isEqualTo []) exitWith 
 {
-	["RS Civilian Presence", 2, (format ["Civilian Presence Module cannot be created with no linked safe spots: %1", text _location])] call RS_fnc_LoggingHelper;
+	["RS Civilian Presence", 2, ["Civilian Presence Module cannot be created with no linked safe spots: %1", text _location]] call RS_fnc_LoggingHelper;
 };
 
 // Create the Logic
@@ -248,7 +248,8 @@ if (!(_unitTypes isEqualTo [])) then
 };
 
 // Set up the triggers
-_trigger = createTrigger ["EmptyDetector", [(_pos select 0), (_pos select 1), _meanHeight]];
+// Server-local: the statements only act on the server, so clients have no reason to evaluate it
+_trigger = createTrigger ["EmptyDetector", [(_pos select 0), (_pos select 1), _meanHeight], false];
 _trigger setTriggerArea [(_sizeLoc select 0), (_sizeLoc select 1), 0, false, _trigHeight];
 _trigger setTriggerActivation ["ANYPLAYER", "PRESENT", true];
 _trigger setTriggerInterval 10;
@@ -261,7 +262,7 @@ if (_debug) then
 	_marker setMarkerSize [_sizeLocDerived, _sizeLocDerived];
 	_marker setMarkerBrush "Border";
 	
-	["RS Civilian Presence", 4, (format ["Created Visual Marker: %1", _marker])] call RS_fnc_LoggingHelper;
+	["RS Civilian Presence", 4, ["Created Visual Marker: %1", _marker]] call RS_fnc_LoggingHelper;
 };
 
 _townVariable = (format ["SAEF_CivilianPresence_%1", _sanAreaName]);
@@ -278,13 +279,13 @@ if (_debug) then
 _trigger setTriggerStatements [(format ["((this) && (missionNamespace getVariable ['SAEF_CivilianPresence_Enabled', false]) && (missionNamespace getVariable ['SAEF_CivilianPresence_RunOnServer', false]) && (missionNamespace getVariable ['%1', false]))", _townVariable]), _onActStatement, _onDeactStatement];
 _trigger synchronizeObjectsAdd [_logic];
 
-["RS Civilian Presence", 0, (format ["Civilian Presence Module created for %1 at %2 and can be enabled or disabled with variable: %3", text _location, _pos, _townVariable])] call RS_fnc_LoggingHelper;
+["RS Civilian Presence", 0, ["Civilian Presence Module created for %1 at %2 and can be enabled or disabled with variable: %3", text _location, _pos, _townVariable]] call RS_fnc_LoggingHelper;
 
 if (_debug) then
 {
-	["RS Civilian Presence", 4, (format ["Trigger Spawn Height: %1 | Trigger Area Height set to: %2", _meanHeight, _trigHeight])] call RS_fnc_LoggingHelper;
-	["RS Civilian Presence", 4, (format ["Civilian Presence Module linked safe spots: %1", _logic getVariable "ModuleCivilianPresenceSafeSpot_F"])] call RS_fnc_LoggingHelper;
-	["RS Civilian Presence", 4, (format ["Civilian Presence Module linked spawn points: %1", _logic getVariable "ModuleCivilianPresenceUnit_F"])] call RS_fnc_LoggingHelper;
+	["RS Civilian Presence", 4, ["Trigger Spawn Height: %1 | Trigger Area Height set to: %2", _meanHeight, _trigHeight]] call RS_fnc_LoggingHelper;
+	["RS Civilian Presence", 4, ["Civilian Presence Module linked safe spots: %1", _logic getVariable "ModuleCivilianPresenceSafeSpot_F"]] call RS_fnc_LoggingHelper;
+	["RS Civilian Presence", 4, ["Civilian Presence Module linked spawn points: %1", _logic getVariable "ModuleCivilianPresenceUnit_F"]] call RS_fnc_LoggingHelper;
 };
 
 /*

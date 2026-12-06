@@ -83,7 +83,7 @@ if ((typeName _callsigns) == "STRING") exitWith
 
 		default 
 		{
-			[_scriptTag, 2, (format ["Unrecognised Callsign Type: %1", _callsigns])] call RS_fnc_LoggingHelper;
+			[_scriptTag, 2, ["Unrecognised Callsign Type: %1", _callsigns]] call RS_fnc_LoggingHelper;
 			
 			// Ensure something is returned
 			_callsignArray = ["Support"];

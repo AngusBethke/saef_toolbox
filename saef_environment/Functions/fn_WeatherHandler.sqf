@@ -28,7 +28,7 @@ _fogParams = fogParams;
 0 setFog _fogParams;
 forceWeatherChange;
 
-["Scripts\Utility\Weather.sqf", 0, (format ["Starting weather handler with variable [RS_Run_WeatherHandler]: %1", [overcast, rain, fogParams]])] call RS_fnc_LoggingHelper;
+["Scripts\Utility\Weather.sqf", 0, ["Starting weather handler with variable [RS_Run_WeatherHandler]: %1", [overcast, rain, fogParams]]] call RS_fnc_LoggingHelper;
 
 // Long Cycle
 while {missionNamespace getVariable ["RS_Run_WeatherHandler", true]} do

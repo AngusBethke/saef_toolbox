@@ -60,7 +60,7 @@ if (toUpper(_type) == "GET") exitWith
 			};
 		} forEach _allUnits;
 
-		["SAEF_SPTR_fnc_Target", 4, (format ["Start O - Target pool: %1", _targetPool])] call RS_fnc_LoggingHelper;
+		["SAEF_SPTR_fnc_Target", 4, ["Start O - Target pool: %1", _targetPool]] call RS_fnc_LoggingHelper;
 	};
 
 	// Remove ignored perspectives from the target pool
@@ -90,12 +90,12 @@ if (toUpper(_type) == "GET") exitWith
 		];
 
 		_unit = _x;
-		_firedNear = _unit getVariable ["SAEF_SPTR_EH_FiredNear_Time", []];
+		_firedNear = _unit getVariable ["SAEF_SPTR_EH_FiredNear_Time", -1000];
 
 		// If this unit is very close to the enemy
 		if (["PROXIMITY_TO_ENEMY", [_unit, 10]] call SAEF_SPTR_fnc_Target) then
 		{
-			["SAEF_SPTR_fnc_Target", 4, (format ["Unit [%1] | Is in very close proximity to enemy (less than 10 meters)...", _unit])] call RS_fnc_LoggingHelper;
+			["SAEF_SPTR_fnc_Target", 4, ["Unit [%1] | Is in very close proximity to enemy (less than 10 meters)...", _unit]] call RS_fnc_LoggingHelper;
 
 			for "_i" from 1 to 5 do
 			{
@@ -104,11 +104,11 @@ if (toUpper(_type) == "GET") exitWith
 		};
 
 		// If this unit has been in a firefight in the last 30 seconds
-		if (!(_firedNear isEqualTo [])) then
+		if (_firedNear isEqualType 0) then
 		{
-			if ((["Difference", [_firedNear]] call SAEF_SPTR_fnc_Time) <= (30 * timeMultiplier)) then
+			if ((CBA_missionTime - _firedNear) <= 30) then
 			{
-				["SAEF_SPTR_fnc_Target", 4, (format ["Unit [%1] | Gunfire has happened nearby in the last 30 seconds...", _unit])] call RS_fnc_LoggingHelper;
+				["SAEF_SPTR_fnc_Target", 4, ["Unit [%1] | Gunfire has happened nearby in the last 30 seconds...", _unit]] call RS_fnc_LoggingHelper;
 
 				// If this is infantry, we're going to increase the weight they have in the randomisation
 				if ((vehicle _unit) == _unit) then
@@ -116,7 +116,7 @@ if (toUpper(_type) == "GET") exitWith
 					// If this unit is within the proximity range of bad guys, then we want to increase their weight in the pool
 					if (["PROXIMITY_TO_ENEMY", [_unit]] call SAEF_SPTR_fnc_Target) then
 					{
-						["SAEF_SPTR_fnc_Target", 4, (format ["Unit [%1] | Is in close proximity to enemy...", _unit])] call RS_fnc_LoggingHelper;
+						["SAEF_SPTR_fnc_Target", 4, ["Unit [%1] | Is in close proximity to enemy...", _unit]] call RS_fnc_LoggingHelper;
 
 						for "_i" from 1 to 5 do
 						{
@@ -130,7 +130,7 @@ if (toUpper(_type) == "GET") exitWith
 				}
 				else
 				{
-					["SAEF_SPTR_fnc_Target", 4, (format ["Unit [%1] | Is in a vehicle...", _unit])] call RS_fnc_LoggingHelper;
+					["SAEF_SPTR_fnc_Target", 4, ["Unit [%1] | Is in a vehicle...", _unit]] call RS_fnc_LoggingHelper;
 
 					_useTargetPool pushBack _unit;
 				};
@@ -140,7 +140,7 @@ if (toUpper(_type) == "GET") exitWith
 		// If this unit is travelling quickly and they're relatively low above the ground
 		if ((((velocityModelSpace (vehicle _unit)) select 1) >= 30) && (((getPosATL (vehicle _unit)) select 2) <= 100)) then
 		{
-			["SAEF_SPTR_fnc_Target", 4, (format ["Unit [%1] | Is travelling quickly and low...", _unit])] call RS_fnc_LoggingHelper;
+			["SAEF_SPTR_fnc_Target", 4, ["Unit [%1] | Is travelling quickly and low...", _unit]] call RS_fnc_LoggingHelper;
 
 			// Prioritise the gunner, their view is more interesting
 			for "_i" from 1 to 3 do
@@ -164,7 +164,7 @@ if (toUpper(_type) == "GET") exitWith
 		// If this unit is travelling very quickly
 		if (((velocityModelSpace (vehicle _unit)) select 1) >= 100) then
 		{
-			["SAEF_SPTR_fnc_Target", 4, (format ["Unit [%1] | Is travelling very quickly...", _unit])] call RS_fnc_LoggingHelper;
+			["SAEF_SPTR_fnc_Target", 4, ["Unit [%1] | Is travelling very quickly...", _unit]] call RS_fnc_LoggingHelper;
 
 			for "_i" from 1 to 3 do
 			{
@@ -206,8 +206,8 @@ if (toUpper(_type) == "GET") exitWith
 		};
 	};
 
-	["SAEF_SPTR_fnc_Target", 4, (format ["Final U - Target pool: %1", _useTargetPool])] call RS_fnc_LoggingHelper;
-	["SAEF_SPTR_fnc_Target", 4, (format ["Final O - Target pool: %1", _targetPool])] call RS_fnc_LoggingHelper;
+	["SAEF_SPTR_fnc_Target", 4, ["Final U - Target pool: %1", _useTargetPool]] call RS_fnc_LoggingHelper;
+	["SAEF_SPTR_fnc_Target", 4, ["Final O - Target pool: %1", _targetPool]] call RS_fnc_LoggingHelper;
 
 	// Return at random one of those targets
 	private
@@ -218,7 +218,7 @@ if (toUpper(_type) == "GET") exitWith
 	_target = (selectRandom _useTargetPool);
 	missionNamespace setVariable ["SAEF_SPTR_MostRecentTarget", _target];
 
-	["SAEF_SPTR_fnc_Target", 3, (format ["Chosen Target: %1", _target])] call RS_fnc_LoggingHelper;
+	["SAEF_SPTR_fnc_Target", 3, ["Chosen Target: %1", _target]] call RS_fnc_LoggingHelper;
 
 	// Return target
 	[_target]
@@ -285,7 +285,7 @@ if (toUpper(_type) == "TRANSITION") exitWith
 				_optics = getText (configfile >> "CfgVehicles" >> (typeOf (vehicle _target)) >> "Turrets" >> "MainTurret" >> "memoryPointGunnerOptics");
 				_gun = getText (configfile >> "CfgVehicles" >> (typeOf (vehicle _target)) >> "Turrets" >> "MainTurret" >> "memoryPointGun");
 
-				["SAEF_SPTR_fnc_Target", 4, (format ["Gun: %1 | Optics: %2", _gun, _optics])] call RS_fnc_LoggingHelper;
+				["SAEF_SPTR_fnc_Target", 4, ["Gun: %1 | Optics: %2", _gun, _optics]] call RS_fnc_LoggingHelper;
 
 				_camera switchCamera "Internal";  
 
@@ -467,13 +467,13 @@ if (toUpper(_type) == "GET_BOUNDING_BOX") exitWith
 
 	if (_vehicleSize isEqualTo []) exitWith
 	{
-		["SAEF_SPTR_fnc_Target", 2, (format ["Could not find bounding box size for vehicle [%1]!", (typeOf _vehicle)])] call RS_fnc_LoggingHelper;
+		["SAEF_SPTR_fnc_Target", 2, ["Could not find bounding box size for vehicle [%1]!", (typeOf _vehicle)]] call RS_fnc_LoggingHelper;
 
 		// Return 1x1x1 cube size as default
 		[1,1,1]
 	};
 
-	["SAEF_SPTR_fnc_Target", 4, (format ["Vehicle [%1] width, length, and height %2", (typeOf _vehicle), _vehicleSize])] call RS_fnc_LoggingHelper;
+	["SAEF_SPTR_fnc_Target", 4, ["Vehicle [%1] width, length, and height %2", (typeOf _vehicle), _vehicleSize]] call RS_fnc_LoggingHelper;
 
 	// Return the vehicle size
 	_vehicleSize
@@ -568,4 +568,4 @@ if (toUpper(_type) == "PROXIMITY_TO_ENEMY") exitWith
 };
 
 // Log warning if type is not recognised
-["SAEF_SPTR_fnc_Target", 2, (format ["Unrecognised type [%1], nothing is being executed!", _type])] call RS_fnc_LoggingHelper;
+["SAEF_SPTR_fnc_Target", 2, ["Unrecognised type [%1], nothing is being executed!", _type]] call RS_fnc_LoggingHelper;

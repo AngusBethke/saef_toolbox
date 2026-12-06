@@ -133,12 +133,12 @@ if (toUpper(_type) == "HANDLE") exitWith
 	// Size must be in multiples of 50
 	if ((_size mod 100) != 0) exitWith
 	{
-		[_scriptTag, 1, (format ["[HANDLE] Position %1 size [%2] must be divisible by 100! Cannot continue...", _position, _size])] call RS_fnc_LoggingHelper;
+		[_scriptTag, 1, ["[HANDLE] Position %1 size [%2] must be divisible by 100! Cannot continue...", _position, _size]] call RS_fnc_LoggingHelper;
 	};
 
 	missionNamespace setVariable [_handleVariable, true, true];
 
-	[_scriptTag, 0, (format ["[HANDLE] Starting Handler for position %1 using variable [%2]...", _position, _handleVariable])] call RS_fnc_LoggingHelper;
+	[_scriptTag, 0, ["[HANDLE] Starting Handler for position %1 using variable [%2]...", _position, _handleVariable]] call RS_fnc_LoggingHelper;
 
 	// Create the markers
 	private
@@ -178,7 +178,7 @@ if (toUpper(_type) == "HANDLE") exitWith
 		sleep _markerDelay;
 	};
 
-	[_scriptTag, 0, (format ["[HANDLE] Ending Handler for position %1 using variable [%2]...", _position, _handleVariable])] call RS_fnc_LoggingHelper;
+	[_scriptTag, 0, ["[HANDLE] Ending Handler for position %1 using variable [%2]...", _position, _handleVariable]] call RS_fnc_LoggingHelper;
 };
 
 /*
@@ -238,7 +238,7 @@ if (toUpper(_type) == "SIMULATE") exitWith
 
 	sleep _simulationDelay;
 
-	[_scriptTag, 0, (format ["Starting simulation [%1]...", _simulationId])] call RS_fnc_LoggingHelper;
+	[_scriptTag, 0, ["Starting simulation [%1]...", _simulationId]] call RS_fnc_LoggingHelper;
 
 	// Run the simulation - i.e. the second team winning
 	for "_i" from 1 to _simulationTime do
@@ -250,7 +250,7 @@ if (toUpper(_type) == "SIMULATE") exitWith
 
 	missionNamespace setVariable [_simulationId, true, true];
 
-	[_scriptTag, 0, (format ["Simulation complete [%1]...", _simulationId])] call RS_fnc_LoggingHelper;
+	[_scriptTag, 0, ["Simulation complete [%1]...", _simulationId]] call RS_fnc_LoggingHelper;
 };
 
 /*
@@ -732,4 +732,4 @@ if (toUpper(_type) == "GETMARKERCOLORSIDE") exitWith
 };
 
 // Log warning if type is not recognised
-[_scriptTag, 2, (format ["Unrecognised type [%1], nothing is being executed!", _type])] call RS_fnc_LoggingHelper;
+[_scriptTag, 2, ["Unrecognised type [%1], nothing is being executed!", _type]] call RS_fnc_LoggingHelper;

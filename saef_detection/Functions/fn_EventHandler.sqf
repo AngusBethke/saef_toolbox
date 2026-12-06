@@ -2,7 +2,7 @@
 	@namespace SAEF_Detection
 	@class Detection
 	@method SAEF_Detection_fnc_EventHandler
-	@file fn_Burst.sqf
+	@file fn_EventHandler.sqf
 	@summary Initialises the Event Handler for Detection
 	
 	@param side _detSide The side(s) of those you want to detect you
@@ -42,24 +42,23 @@ params
 	,["_conditionCode", {true}]
 ];
 
-// A variable only visible to the computer it has been defined on
-conditionCode = _conditionCode;
+// Local to this machine: the fired handler below reads it
+SAEF_Detection_ConditionCode = _conditionCode;
 
 // If the player fires their weapon, we need to force their detection
 player addEventHandler [
 	"fired", 
 	{
-		_conditionCode = conditionCode;
-		if (player getVariable ["SAEF_Detection_Run", false]) then
+		if !(player getVariable ["SAEF_Detection_Run", false]) exitWith {};
+		if !([player] call SAEF_Detection_ConditionCode) exitWith {};
+
+		player setVariable ["SAEF_Burst_LastShot", time];
+
+		// One burst at a time: the running burst extends itself from SAEF_Burst_LastShot
+		if (player getVariable ["SAEF_Burst_Over", true]) then 
 		{
-			_check = [player] call _conditionCode;
-			if (_check) then
-			{
-				if (player getVariable ["SAEF_Burst_Over", true]) then 
-				{
-					[] spawn SAEF_Detection_fnc_Burst;
-				};
-			};
+			player setVariable ["SAEF_Burst_Over", false];
+			[] spawn SAEF_Detection_fnc_Burst;
 		};
 	}
 ];

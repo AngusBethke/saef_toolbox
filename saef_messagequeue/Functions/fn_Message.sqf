@@ -341,4 +341,4 @@ if (toUpper _type == "HANDLER") exitWith
 	[_logName, 3, ["Ending Message Handler for queue [%1]", _queueName]] call RS_fnc_LoggingHelper;
 };
 
-[_scriptTag, 2, format ["Unrecognised type [%1], nothing is being executed!", _type]] call RS_fnc_LoggingHelper;
+[_scriptTag, 2, ["Unrecognised type [%1], nothing is being executed!", _type]] call RS_fnc_LoggingHelper;

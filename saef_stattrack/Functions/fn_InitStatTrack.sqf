@@ -15,14 +15,14 @@
 
 if (!isServer) exitWith {};
 
-// Set up the Variables
-missionNamespace setVariable ["ST_TrackUIDs", [], true];
-missionNamespace setVariable ["ST_TotalPlayerCount", 0, true];
-missionNamespace setVariable ["ST_MissionAttendees", [], true];
-missionNamespace setVariable ["ST_Casualties", 0, true];
-missionNamespace setVariable ["ST_KillCount", 0, true];
-missionNamespace setVariable ["ST_FriendlyFire", 0, true];
-missionNamespace setVariable ["ST_CivKillCount", 0, true];
+// Set up the Variables: the stats live on the server (RS_ST_fnc_StatLog runs there), the switches are public
+missionNamespace setVariable ["ST_TrackUIDs", []];
+missionNamespace setVariable ["ST_TotalPlayerCount", 0];
+missionNamespace setVariable ["ST_MissionAttendees", []];
+missionNamespace setVariable ["ST_Casualties", 0];
+missionNamespace setVariable ["ST_KillCount", 0];
+missionNamespace setVariable ["ST_FriendlyFire", 0];
+missionNamespace setVariable ["ST_CivKillCount", 0];
 missionNamespace setVariable ["ST_AllowLogging", true, true];
 missionNamespace setVariable ["ST_LogNow", false, true];
 missionNamespace setVariable ["ST_PlayerFriendSides", [CIVILIAN], true];

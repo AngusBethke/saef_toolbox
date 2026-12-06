@@ -202,9 +202,10 @@ if (toUpper _type == "WAYPOINTS") exitWith
 		_waypoint setWaypointSpeed (["NORMAL", "LIMITED"] select _limited);
 		_waypoint setWaypointType "MOVE";
 
+		// Waypoint statements run on every machine: only the group's owner broadcasts
 		if (_isFirstWaypoint) then
 		{
-			_waypoint setWaypointStatements ["true", "(vehicle this) setVariable ['SAEF_ABN_HelicopterOnApproach', true, true];"];
+			_waypoint setWaypointStatements ["true", "if (local this) then { (vehicle this) setVariable ['SAEF_ABN_HelicopterOnApproach', true, true]; };"];
 		};
 
 		if (_isLastWaypoint) then
@@ -219,13 +220,13 @@ if (toUpper _type == "WAYPOINTS") exitWith
 
 			if (_canDeployFastRope) then
 			{
-				_waypoint setWaypointStatements ["(vehicle this) getVariable ['SAEF_ABN_FastRopeComplete', false]", "(vehicle this) setVariable ['SAEF_ABN_InsertionComplete', true, true];"];
+				_waypoint setWaypointStatements ["(vehicle this) getVariable ['SAEF_ABN_FastRopeComplete', false]", "if (local this) then { (vehicle this) setVariable ['SAEF_ABN_InsertionComplete', true, true]; };"];
 				["HandleFastRope", [_vehicle, _position, _landingPad]] spawn SAEF_ABN_fnc_Helicopter;
 			}
 			else
 			{
 				_waypoint setWaypointType "TR UNLOAD";
-				_waypoint setWaypointStatements ["(['NoPlayersInVehicle', [(vehicle this)]] call SAEF_ABN_fnc_Helicopter)", "(vehicle this) setVariable ['SAEF_ABN_InsertionComplete', true, true];"];
+				_waypoint setWaypointStatements ["(['NoPlayersInVehicle', [(vehicle this)]] call SAEF_ABN_fnc_Helicopter)", "if (local this) then { (vehicle this) setVariable ['SAEF_ABN_InsertionComplete', true, true]; };"];
 				["HandleLanding", [_vehicle, _position, _landingPad]] spawn SAEF_ABN_fnc_Helicopter;
 			};
 		};
@@ -398,8 +399,10 @@ if (toUpper _type == "HANDLERECURSION") exitWith
 
 	waitUntil {
 		sleep 1;
-		(_vehicle distance _startPosition) <= 5
+		((_vehicle distance _startPosition) <= 5) || !(alive _vehicle)
 	};
+
+	if (!alive _vehicle) exitWith {};
 
 	_vehicle engineOn false;
 	_vehicle land "NONE";
@@ -422,4 +425,4 @@ if (toUpper _type == "NOPLAYERSINVEHICLE") exitWith
 	((crew _vehicle) findIf { (isPlayer _x) && {(toLower ((assignedVehicleRole _x) param [0, ""])) == "cargo"} }) < 0
 };
 
-[_scriptTag, 2, format ["Unrecognised type [%1], nothing is being executed!", _type]] call RS_fnc_LoggingHelper;
+[_scriptTag, 2, ["Unrecognised type [%1], nothing is being executed!", _type]] call RS_fnc_LoggingHelper;

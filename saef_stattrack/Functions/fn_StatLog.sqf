@@ -35,6 +35,12 @@ private _scriptTag = "RS_ST StatLog";
 */
 if (toUpper _type == "INFO") exitWith
 {
+	// The stats live on the server: a client (an admin's End Mission action) asks the server to log them
+	if (!isServer) exitWith
+	{
+		["Info", _params] remoteExecCall ["RS_ST_fnc_StatLog", 2];
+	};
+
 	_params call
 	{
 		params
@@ -122,4 +128,4 @@ if (toUpper _type == "ONEND") exitWith
 	};
 };
 
-[_scriptTag, 2, format ["Unrecognised type [%1], nothing is being executed!", _type]] call RS_fnc_LoggingHelper;
+[_scriptTag, 2, ["Unrecognised type [%1], nothing is being executed!", _type]] call RS_fnc_LoggingHelper;
