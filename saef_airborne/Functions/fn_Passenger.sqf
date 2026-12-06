@@ -42,7 +42,13 @@ if (toUpper _type == "BOARD") exitWith
 		["_aircraft", objNull, [objNull]],
 		["_options", [], [[]]]
 	];
-	_options params [["_screenText", "", [""]], ["_hideHud", false, [false]], ["_flak", false, [false]], ["_misdrop", false, [false]]];
+	_options params
+	[
+		["_screenText", "", [""]],
+		["_hideHud", false, [false]],
+		["_flak", false, [false]],
+		["_misdrop", false, [false]]
+	];
 
 	if (!hasInterface) exitWith {};
 
@@ -52,7 +58,8 @@ if (toUpper _type == "BOARD") exitWith
 
 	if (_screenText != "") then
 	{
-		[format ["<t font='PuristaBold' size='1.5' align='center'>%1</t>", _screenText], 0, 0.35, 5, -1, 0, 3011] spawn BIS_fnc_dynamicText;
+		private _text = format ["<t font='PuristaBold' size='1.5' align='center'>%1</t>", _screenText];
+		[_text, 0, 0.35, 5, -1, 0, 3011] spawn BIS_fnc_dynamicText;
 	};
 
 	if ((_aircraft getVariable ["SAEF_ABN_JumpStyle", "EJECT"]) == "EJECT") then
@@ -95,6 +102,17 @@ if (toUpper _type == "BOARD") exitWith
 		["Flak", [player]] spawn SAEF_ABN_fnc_Passenger;
 	};
 
+	// However the player leaves (the jump, an early exit after the red light, a reset), they land
+	[_aircraft, _hideHud] spawn
+	{
+		params ["_aircraft", "_hideHud"];
+		waitUntil {
+			sleep 0.5;
+			(!alive player) || {(vehicle player) != _aircraft}
+		};
+		["Land", [_hideHud]] call SAEF_ABN_fnc_Passenger;
+	};
+
 	sleep ([1, 5] select (_screenText != ""));
 	titleCut ["", "BLACK IN", 2];
 };
@@ -133,7 +151,8 @@ if (toUpper _type == "STAND") exitWith
 
 /*
 	-- JUMP --
-	Green light. The player leaves the aircraft by its jump style, then lands. Must be spawned (remoteExec does).
+	Green light. The player leaves the aircraft by its jump style (Board's watcher then runs Land). Must be
+	spawned (remoteExec does).
 */
 if (toUpper _type == "JUMP") exitWith
 {
@@ -141,7 +160,7 @@ if (toUpper _type == "JUMP") exitWith
 
 	if ((vehicle player) != _aircraft) exitWith {};
 
-	(player getVariable ["SAEF_ABN_Flight", [false, false]]) params ["_hideHud", "_misdrop"];
+	(player getVariable ["SAEF_ABN_Flight", [false, false]]) params ["", "_misdrop"];
 
 	if ((_aircraft getVariable ["SAEF_ABN_JumpStyle", "EJECT"]) == "STATICLINE") then
 	{
@@ -186,24 +205,26 @@ if (toUpper _type == "JUMP") exitWith
 	{
 		["Misdrop", [player]] spawn SAEF_ABN_fnc_Passenger;
 	};
-
-	["Land", [_hideHud]] call SAEF_ABN_fnc_Passenger;
 };
 
 /*
 	-- LAND --
-	Waits until the player is on the ground, then gives back damage and the HUD. Must be spawned.
+	Runs once the player is out of the aircraft: gives back damage, then waits until they are on their feet
+	(on the ground, a roof or in the water) to give back the HUD. Must be spawned.
 */
 if (toUpper _type == "LAND") exitWith
 {
 	_params params [["_hideHud", false, [false]]];
+
+	if (isNil {player getVariable "SAEF_ABN_Flight"}) exitWith {};
 
 	sleep 3;
 	player allowDamage true;
 
 	waitUntil {
 		sleep 0.5;
-		(!alive player) || {((getPosATL player) select 2) < 1.5}
+		(!alive player)
+			|| {((vehicle player) == player) && {(isTouchingGround player) || {surfaceIsWater (getPosASL player)}}}
 	};
 
 	if (_hideHud) then
@@ -254,7 +275,12 @@ if (toUpper _type == "MISDROP") exitWith
 
 	sleep 3;
 
-	switch (selectRandom ["map", "map", "map", "map", "none", "compass", "compass", "compass", "compass", "primaryWeapon"]) do
+	private _loss = selectRandom
+	[
+		"map", "map", "map", "map", "none", "compass", "compass", "compass", "compass", "primaryWeapon"
+	];
+
+	switch (_loss) do
 	{
 		case "map":
 		{
@@ -287,6 +313,13 @@ if (toUpper _type == "RESET") exitWith
 	moveOut player;
 	player setPosATL (markerPos [_marker, true]);
 	player allowDamage true;
+
+	if (((player getVariable ["SAEF_ABN_Flight", [false]]) param [0, false]) isEqualTo true) then
+	{
+		showHUD (player getVariable ["SAEF_ABN_Hud", shownHUD]);
+	};
+	player setVariable ["SAEF_ABN_Flight", nil];
+
 	hint "Something went wrong with the aircraft! Please try again.";
 };
 

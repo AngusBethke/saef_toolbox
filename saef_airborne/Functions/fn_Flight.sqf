@@ -18,7 +18,7 @@
 		A flight is one aircraft on one route with a drop zone: the invasion's planes, a beacon paradrop or
 		cargo drop, an ambient fly-over. Flights live on the server in the SAEF_ABN_Flights registry (a hashmap
 		of flight id to state), read and written only through Get and Set. Clients see a flight through its
-		aircraft: SAEF_ABN_JumpStyle and SAEF_ABN_FlightId are set on it for every machine (SAEF_ABN_Phase on the server only).
+		aircraft: SAEF_ABN_JumpStyle and SAEF_ABN_FlightId are set on it for every machine.
 
 		Phases: BOARDING > CLOSED (no more boarding) > RED (stand up) > GREEN (jump or drop) > EGRESS > DONE
 
@@ -72,7 +72,8 @@ if (toUpper _type == "CREATE") exitWith
 		["closeDistance", 900],		// boarding closes this far from the drop zone (metres)
 		["redDistance", 800],		// red light: unlock, static-line jumpers stand up
 		["greenDistance", 400],		// green light: jump, drop the cargo or the empty chutes
-		["jumpInterval", 5],		// seconds between jumpers
+		["jumpInterval", 5],		// seconds between jumpers (at least 5 for static-line jumpers)
+		["jumpStyle", ""],			// EJECT or STATICLINE; "" takes the aircraft profile's
 		["screenText", ""],			// text on the black screen while boarding
 		["hideHud", false],			// hide the HUD from boarding to landing
 		["flak", false],			// flak bursts around jumpers
@@ -120,7 +121,7 @@ if (toUpper _type == "GET") exitWith
 
 /*
 	-- SET --
-	Sets a value in a flight's state. The phase is also set on the aircraft (server only).
+	Sets a value in a flight's state, and logs phase changes.
 */
 if (toUpper _type == "SET") exitWith
 {
@@ -131,12 +132,6 @@ if (toUpper _type == "SET") exitWith
 
 	if (_key == "phase") then
 	{
-		private _aircraft = _state getOrDefault ["aircraft", objNull];
-		if (!isNull _aircraft) then
-		{
-			_aircraft setVariable ["SAEF_ABN_Phase", _value];
-		};
-
 		[_scriptTag, 3, ["Flight [%1] is now %2", _id, _value]] call RS_fnc_LoggingHelper;
 	};
 };
@@ -160,7 +155,12 @@ if (toUpper _type == "START") exitWith
 	["Route", [_aircraft, _route select [1]]] call SAEF_ABN_fnc_Aircraft;
 
 	_aircraft setVariable ["SAEF_ABN_FlightId", _id, true];
-	_aircraft setVariable ["SAEF_ABN_JumpStyle", (["Profile", [_className, "jumpStyle"]] call SAEF_ABN_fnc_Aircraft), true];
+	private _jumpStyle = ["Get", [_id, "jumpStyle", ""]] call SAEF_ABN_fnc_Flight;
+	if (_jumpStyle == "") then
+	{
+		_jumpStyle = ["Profile", [_className, "jumpStyle"]] call SAEF_ABN_fnc_Aircraft;
+	};
+	_aircraft setVariable ["SAEF_ABN_JumpStyle", _jumpStyle, true];
 	["Set", [_id, "aircraft", _aircraft]] call SAEF_ABN_fnc_Flight;
 
 	private _freeSeats = _aircraft emptyPositions "Cargo";
@@ -185,7 +185,7 @@ if (toUpper _type == "START") exitWith
 	};
 
 	["Set", [_id, "phase", "BOARDING"]] call SAEF_ABN_fnc_Flight;
-	["Watchdog", [_aircraft, _start, _direction, _route select ((count _route) - 1)]] spawn SAEF_ABN_fnc_Aircraft;
+	["Watchdog", [_aircraft, _start, _direction]] spawn SAEF_ABN_fnc_Aircraft;
 	["Phase", [_id]] spawn SAEF_ABN_fnc_Flight;
 
 	_aircraft
@@ -214,10 +214,13 @@ if (toUpper _type == "BOARD") exitWith
 		["Set", [_id, "phase", "CLOSED"]] call SAEF_ABN_fnc_Flight;
 	};
 
-	private _boardOptions = ["screenText", "hideHud", "flak", "misdrop"] apply { ["Get", [_id, _x]] call SAEF_ABN_fnc_Flight };
+	private _boardOptions = ["screenText", "hideHud", "flak", "misdrop"] apply {
+		["Get", [_id, _x]] call SAEF_ABN_fnc_Flight
+	};
 	private _aircraft = ["Get", [_id, "aircraft"]] call SAEF_ABN_fnc_Flight;
 
-	[_scriptTag, 3, ["[%1] boarded flight [%2] (%3 of %4 seats)", _unit, _id, count _passengers, _seats]] call RS_fnc_LoggingHelper;
+	[_scriptTag, 3, ["[%1] boarded flight [%2] (%3 of %4 seats)", _unit, _id, count _passengers, _seats]]
+		call RS_fnc_LoggingHelper;
 	["Board", [_aircraft, _boardOptions]] remoteExec ["SAEF_ABN_fnc_Passenger", _unit];
 
 	true
@@ -287,7 +290,8 @@ if (toUpper _type == "REQUEST") exitWith
 	};
 
 	private _isCargo = (toUpper _kind == "CARGO");
-	private _aircraftClasses = missionNamespace getVariable [["SAEF_ABN_ParadropAircraft", "SAEF_ABN_CargoAircraft"] select _isCargo, []];
+	private _aircraftVariable = ["SAEF_ABN_ParadropAircraft", "SAEF_ABN_CargoAircraft"] select _isCargo;
+	private _aircraftClasses = missionNamespace getVariable [_aircraftVariable, []];
 	if (_aircraftClasses isEqualTo []) then
 	{
 		_aircraftClasses = missionNamespace getVariable ["SAEF_ABN_ParadropAircraft", []];
@@ -299,10 +303,23 @@ if (toUpper _type == "REQUEST") exitWith
 		["No aircraft is available for the drop right now."] call _notify;
 	};
 
+	private _side = missionNamespace getVariable ["SAEF_ABN_ParadropSide", civilian];
+	// In from the south over the beacon, a turn to the north, and back out to the south
+	private _route =
+	[
+		_location getRelPos [3000, 180],
+		getPosATL _location,
+		_location getRelPos [1000, 0],
+		_location getRelPos [3000, 180]
+	];
+
 	if (_isCargo) exitWith
 	{
+		// One drop at a time per beacon, until the one before has dropped its crate
 		private _alreadyFlying = ((values (["Registry"] call SAEF_ABN_fnc_Flight)) findIf {
-			((_x get "kind") == "CARGO") && {(_x get "location") isEqualTo _location}
+			((_x get "kind") == "CARGO")
+				&& {(_x get "location") isEqualTo _location}
+				&& {(_x get "phase") in ["CREATED", "BOARDING", "CLOSED", "RED"]}
 		}) >= 0;
 
 		if (_alreadyFlying) exitWith
@@ -314,8 +331,8 @@ if (toUpper _type == "REQUEST") exitWith
 		[
 			"CARGO",
 			selectRandom _aircraftClasses,
-			missionNamespace getVariable ["SAEF_ABN_ParadropSide", civilian],
-			[_location getRelPos [3000, 180], getPosATL _location, _location getRelPos [1000, 0], _location getRelPos [3000, 180]],
+			_side,
+			_route,
 			_location,
 			0,
 			createHashMapFromArray [["closeDistance", 200], ["redDistance", 200], ["greenDistance", 200], ["cargo", _cargo]]
@@ -328,15 +345,20 @@ if (toUpper _type == "REQUEST") exitWith
 	private _id = ["Find", ["PARA", _location]] call SAEF_ABN_fnc_Flight;
 	if (_id == "") then
 	{
+		// Beacon paradrops always eject with a parachute, whatever the aircraft's profile says
 		_id = ["Create",
 		[
 			"PARA",
 			selectRandom _aircraftClasses,
-			missionNamespace getVariable ["SAEF_ABN_ParadropSide", civilian],
-			[_location getRelPos [3000, 180], getPosATL _location, _location getRelPos [1000, 0], _location getRelPos [3000, 180]],
+			_side,
+			_route,
 			_location,
 			-1,
-			createHashMapFromArray [["closeDistance", 1500], ["redDistance", 600], ["greenDistance", 200], ["jumpInterval", 1]]
+			createHashMapFromArray
+			[
+				["closeDistance", 1500], ["redDistance", 600], ["greenDistance", 200],
+				["jumpInterval", 1], ["jumpStyle", "EJECT"]
+			]
 		]] call SAEF_ABN_fnc_Flight;
 
 		["Start", [_id]] call SAEF_ABN_fnc_Flight;
@@ -419,6 +441,11 @@ if (toUpper _type == "PHASE") exitWith
 
 		reverse _jumpers;
 		private _jumpInterval = ["Get", [_id, "jumpInterval"]] call SAEF_ABN_fnc_Flight;
+		if ((_aircraft getVariable ["SAEF_ABN_JumpStyle", "EJECT"]) == "STATICLINE") then
+		{
+			// Each static-line jumper spends about four seconds moving to the door
+			_jumpInterval = _jumpInterval max 5;
+		};
 		{
 			["Jump", [_aircraft]] remoteExec ["SAEF_ABN_fnc_Passenger", _x];
 			sleep _jumpInterval;

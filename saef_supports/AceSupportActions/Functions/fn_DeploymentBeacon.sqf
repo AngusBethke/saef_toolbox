@@ -196,8 +196,9 @@ if (toUpper(_type) == "CARGOACTIONS") then
 		_action = [(format ["SAEF_ASA_Deploy_Cargo_%1", _forEachIndex]), (format ["Request: %1", _itemDisplayName]), "",
 			{
 				params ["_target", "_player", "_params"];
+				_params params ["_beacon", "_cargo"];
 
-				["Request", ["CARGO", _params select 0, _player, _params select 1]] remoteExecCall ["SAEF_ABN_fnc_Flight", 2];
+				["Request", ["CARGO", _beacon, _player, _cargo]] remoteExecCall ["SAEF_ABN_fnc_Flight", 2];
 			},
 			{true}, {}, [_beaconObj, [_itemClassName, _additionalScripts]], [0,0,0], 100
 		] call ace_interact_menu_fnc_createAction;			

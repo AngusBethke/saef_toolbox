@@ -75,7 +75,8 @@ if (toUpper _type == "INSERTION") exitWith
 
 	if ((toUpper _mode == "FASTROPE") && !_canDeployFastRope) then
 	{
-		[_scriptTag, 2, ["Vehicle [%1] can't fast-rope (no FRIES), it will land instead", _vehicle]] call RS_fnc_LoggingHelper;
+		[_scriptTag, 2, ["Vehicle [%1] can't fast-rope (no FRIES), it will land instead", _vehicle]]
+			call RS_fnc_LoggingHelper;
 	};
 
 	private _crew = ["Crew", [_vehicle, _allowDamage, _flightHeight]] call SAEF_ABN_fnc_Aircraft;
@@ -174,7 +175,8 @@ if (toUpper _type == "WAYPOINTS") exitWith
 	private _waypointObject = missionNamespace getVariable [_waypointObjectString, objNull];
 	if (isNull _waypointObject) exitWith
 	{
-		[_scriptTag, 1, ["Object [%1] does not exist! Cannot generate waypoints!", _waypointObjectString]] call RS_fnc_LoggingHelper;
+		[_scriptTag, 1, ["Object [%1] does not exist! Cannot generate waypoints!", _waypointObjectString]]
+			call RS_fnc_LoggingHelper;
 	};
 
 	private _group = group _waypointCrew;
@@ -205,7 +207,11 @@ if (toUpper _type == "WAYPOINTS") exitWith
 		// Waypoint statements run on every machine: only the group's owner broadcasts
 		if (_isFirstWaypoint) then
 		{
-			_waypoint setWaypointStatements ["true", "if (local this) then { (vehicle this) setVariable ['SAEF_ABN_HelicopterOnApproach', true, true]; };"];
+			_waypoint setWaypointStatements
+			[
+				"true",
+				"if (local this) then { (vehicle this) setVariable ['SAEF_ABN_HelicopterOnApproach', true, true]; };"
+			];
 		};
 
 		if (_isLastWaypoint) then
@@ -220,13 +226,21 @@ if (toUpper _type == "WAYPOINTS") exitWith
 
 			if (_canDeployFastRope) then
 			{
-				_waypoint setWaypointStatements ["(vehicle this) getVariable ['SAEF_ABN_FastRopeComplete', false]", "if (local this) then { (vehicle this) setVariable ['SAEF_ABN_InsertionComplete', true, true]; };"];
+				_waypoint setWaypointStatements
+				[
+					"(vehicle this) getVariable ['SAEF_ABN_FastRopeComplete', false]",
+					"if (local this) then { (vehicle this) setVariable ['SAEF_ABN_InsertionComplete', true, true]; };"
+				];
 				["HandleFastRope", [_vehicle, _position, _landingPad]] spawn SAEF_ABN_fnc_Helicopter;
 			}
 			else
 			{
 				_waypoint setWaypointType "TR UNLOAD";
-				_waypoint setWaypointStatements ["(['NoPlayersInVehicle', [(vehicle this)]] call SAEF_ABN_fnc_Helicopter)", "if (local this) then { (vehicle this) setVariable ['SAEF_ABN_InsertionComplete', true, true]; };"];
+				_waypoint setWaypointStatements
+				[
+					"(['NoPlayersInVehicle', [(vehicle this)]] call SAEF_ABN_fnc_Helicopter)",
+					"if (local this) then { (vehicle this) setVariable ['SAEF_ABN_InsertionComplete', true, true]; };"
+				];
 				["HandleLanding", [_vehicle, _position, _landingPad]] spawn SAEF_ABN_fnc_Helicopter;
 			};
 		};
@@ -387,12 +401,17 @@ if (toUpper _type == "HANDLERECURSION") exitWith
 	_params params [["_vehicle", objNull, [objNull]]];
 
 	private _startPosition = getPosATL _vehicle;
-	private _landingPad = ["LandingPad", [format ["%1_Start_LandingPad", vehicleVarName _vehicle], _startPosition]] call SAEF_ABN_fnc_Aircraft;
+	private _padName = format ["%1_Start_LandingPad", vehicleVarName _vehicle];
+	private _landingPad = ["LandingPad", [_padName, _startPosition]] call SAEF_ABN_fnc_Aircraft;
 
 	waitUntil {
 		sleep 5;
-		(_vehicle getVariable ["SAEF_ABN_InsertionComplete", false]) && {(_vehicle distance2D _startPosition) <= 150}
+		(!alive _vehicle)
+			|| {(_vehicle getVariable ["SAEF_ABN_InsertionComplete", false])
+				&& {(_vehicle distance2D _startPosition) <= 150}}
 	};
+
+	if (!alive _vehicle) exitWith {};
 
 	_vehicle land "LAND";
 	_vehicle landAt _landingPad;
@@ -409,7 +428,11 @@ if (toUpper _type == "HANDLERECURSION") exitWith
 
 	{
 		_vehicle setVariable [_x, nil, true];
-	} forEach ["SAEF_ABN_StartInsertion", "SAEF_ABN_InsertionComplete", "SAEF_ABN_FastRopeComplete", "SAEF_ABN_HelicopterOnApproach"];
+	} forEach
+	[
+		"SAEF_ABN_StartInsertion", "SAEF_ABN_InsertionComplete",
+		"SAEF_ABN_FastRopeComplete", "SAEF_ABN_HelicopterOnApproach"
+	];
 
 	["Insertion", _params] call SAEF_ABN_fnc_Helicopter;
 };
@@ -422,7 +445,9 @@ if (toUpper _type == "NOPLAYERSINVEHICLE") exitWith
 {
 	_params params [["_vehicle", objNull, [objNull]]];
 
-	((crew _vehicle) findIf { (isPlayer _x) && {(toLower ((assignedVehicleRole _x) param [0, ""])) == "cargo"} }) < 0
+	((crew _vehicle) findIf {
+		(isPlayer _x) && {(toLower ((assignedVehicleRole _x) param [0, ""])) == "cargo"}
+	}) < 0
 };
 
 [_scriptTag, 2, ["Unrecognised type [%1], nothing is being executed!", _type]] call RS_fnc_LoggingHelper;

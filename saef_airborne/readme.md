@@ -53,9 +53,13 @@ missionNamespace setVariable ["SAEF_ABN_Invasion", [
 ```
 
 In a framework mission an admin starts it with the "Start Invasion" admin action once everyone is ready;
-anywhere else, run `["Start"] spawn SAEF_ABN_fnc_Invasion;` on the server (a server-only trigger). Stop the AA fire and
-ambient planes with `missionNamespace setVariable ["SAEF_ABN_Invasion_Stop", true, true];`. Swap the C-47 for a
-modern transport (and drop the IFA3 guns) for a modern mass drop.
+anywhere else, run `["Start"] spawn SAEF_ABN_fnc_Invasion;` on the server (a server-only trigger). The AA fire and
+ambient planes keep the sky busy for the whole mission, and stop after the ambient timeout (the third ambient
+value, two hours by default; `0` never stops). Stop them sooner with
+`missionNamespace setVariable ["SAEF_ABN_Invasion_Stop", true, true];`. Swap the C-47 for a modern transport (and
+drop the IFA3 guns) for a modern mass drop.
+
+Beacon paradrops always use ACE parachutes, whatever the aircraft's profile says.
 
 #### Beacon paradrops and cargo drops
 

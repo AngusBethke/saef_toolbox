@@ -3,7 +3,7 @@
 	@class Aircraft
 	@method SAEF_ABN_fnc_Aircraft
 	@file fn_Aircraft.sqf
-	@summary Aircraft methods shared by every flight and helicopter: Profile, Spawn, Route, Crew, LandingPad, Doors, Lights, Watchdog, Cleanup
+	@summary Aircraft methods: Profile, Spawn, Route, Crew, LandingPad, Doors, Lights, Watchdog, Cleanup, Remove
 
 	@param string _type The method to run
 	@param ?array _params The method's parameters
@@ -20,7 +20,7 @@
 
 	How to Call:
 		[
-			_type,		// The method: Profile, Spawn, Route, Crew, LandingPad, Doors, Lights, Watchdog, Cleanup
+			_type,		// The method: Profile, Spawn, Route, Crew, LandingPad, Doors, Lights, Watchdog, Cleanup, Remove
 			_params		// (Optional) The method's parameters
 		] call SAEF_ABN_fnc_Aircraft;
 */
@@ -90,7 +90,8 @@ if (toUpper _type == "SPAWN") exitWith
 	private _height = ["Profile", [_className, "height"]] call SAEF_ABN_fnc_Aircraft;
 	_position params ["_posX", "_posY"];
 
-	([[_posX, _posY, _height], _direction, _className, _side] call BIS_fnc_spawnVehicle) params ["_aircraft", "_crew", "_group"];
+	([[_posX, _posY, _height], _direction, _className, _side] call BIS_fnc_spawnVehicle)
+		params ["_aircraft", "_crew", "_group"];
 
 	// Hold the height over land and over water alike
 	_aircraft setPosATL [_posX, _posY, _height];
@@ -133,7 +134,8 @@ if (toUpper _type == "SPAWN") exitWith
 		_aircraft animate [_doorAnimation, 1];
 	};
 
-	[_scriptTag, 3, ["Spawned [%1] (%2) at %3, flying at %4 m", _aircraft, _className, _position, _height]] call RS_fnc_LoggingHelper;
+	[_scriptTag, 3, ["Spawned [%1] (%2) at %3, flying at %4 m", _aircraft, _className, _position, _height]]
+		call RS_fnc_LoggingHelper;
 
 	_aircraft
 };
@@ -217,11 +219,15 @@ if (toUpper _type == "LANDINGPAD") exitWith
 
 /*
 	-- DOORS --
-	Opens the vehicle's doors below 20 m and closes them above, for as long as it lives. Must be spawned.
+	Opens the vehicle's doors below 20 m and closes them above, for as long as it lives. Runs once per vehicle
+	(a repeating insertion calls it on every run). Must be spawned.
 */
 if (toUpper _type == "DOORS") exitWith
 {
 	_params params [["_vehicle", objNull, [objNull]]];
+
+	if (_vehicle getVariable ["SAEF_ABN_DoorsWatched", false]) exitWith {};
+	_vehicle setVariable ["SAEF_ABN_DoorsWatched", true];
 
 	private _doors = (configProperties [configFile >> "CfgVehicles" >> (typeOf _vehicle) >> "AnimationSources"])
 		select { "door" in toLower (getText (_x >> "source")) }
@@ -272,7 +278,7 @@ if (toUpper _type == "LIGHTS") exitWith
 /*
 	-- WATCHDOG --
 	Puts the aircraft back on its route if it drops below 30 m. After five tries it sends the players aboard
-	back to their respawn and moves the aircraft to the end of its route for cleanup. Must be spawned.
+	back to their respawn and deletes the aircraft and its crew, which ends the flight. Must be spawned.
 */
 if (toUpper _type == "WATCHDOG") exitWith
 {
@@ -280,8 +286,7 @@ if (toUpper _type == "WATCHDOG") exitWith
 	[
 		["_aircraft", objNull, [objNull]],
 		["_position", [0,0,0], [[]], [2, 3]],
-		["_direction", 0, [0]],
-		["_endPosition", [0,0,0], [[]], [2, 3]]
+		["_direction", 0, [0]]
 	];
 
 	private _height = ["Profile", [typeOf _aircraft, "height"]] call SAEF_ABN_fnc_Aircraft;
@@ -293,7 +298,8 @@ if (toUpper _type == "WATCHDOG") exitWith
 		if (((getPosATL _aircraft) select 2) < 30) then
 		{
 			_recoveries = _recoveries + 1;
-			[_scriptTag, 2, ["Aircraft [%1] is too low, recovery %2 of %3", _aircraft, _recoveries, _maxRecoveries]] call RS_fnc_LoggingHelper;
+			[_scriptTag, 2, ["Aircraft [%1] is too low, recovery %2 of %3", _aircraft, _recoveries, _maxRecoveries]]
+				call RS_fnc_LoggingHelper;
 
 			_position params ["_posX", "_posY"];
 			_aircraft setPosATL [_posX, _posY, _height];
@@ -307,21 +313,15 @@ if (toUpper _type == "WATCHDOG") exitWith
 
 	if (alive _aircraft && {_recoveries > _maxRecoveries}) then
 	{
-		{
-			["Reset", []] remoteExecCall ["SAEF_ABN_fnc_Passenger", _x];
-		} forEach ((crew _aircraft) select { isPlayer _x });
-
-		sleep 5;
-
-		_endPosition params ["_endX", "_endY"];
-		_aircraft setPosATL [_endX, _endY, _height];
+		[_scriptTag, 1, ["Aircraft [%1] could not be recovered, removing it", _aircraft]] call RS_fnc_LoggingHelper;
+		["Remove", [_aircraft]] call SAEF_ABN_fnc_Aircraft;
 	};
 };
 
 /*
 	-- CLEANUP --
-	Waits until the aircraft is near the end of its route, ejects any player still aboard, and deletes the
-	aircraft and its crew. Returns once it is gone. Must be spawned.
+	Waits until the aircraft is near the end of its route, then removes it. Returns once it is gone. Must be
+	spawned.
 */
 if (toUpper _type == "CLEANUP") exitWith
 {
@@ -332,14 +332,34 @@ if (toUpper _type == "CLEANUP") exitWith
 		(!alive _aircraft) || {(_aircraft distance2D _endPosition) <= 300}
 	};
 
+	["Remove", [_aircraft]] call SAEF_ABN_fnc_Aircraft;
+};
+
+/*
+	-- REMOVE --
+	Sends any player still aboard back to their respawn, then deletes the aircraft and its crew. Must be spawned.
+*/
+if (toUpper _type == "REMOVE") exitWith
+{
+	_params params [["_aircraft", objNull, [objNull]]];
+
+	if (isNull _aircraft) exitWith {};
+
+	private _players = (crew _aircraft) select { isPlayer _x };
+	{
+		["Reset", []] remoteExecCall ["SAEF_ABN_fnc_Passenger", _x];
+	} forEach _players;
+
+	private _timeout = time + 10;
+	waitUntil {
+		sleep 1;
+		(((crew _aircraft) findIf { isPlayer _x }) < 0) || {time > _timeout}
+	};
+
 	[_scriptTag, 3, ["Deleting aircraft [%1] and its crew", _aircraft]] call RS_fnc_LoggingHelper;
 
 	{
-		if (isPlayer _x) then
-		{
-			_x remoteExecCall ["moveOut", _x];
-		}
-		else
+		if (!isPlayer _x) then
 		{
 			deleteVehicle _x;
 		};

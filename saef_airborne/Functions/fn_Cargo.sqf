@@ -49,7 +49,8 @@ if (toUpper _type == "DROP") exitWith
 	};
 
 	private _dropPosition = _aircraft modelToWorld [0, -15, -10];
-	private _chute = createVehicle [(["Profile", [typeOf _aircraft, "cargoChute"]] call SAEF_ABN_fnc_Aircraft), _dropPosition, [], 0, "CAN_COLLIDE"];
+	private _chuteClass = ["Profile", [typeOf _aircraft, "cargoChute"]] call SAEF_ABN_fnc_Aircraft;
+	private _chute = createVehicle [_chuteClass, _dropPosition, [], 0, "CAN_COLLIDE"];
 	private _crate = createVehicle [_className, _dropPosition, [], 0, "CAN_COLLIDE"];
 	_crate attachTo [_chute, [0, 0, 0]];
 

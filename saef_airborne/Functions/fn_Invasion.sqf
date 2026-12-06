@@ -35,14 +35,16 @@
 				["SpotLight_Spawn_", ["LIB_GER_SearchLight"], false]
 			],
 			WEST,												// AA side
-			[2, 8],												// ambient waves, and planes in each wave
+			[2, 8, 7200],										// ambient streams (30 s apart), planes per wave,
+																// seconds until the AA and ambience stop (0: never)
 			["invasion_airdrop_radio_1"],						// objects with a "Board Aircraft" action for late joiners
 			[true, true, true]									// flak, misdrop, hide the HUD until landing
 		], true];
 
 		Framework missions get a "Start Invasion" admin action. Elsewhere, start it on the server (a server-only
 		trigger): ["Start"] spawn SAEF_ABN_fnc_Invasion;
-		Stop the AA fire and ambient planes: missionNamespace setVariable ["SAEF_ABN_Invasion_Stop", true, true];
+		The AA fire and ambient planes run for the whole mission by default, up to the ambient timeout. Stop them
+		earlier with: missionNamespace setVariable ["SAEF_ABN_Invasion_Stop", true, true];
 
 	How to Call:
 		[
@@ -72,12 +74,15 @@ if (toUpper _type == "CONFIG") exitWith
 		["_fillers", [], [[]]],
 		["_antiAir", [], [[]]],
 		["_antiAirSide", west, [west]],
-		["_ambient", [0, 8], [[]], 2],
+		["_ambient", [0, 8, 7200], [[]], [2, 3]],
 		["_boardObjects", [], [[]]],
 		["_effects", [false, false, false], [[]], 3]
 	];
 
-	[_className, _side, _markers, _seats, _lanes, _screenText, _fillers, _antiAir, _antiAirSide, _ambient, _boardObjects, _effects]
+	[
+		_className, _side, _markers, _seats, _lanes, _screenText,
+		_fillers, _antiAir, _antiAirSide, _ambient, _boardObjects, _effects
+	]
 };
 
 /*
@@ -89,7 +94,10 @@ if (toUpper _type == "CREATEFLIGHT") exitWith
 {
 	_params params [["_lane", 0, [0]]];
 
-	(["Config"] call SAEF_ABN_fnc_Invasion) params ["_className", "_side", "_markers", "_seats", "_lanes", "_screenText", "_fillers", "", "", "", "", "_effects"];
+	(["Config"] call SAEF_ABN_fnc_Invasion) params
+	[
+		"_className", "_side", "_markers", "_seats", "_lanes", "_screenText", "_fillers", "", "", "", "", "_effects"
+	];
 	_markers params ["_startMarker", "_dropMarker", "_endMarker"];
 	_lanes params ["_laneCount", "_laneSpacing"];
 	_effects params ["_flak", "_misdrop", "_hideHud"];
@@ -126,7 +134,8 @@ if (toUpper _type == "CREATEFLIGHT") exitWith
 /*
 	-- START --
 	Starts the invasion once: AA guns, ambient waves, and a plane in a lane for every few players, each player
-	booked on one. Server only; re-spawns itself when called unscheduled.
+	booked on one. Stops the AA and ambient planes after the ambient timeout. Server only; re-spawns itself
+	when called unscheduled.
 */
 if (toUpper _type == "START") exitWith
 {
@@ -143,9 +152,23 @@ if (toUpper _type == "START") exitWith
 	if (missionNamespace getVariable ["SAEF_ABN_Invasion_Started", false]) exitWith {};
 	missionNamespace setVariable ["SAEF_ABN_Invasion_Started", true];
 
-	(["Config"] call SAEF_ABN_fnc_Invasion) params ["", "", "", "_seats", "_lanes", "", "", "_antiAir", "_antiAirSide", "_ambient", "_boardObjects"];
+	(["Config"] call SAEF_ABN_fnc_Invasion) params
+	[
+		"", "", "", "_seats", "_lanes", "", "", "_antiAir", "_antiAirSide", "_ambient", "_boardObjects"
+	];
 	_lanes params ["_laneCount"];
-	_ambient params ["_waves", "_planesPerWave"];
+	_ambient params ["_waves", "_planesPerWave", ["_timeout", 7200]];
+
+	// The AA and ambient planes are meant to last the mission; the timeout is a backstop
+	if (_timeout > 0) then
+	{
+		[_timeout] spawn
+		{
+			params ["_timeout"];
+			sleep _timeout;
+			missionNamespace setVariable ["SAEF_ABN_Invasion_Stop", true, true];
+		};
+	};
 
 	// The AA guns can live on a headless client
 	if !(_antiAir isEqualTo []) then
@@ -176,7 +199,8 @@ if (toUpper _type == "START") exitWith
 	private _players = ["GetTrue", []] call RS_PLYR_fnc_Players;
 	private _planeCount = ceil ((count _players) / (_seats max 1));
 
-	[_scriptTag, 3, ["Starting the invasion: %1 players in %2 planes", count _players, _planeCount]] call RS_fnc_LoggingHelper;
+	[_scriptTag, 3, ["Starting the invasion: %1 players in %2 planes", count _players, _planeCount]]
+		call RS_fnc_LoggingHelper;
 
 	for "_plane" from 0 to (_planeCount - 1) do
 	{
@@ -191,8 +215,7 @@ if (toUpper _type == "START") exitWith
 		};
 
 		sleep 1;
-	};
-};
+	};};
 
 /*
 	-- JOINLATE --
@@ -217,13 +240,15 @@ if (toUpper _type == "JOINLATE") exitWith
 
 	if !(["Board", [_id, _unit]] call SAEF_ABN_fnc_Flight) then
 	{
-		["Notify", ["No aircraft can take you right now. Please try again in a moment."]] remoteExecCall ["SAEF_ABN_fnc_Passenger", _unit];
+		["Notify", ["No aircraft can take you right now. Please try again in a moment."]]
+			remoteExecCall ["SAEF_ABN_fnc_Passenger", _unit];
 	};
 };
 
 /*
 	-- ADDBOARDACTION --
-	Adds the "Board Aircraft" action for late joiners to the object. Runs on every machine (JIP keyed to the object).
+	Adds the "Board Aircraft" action for late joiners to the object. Runs on every machine (JIP keyed to the
+	object).
 */
 if (toUpper _type == "ADDBOARDACTION") exitWith
 {
@@ -266,7 +291,8 @@ if (toUpper _type == "AAGUNS") exitWith
 
 		{
 			private _marker = _x;
-			([markerPos _marker, markerDir _marker, selectRandom _classes, _side] call BIS_fnc_spawnVehicle) params ["_gun", "_crew", "_group"];
+			([markerPos _marker, markerDir _marker, selectRandom _classes, _side] call BIS_fnc_spawnVehicle)
+				params ["_gun", "_crew", "_group"];
 
 			_gun setVariable ["acex_headless_blacklist", true];
 			{
@@ -308,8 +334,8 @@ if (toUpper _type == "AAFIRE") exitWith
 
 /*
 	-- AMBIENTWAVE --
-	Flies waves of planes spread across a 3 km band of the corridor, each dropping empty parachutes over the drop
-	zone, until SAEF_ABN_Invasion_Stop. A new wave starts when the last one is gone. Must be spawned.
+	Flies waves of planes spread across a 3 km band of the corridor, each dropping empty parachutes over the
+	drop zone, until SAEF_ABN_Invasion_Stop. A new wave starts when the last one is gone. Must be spawned.
 */
 if (toUpper _type == "AMBIENTWAVE") exitWith
 {
@@ -339,10 +365,14 @@ if (toUpper _type == "AMBIENTWAVE") exitWith
 				"AMBIENT",
 				_className,
 				_side,
-				[[_startMarker, _offset] call _shift, [_dropMarker, _offset] call _shift, [_endMarker, _offset] call _shift],
+				[_startMarker, _dropMarker, _endMarker] apply { [_x, _offset] call _shift },
 				[],
 				0,
-				createHashMapFromArray [["closeDistance", _dropDistance], ["redDistance", _dropDistance], ["greenDistance", _dropDistance], ["dummies", true]]
+				createHashMapFromArray
+				[
+					["closeDistance", _dropDistance], ["redDistance", _dropDistance],
+					["greenDistance", _dropDistance], ["dummies", true]
+				]
 			]] call SAEF_ABN_fnc_Flight;
 
 			_aircraft pushBack (["Start", [_id]] call SAEF_ABN_fnc_Flight);
@@ -351,7 +381,7 @@ if (toUpper _type == "AMBIENTWAVE") exitWith
 
 		waitUntil {
 			sleep 10;
-			(_aircraft findIf { !isNull _x }) < 0
+			(_aircraft findIf { alive _x }) < 0
 		};
 	};
 };
