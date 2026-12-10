@@ -93,13 +93,14 @@ if (toUpper _type == "ACTIVATE") exitWith
 	if !(["IsEnabled"] call SAEF_CIVP_fnc_Insurgency) exitWith {};
 
 	private _agents = ["GetAll"] call SAEF_CIVP_fnc_Agent;
+	private _activated = [];
 	{
 		private _resident = ["Get", [_x]] call SAEF_CIVP_fnc_Resident;
 		private _unit = _y;
 		if ((_resident get "town") == _townId && { _resident getOrDefault ["insurgent", false] } && { alive _unit }) then
 		{
 			_agents deleteAt _x;
-			["Lose", [_x, "insurgent"]] call SAEF_CIVP_fnc_Resident;
+			_activated pushBack _x;
 			_unit forceWalk false;
 			_unit setUnitPos "AUTO";
 
@@ -108,6 +109,8 @@ if (toUpper _type == "ACTIVATE") exitWith
 			[_scriptTag, 3, ["[ACTIVATE] %1 in %2 takes up arms", _x, _townId]] call RS_fnc_LoggingHelper;
 		};
 	} forEach +_agents;
+
+	["LoseMany", [_activated, "insurgent"]] call SAEF_CIVP_fnc_Resident;
 };
 
 [_scriptTag, 2, ["Unrecognised type [%1], nothing is being executed!", _type]] call RS_fnc_LoggingHelper;

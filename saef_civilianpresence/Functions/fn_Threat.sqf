@@ -63,7 +63,7 @@ if (toUpper _type == "REPORT") exitWith
 {
 	_params params [["_position", [0, 0, 0], [[]]], ["_kind", "shot", [""]]];
 
-	private _areas = missionNamespace getVariable ["SAEF_CIVP_TownAreas", []];
+	private _areas = ["GetAreas"] call SAEF_CIVP_fnc_Town;
 	if ((_areas findIf { _position inArea (_x select 1) }) < 0) exitWith {};
 
 	private _ownerId = missionNamespace getVariable ["SAEF_CIVP_OwnerId", 2];
@@ -109,7 +109,7 @@ if (toUpper _type == "INCIDENT") exitWith
 
 			["Raise", [_townId, _level, _kind]] call SAEF_CIVP_fnc_Threat;
 		};
-	} forEach (missionNamespace getVariable ["SAEF_CIVP_TownAreas", []]);
+	} forEach (["GetAreas"] call SAEF_CIVP_fnc_Town);
 };
 
 /*
@@ -200,7 +200,7 @@ if (toUpper _type == "CHECKCOMBAT") exitWith
 {
 	_params params [["_townIds", [], [[]]]];
 
-	private _areas = createHashMapFromArray (missionNamespace getVariable ["SAEF_CIVP_TownAreas", []]);
+	private _areas = createHashMapFromArray (["GetAreas"] call SAEF_CIVP_fnc_Town);
 	private _fighting = allGroups select {
 		private _leader = leader _x;
 		alive _leader && { !(isPlayer _leader) } && { (side _x) != civilian } && { (behaviour _leader) == "COMBAT" }

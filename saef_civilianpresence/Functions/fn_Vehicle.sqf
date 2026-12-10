@@ -36,6 +36,8 @@
 		SAEF_CIVP_Drivers: resident id to driver record (driver, car, destination, phase "routing",
 		"driving", "checkpoint", "waiting" or "blocked", the rest of the path, waitUntil, passed checkpoints,
 		and the detour search: directPath, vias, via, leg1, retargeted).
+		SAEF_CIVP_CarTowns: the inactive towns that still have parked cars, which Update keeps checking
+		until players leave and the cars are removed.
 
 	How to Call:
 		["Update", [_activeTownIds]] call SAEF_CIVP_fnc_Vehicle;		// every tick
@@ -205,11 +207,12 @@ if (toUpper _type == "UPDATE") exitWith
 {
 	_params params [["_activeTowns", [], [[]]]];
 
-	private _population = ["GetSetting", ["population", ""]] call SAEF_CIVP_fnc_Manager;
-	if (_population == "") then { _population = (["GetTerrain"] call SAEF_CIVP_fnc_Config) getOrDefault ["population", "Default"] };
-	private _carClasses = missionNamespace getVariable ["SAEF_CIVP_CarClasses", []];
-	if (_carClasses isEqualTo []) then
+	// Looked up once; a population without cars keeps its empty list
+	private _carClasses = missionNamespace getVariable "SAEF_CIVP_CarClasses";
+	if (isNil "_carClasses") then
 	{
+		private _population = ["GetSetting", ["population", ""]] call SAEF_CIVP_fnc_Manager;
+		if (_population == "") then { _population = (["GetTerrain"] call SAEF_CIVP_fnc_Config) getOrDefault ["population", "Default"] };
 		_carClasses = ["GetPopulation", [_population, "vehicles"]] call SAEF_CIVP_fnc_Config;
 		missionNamespace setVariable ["SAEF_CIVP_CarClasses", _carClasses];
 	};
@@ -217,15 +220,24 @@ if (toUpper _type == "UPDATE") exitWith
 	private _players = ["GetTrue", [false, true]] call RS_PLYR_fnc_Players;
 	private _created = 0;
 
+	// Only active towns and towns that still have parked cars; parking is worked out when a town first
+	// becomes active, never for the whole map at once
+	private _carTowns = missionNamespace getVariable ["SAEF_CIVP_CarTowns", createHashMap];
+	missionNamespace setVariable ["SAEF_CIVP_CarTowns", _carTowns];
+	private _townIds = (keys _carTowns) + (_activeTowns select { !(_x in _carTowns) });
+
 	{
-		private _active = _x in _activeTowns;
+		private _townId = _x;
+		private _active = _townId in _activeTowns;
+		private _carsLeft = 0;
 		{
 			private _home = _x;
-			if ((_home get "garage") && { (_home getOrDefault ["carState", "parked"]) == "parked" } && { _carClasses isNotEqualTo [] }) then
+			private _car = _home getOrDefault ["car", objNull];
+			if ((_home get "garage") && { (_home getOrDefault ["carState", "parked"]) == "parked" } && { _carClasses isNotEqualTo [] }
+				&& { _active || { !isNull _car } }) then
 			{
 				(_home get "position") params ["_hx", "_hy"];
 				private _carClass = _carClasses select (((floor _hx) + (floor _hy)) mod (count _carClasses));
-				private _car = _home getOrDefault ["car", objNull];
 				private _parking = ["Parking", [_home, _carClass]] call SAEF_CIVP_fnc_Vehicle;
 
 				private _taken = !isNull _car && {
@@ -254,10 +266,14 @@ if (toUpper _type == "UPDATE") exitWith
 						deleteVehicle _car;
 						_home set ["car", objNull];
 					};
+
+					if (!isNull (_home getOrDefault ["car", objNull])) then { _carsLeft = _carsLeft + 1 };
 				};
 			};
-		} forEach (_y get "homes");
-	} forEach (["GetAll"] call SAEF_CIVP_fnc_Town);
+		} forEach ((["Get", [_townId]] call SAEF_CIVP_fnc_Town) getOrDefault ["homes", []]);
+
+		if (_carsLeft > 0) then { _carTowns set [_townId, true] } else { _carTowns deleteAt _townId };
+	} forEach _townIds;
 
 	{
 		["UpdateDriver", [_x]] call SAEF_CIVP_fnc_Vehicle;
@@ -279,6 +295,7 @@ if (toUpper _type == "REMOVE") exitWith
 			_x set ["car", objNull];
 		} forEach (_y get "homes");
 	} forEach (["GetAll"] call SAEF_CIVP_fnc_Town);
+	missionNamespace setVariable ["SAEF_CIVP_CarTowns", createHashMap];
 
 	private _drivers = missionNamespace getVariable ["SAEF_CIVP_Drivers", createHashMap];
 	{
@@ -329,12 +346,10 @@ if (toUpper _type == "STARTDRIVING") exitWith
 
 	// The rest of the household rides along, unless they are already out walking
 	private _agents = ["GetAll"] call SAEF_CIVP_fnc_Agent;
-	{
-		if (_x != _id && { (_y get "home") isEqualTo _home } && { (_y get "state") == "alive" } && { !(_x in _agents) }) then
-		{
-			["Lose", [_x, "evacuated"]] call SAEF_CIVP_fnc_Resident;
-		};
-	} forEach (["GetAll"] call SAEF_CIVP_fnc_Resident);
+	private _passengers = (_home getOrDefault ["residentIds", []]) select {
+		_x != _id && { ((["Get", [_x]] call SAEF_CIVP_fnc_Resident) get "state") == "alive" } && { !(_x in _agents) }
+	};
+	["LoseMany", [_passengers, "evacuated"]] call SAEF_CIVP_fnc_Resident;
 
 	private _drivers = missionNamespace getVariable ["SAEF_CIVP_Drivers", createHashMap];
 	missionNamespace setVariable ["SAEF_CIVP_Drivers", _drivers];

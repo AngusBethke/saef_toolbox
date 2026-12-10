@@ -34,6 +34,7 @@
 params ["_type", ["_params", []]];
 
 private _scriptTag = "SAEF CIVP Events";
+private _gridCell = 100;
 
 /*
 	----------
@@ -130,9 +131,35 @@ if (toUpper _type == "POWERCHANGED") exitWith
 
 	if (!(missionNamespace getVariable ["SAEF_CIVP_Running", false])) then
 	{
-		private _station = (missionNamespace getVariable ["SAEF_CIVP_PowerStations", createHashMap]) getOrDefault [_stationId, createHashMap];
+		private _station = (["GetStations"] call SAEF_CIVP_fnc_Power) getOrDefault [_stationId, createHashMap];
 		if ((count _station) > 0) then { _station set ["powered", _powered] };
 	};
+};
+
+/*
+	----------------------
+	-- SIMPLEOBJECTGRID --
+	----------------------
+
+	Server. Returns the mission's simple objects (the ZEI furniture baked in Eden) in 100 m cells, built on
+	the first call: [cell x, cell y] to an array of objects.
+*/
+if (toUpper _type == "SIMPLEOBJECTGRID") exitWith
+{
+	private _grid = missionNamespace getVariable "SAEF_CIVP_SimpleObjectGrid";
+	if (!isNil "_grid") exitWith { _grid };
+
+	_grid = createHashMap;
+	{
+		(getPosASL _x) params ["_px", "_py"];
+		private _cell = [floor (_px / _gridCell), floor (_py / _gridCell)];
+		private _objects = _grid getOrDefault [_cell, []];
+		_objects pushBack _x;
+		_grid set [_cell, _objects];
+	} forEach (allSimpleObjects []);
+
+	missionNamespace setVariable ["SAEF_CIVP_SimpleObjectGrid", _grid];
+	_grid
 };
 
 /*
@@ -141,7 +168,7 @@ if (toUpper _type == "POWERCHANGED") exitWith
 	---------------------
 
 	Server. A building turned into a ruin: deletes the simple objects inside it (the ZEI furniture baked in
-	Eden), so they don't float in the rubble.
+	Eden), so they don't float in the rubble. Only the grid cells the building covers are searched.
 */
 if (toUpper _type == "BUILDINGCHANGED") exitWith
 {
@@ -150,12 +177,24 @@ if (toUpper _type == "BUILDINGCHANGED") exitWith
 	if (!_isRuin || { isNull _from }) exitWith {};
 
 	(boundingBoxReal _from) params ["_min", "_max", "_radius"];
-	private _inside = allSimpleObjects [] select {
-		(_x distance _from) < _radius && {
-			private _local = _from worldToModel (ASLToAGL (getPosASL _x));
-			(_local select 0) >= (_min select 0) && { (_local select 0) <= (_max select 0) }
-				&& { (_local select 1) >= (_min select 1) } && { (_local select 1) <= (_max select 1) }
-		}
+	(getPosASL _from) params ["_bx", "_by"];
+	private _grid = ["SimpleObjectGrid"] call SAEF_CIVP_fnc_Events;
+
+	private _inside = [];
+	for "_cx" from (floor ((_bx - _radius) / _gridCell)) to (floor ((_bx + _radius) / _gridCell)) do
+	{
+		for "_cy" from (floor ((_by - _radius) / _gridCell)) to (floor ((_by + _radius) / _gridCell)) do
+		{
+			private _objects = (_grid getOrDefault [[_cx, _cy], []]) select { !isNull _x };
+			_inside append (_objects select {
+				(_x distance _from) < _radius && {
+					private _local = _from worldToModel (ASLToAGL (getPosASL _x));
+					(_local select 0) >= (_min select 0) && { (_local select 0) <= (_max select 0) }
+						&& { (_local select 1) >= (_min select 1) } && { (_local select 1) <= (_max select 1) }
+				}
+			});
+			_grid set [[_cx, _cy], _objects - _inside];
+		};
 	};
 
 	{ deleteVehicle _x } forEach _inside;

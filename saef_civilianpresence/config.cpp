@@ -58,10 +58,10 @@ class CfgFunctions
 			class ModuleCivilianPresence {};	// The master module's function
 			class ModuleData {};				// The data modules' function (does nothing, the manager reads them)
 			class Setup {};						// Eden: Generate, Furnish, Clear, Survey and their helpers
-			class Resident {};					// Populate, Activity, MarkLost, Get, GetAll
+			class Resident {};					// Populate, Activity, Panic, Lose, Get, GetByTown, Random, Hash
 			class Threat {};					// Report, Incident, Raise, Set, Decay, CheckCombat
-			class Power {};						// Check, SetPowered, IsPowered, PublishState
-			class Town {};						// Register, Get, GetAll
+			class Power {};						// Check, SetPowered, IsPowered, PublishState, GetState, GetStations
+			class Town {};						// Register, Get, GetAll, PublishAreas, GetAreas
 			class Vehicle {};					// Household cars, drivers, roadblocks and checkpoints
 		};
 	};

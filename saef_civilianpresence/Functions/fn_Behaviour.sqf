@@ -20,9 +20,9 @@
 
 		Walk radius around the place: work 15 m, leisure 20 m, visit 10 m, home 10 m, evacuate 30 m.
 
-		Threat (SAEF_CIVP_fnc_Threat): from level 2 agents run. Shots fired within about 70 m
-		(SAEF_CIVP_PanicUntil) or level 4 send them into the nearest building with a door, where they go
-		inside. Evacuating agents walk to the evacuation target and are gone for good once no player is
+		Threat (SAEF_CIVP_fnc_Threat): from level 2 agents run. Shots fired within about 70 m (the
+		resident's panicUntil, SAEF_CIVP_fnc_Resident Panic) or level 4 send them into the nearest building
+		with a door, where they go inside; the resident then stays indoors until the panic passes. Evacuating agents walk to the evacuation target and are gone for good once no player is
 		within spawn range, or once they reach it out of sight. One with a parked household car walks to
 		it, gets in and drives off instead (SAEF_CIVP_fnc_Vehicle).
 
@@ -107,7 +107,7 @@ if (toUpper _type == "UPDATE") exitWith
 	};
 
 	// Shots close by or a warzone: into the nearest building. Running whenever it isn't safe.
-	private _panicking = (_agent getVariable ["SAEF_CIVP_PanicUntil", 0]) > time;
+	private _panicking = (_resident getOrDefault ["panicUntil", 0]) > time;
 	if ((_panicking || { _threat >= 4 }) && { _activity != "evacuate" }) then { _activity = "hide" };
 
 	private _running = _panicking || { _threat >= 2 };
@@ -199,10 +199,13 @@ if (toUpper _type == "UPDATE") exitWith
 
 		if (_distance < 30 || { _stuck }) then
 		{
-			if (["Dematerialise", [_id, false]] call SAEF_CIVP_fnc_Agent) then
+			if (["Dematerialise", [_id, false]] call SAEF_CIVP_fnc_Agent) exitWith
 			{
 				["Lose", [_id, "evacuated"]] call SAEF_CIVP_fnc_Resident;
 			};
+
+			// Stuck in plain sight: try another way out
+			if (_stuck) then { ["NewTarget", [_agent, _state, _walkRadius get "evacuate"]] call SAEF_CIVP_fnc_Behaviour };
 		};
 	};
 

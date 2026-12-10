@@ -28,10 +28,11 @@
 		State:
 			SAEF_CIVP_Settings		HashMap of the master module's settings
 			SAEF_CIVP_Towns			HashMap of town id to town record (SAEF_CIVP_fnc_Town)
-			SAEF_CIVP_PowerStations	HashMap of station id to station record
 			SAEF_CIVP_OwnerId		everywhere: the owner's client id (2 for the server)
-			SAEF_CIVP_TownAreas		everywhere: [town id, area 150 m wider] for incident reports
 			SAEF_CIVP_Running		owner: the loop runs while this is true
+
+		Power stations, town areas and the published town state belong to SAEF_CIVP_fnc_Power and
+		SAEF_CIVP_fnc_Town (GetStations, GetAreas, GetState).
 
 	How to Call:
 		["Init"] spawn SAEF_CIVP_fnc_Manager;			// server, started by the Civilian Presence module
@@ -131,7 +132,7 @@ if (toUpper _type == "REGISTER") exitWith
 		(_y get "towns") append ((keys _towns) select { ((_towns get _x) get "station") == _stationId });
 	} forEach _stations;
 
-	missionNamespace setVariable ["SAEF_CIVP_PowerStations", _stations];
+	["SetStations", [_stations]] call SAEF_CIVP_fnc_Power;
 
 	[_towns, _stations]
 };
@@ -184,13 +185,7 @@ if (toUpper _type == "INIT") exitWith
 
 	["DrawTowns"] call SAEF_CIVP_fnc_Debug;
 
-	// Every machine reports incidents near these areas (SAEF_CIVP_fnc_Events), 150 m wider than the towns
-	private _areas = [];
-	{
-		(_y get "area") params ["_centre", "_a", "_b", "_angle", "_isRectangle"];
-		_areas pushBack [_x, [_centre, _a + 150, _b + 150, _angle, _isRectangle]];
-	} forEach _towns;
-	missionNamespace setVariable ["SAEF_CIVP_TownAreas", _areas, true];
+	["PublishAreas"] call SAEF_CIVP_fnc_Town;
 	["Init"] remoteExecCall ["SAEF_CIVP_fnc_Events", 0, "SAEF_CIVP_Events"];
 
 	addMissionEventHandler ["PlayerDisconnected", {
@@ -350,42 +345,46 @@ if (toUpper _type == "TICK") exitWith
 
 	missionNamespace setVariable ["SAEF_CIVP_ActiveTowns", _activeTowns];
 
-	// [distance to the nearest player, resident id] for every resident who should be outside as an agent;
-	// agents whose residents are going indoors are left to walk home (SAEF_CIVP_fnc_Behaviour)
+	// Nobody sees an evacuation far from players: those residents are simply gone, in one message per town
+	{
+		if (!(_x in _activeTowns) && { (_y get "threat") == 3 }) then
+		{
+			private _leaving = (["GetByTown", [_x]] call SAEF_CIVP_fnc_Resident) select { (_x get "state") == "alive" };
+			["LoseMany", [_leaving apply { _x get "id" }, "evacuated"]] call SAEF_CIVP_fnc_Resident;
+		};
+	} forEach _towns;
+
+	// [distance to the nearest player, resident id] for every resident of an active town who should be
+	// outside as an agent; agents whose residents are going indoors are left to walk home (SAEF_CIVP_fnc_Behaviour)
 	private _agents = ["GetAll"] call SAEF_CIVP_fnc_Agent;
 	private _wanted = [];
 	private _goingIn = [];
 	{
-		private _resident = _y;
-		private _townId = _resident get "town";
-		private _alive = (_resident get "state") == "alive";
-
-		// Nobody sees an evacuation far from players: those residents are simply gone
-		if (_alive && { !(_townId in _activeTowns) } && { ((_towns get _townId) get "threat") == 3 }) then
 		{
-			["Lose", [_x, "evacuated"]] call SAEF_CIVP_fnc_Resident;
-		};
+			private _resident = _x;
+			private _id = _resident get "id";
 
-		if (_alive && { _townId in _activeTowns }) then
-		{
-			(["Activity", [_resident]] call SAEF_CIVP_fnc_Resident) params ["_activity", "_place"];
-			private _position = [_place get "position", (_resident get "home") get "position"] select (_activity == "evacuate");
-			private _nearest = 1e10;
-			{ _nearest = _nearest min (_x distance2D _position) } forEach _playerPositions;
-
-			if (_nearest <= _spawnRange) then
+			if ((_resident get "state") == "alive") then
 			{
-				if (_activity in ["sleep", "indoors"]) then
+				(["Activity", [_resident]] call SAEF_CIVP_fnc_Resident) params ["_activity", "_place"];
+				private _position = [_place get "position", (_resident get "home") get "position"] select (_activity == "evacuate");
+				private _nearest = 1e10;
+				{ _nearest = _nearest min (_x distance2D _position) } forEach _playerPositions;
+
+				if (_nearest <= _spawnRange) then
 				{
-					if (_x in _agents) then { _goingIn pushBack _x };
-				}
-				else
-				{
-					_wanted pushBack [_nearest, _x];
+					if (_activity in ["sleep", "indoors"]) then
+					{
+						if (_id in _agents) then { _goingIn pushBack _id };
+					}
+					else
+					{
+						_wanted pushBack [_nearest, _id];
+					};
 				};
 			};
-		};
-	} forEach (["GetAll"] call SAEF_CIVP_fnc_Resident);
+		} forEach (["GetByTown", [_x]] call SAEF_CIVP_fnc_Resident);
+	} forEach _activeTowns;
 
 	_wanted sort true;
 	_wanted resize ((count _wanted) min _maxAgents);

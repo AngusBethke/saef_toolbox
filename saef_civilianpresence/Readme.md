@@ -47,7 +47,8 @@ civilian buildings** lists every building class in range with the role it gets, 
   the town to 2, a death to 3, three deaths in five minutes or two AI sides fighting there to 4. It drops a
   level after 10 quiet minutes. At 1 everyone is in during curfew; at 2 everyone runs home; at 3 everyone
   leaves for the nearest calmer town (on foot, or in the household car); at 4 everyone hides in the nearest
-  building. Shots within 70 m send a civilian running for cover whatever the level.
+  building. Shots within 70 m send a civilian running for cover whatever the level, and that resident stays
+  indoors for the next five minutes.
 - **Cars.** A home with a garage (its Garage box) has a car parked by the garage while players are near.
   When the town evacuates, the household drives off in it.
 - **Roadblocks and checkpoints.** Roadblocks can't be passed: drivers take a detour through a point 300, 600

@@ -3,7 +3,7 @@
 	@class Town
 	@method SAEF_CIVP_fnc_Town
 	@file fn_Town.sqf
-	@summary Town records: Register, Get, GetAll
+	@summary Town records: Register, Get, GetAll, PublishAreas, GetAreas
 
 	@param string _type The method
 	@param ?array _params The method's parameters
@@ -27,9 +27,13 @@
 
 		A place module belongs to the town whose area holds it, or the nearest town within 300 m.
 
+		Every machine has the town areas, 150 m wider, as SAEF_CIVP_TownAreas ([town id, area] each), so
+		it can report incidents near a town (SAEF_CIVP_fnc_Threat) and run the ambience near one.
+
 	How to Call:
 		["Get", [_townId]] call SAEF_CIVP_fnc_Town;
 		["GetAll"] call SAEF_CIVP_fnc_Town;
+		["GetAreas"] call SAEF_CIVP_fnc_Town;		// any machine
 */
 
 params ["_type", ["_params", []]];
@@ -60,6 +64,36 @@ if (toUpper _type == "GET") exitWith
 if (toUpper _type == "GETALL") exitWith
 {
 	missionNamespace getVariable ["SAEF_CIVP_Towns", createHashMap]
+};
+
+/*
+	------------------
+	-- PUBLISHAREAS --
+	------------------
+
+	Server. Publishes every town's area, 150 m wider, to every machine.
+*/
+if (toUpper _type == "PUBLISHAREAS") exitWith
+{
+	private _areas = [];
+	{
+		(_y get "area") params ["_centre", "_a", "_b", "_angle", "_isRectangle"];
+		_areas pushBack [_x, [_centre, _a + 150, _b + 150, _angle, _isRectangle]];
+	} forEach (["GetAll"] call SAEF_CIVP_fnc_Town);
+
+	missionNamespace setVariable ["SAEF_CIVP_TownAreas", _areas, true];
+};
+
+/*
+	--------------
+	-- GETAREAS --
+	--------------
+
+	Any machine. Returns the published town areas: [town id, area 150 m wider] each.
+*/
+if (toUpper _type == "GETAREAS") exitWith
+{
+	missionNamespace getVariable ["SAEF_CIVP_TownAreas", []]
 };
 
 /*

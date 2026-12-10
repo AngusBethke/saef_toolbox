@@ -22,7 +22,9 @@
 		Agent variables:
 			SAEF_CIVP_ResidentId	the resident id
 			SAEF_CIVP_Behaviour		the behaviour's state (SAEF_CIVP_fnc_Behaviour)
-			SAEF_CIVP_PanicUntil	shots were fired near it: it hides until this time
+
+		Shots fired near an agent make its resident panic (SAEF_CIVP_fnc_Resident Panic): it hides, then
+		stays indoors.
 
 		Events (CBA, raised on the server):
 			SAEF_CIVP_CivilianKilled	[agent, killer, instigator, town id]
@@ -140,7 +142,12 @@ if (toUpper _type == "MATERIALISE") exitWith
 	_agent addEventHandler ["Killed", {
 		params ["_unit", "_killer", "_instigator"];
 		private _residentId = _unit getVariable ["SAEF_CIVP_ResidentId", ""];
-		private _townId = (["Get", [_residentId]] call SAEF_CIVP_fnc_Resident) getOrDefault ["town", ""];
+		private _resident = ["Get", [_residentId]] call SAEF_CIVP_fnc_Resident;
+
+		// A sympathiser who took up arms died as an insurgent, not as a civilian
+		if ((_resident getOrDefault ["state", ""]) == "insurgent") exitWith {};
+
+		private _townId = _resident getOrDefault ["town", ""];
 
 		(["GetAll"] call SAEF_CIVP_fnc_Agent) deleteAt _residentId;
 		["Lose", [_residentId, "dead"]] call SAEF_CIVP_fnc_Resident;
@@ -148,10 +155,10 @@ if (toUpper _type == "MATERIALISE") exitWith
 		["SAEF_CIVP_CivilianKilled", [_unit, _killer, _instigator, _townId]] call CBA_fnc_serverEvent;
 	}];
 
-	// Shots close by: run for cover for a minute (SAEF_CIVP_fnc_Behaviour)
+	// Shots close by: run for cover, then stay in (SAEF_CIVP_fnc_Behaviour, SAEF_CIVP_fnc_Resident)
 	_agent addEventHandler ["FiredNear", {
 		params ["_unit"];
-		_unit setVariable ["SAEF_CIVP_PanicUntil", time + 60];
+		["Panic", [_unit getVariable ["SAEF_CIVP_ResidentId", ""]]] call SAEF_CIVP_fnc_Resident;
 	}];
 
 	(["GetAll"] call SAEF_CIVP_fnc_Agent) set [_id, _agent];
@@ -163,7 +170,7 @@ if (toUpper _type == "MATERIALISE") exitWith
 	-- DEMATERIALISE --
 	-------------------
 
-	Deletes the resident's agent and keeps where it was. Unless forced, only when no player is within 30 m
+	Deletes the resident's agent. Unless forced, only when no player is within 30 m
 	or looking at it, or every player is beyond spawn range. Returns true when the agent is gone.
 */
 if (toUpper _type == "DEMATERIALISE") exitWith
@@ -182,9 +189,6 @@ if (toUpper _type == "DEMATERIALISE") exitWith
 		_force = _far || { ["Hidden", [_position, 30, _agent]] call SAEF_CIVP_fnc_Agent };
 	};
 	if (!_force) exitWith { false };
-
-	private _resident = ["Get", [_id]] call SAEF_CIVP_fnc_Resident;
-	if ((count _resident) > 0) then { _resident set ["position", _position] };
 
 	_agents deleteAt _id;
 	deleteVehicle _agent;

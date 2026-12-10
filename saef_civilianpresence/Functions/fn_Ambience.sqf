@@ -55,18 +55,18 @@ if (toUpper _type == "SENDHOUSEHOLDS") exitWith
 {
 	_params params [["_townId", "", [""]], ["_clientId", 0, [0]]];
 
-	private _occupied = createHashMap;
-	{
-		if ((_y get "town") == _townId && { (_y get "state") in ["alive", "driving"] }) then
-		{
-			_occupied set [str ((_y get "home") get "position"), true];
-		};
-	} forEach (["GetAll"] call SAEF_CIVP_fnc_Resident);
+	// A household is occupied while one of its residents is still about
+	private _occupied = {
+		params ["_home"];
+		((_home getOrDefault ["residentIds", []]) findIf {
+			((["Get", [_x]] call SAEF_CIVP_fnc_Resident) getOrDefault ["state", ""]) in ["alive", "driving"]
+		}) >= 0
+	};
 
 	private _households = ((["Get", [_townId]] call SAEF_CIVP_fnc_Town) getOrDefault ["homes", []]) apply {
 		[
 			_x get "building", _x get "position", _x getOrDefault ["lightsOff", 23], _x getOrDefault ["wakeHour", 6],
-			_x getOrDefault ["tv", false], _x getOrDefault ["radio", false], (str (_x get "position")) in _occupied
+			_x getOrDefault ["tv", false], _x getOrDefault ["radio", false], [_x] call _occupied
 		]
 	};
 
@@ -154,7 +154,7 @@ if (toUpper _type == "REFRESH") exitWith
 {
 	private _camera = AGLToASL (positionCameraToWorld [0, 0, 0]);
 	private _households = missionNamespace getVariable ["SAEF_CIVP_Households", createHashMap];
-	private _townState = missionNamespace getVariable ["SAEF_CIVP_TownState", createHashMap];
+	private _townState = ["GetState"] call SAEF_CIVP_fnc_Power;
 	private _lampState = missionNamespace getVariable ["SAEF_CIVP_LampState", createHashMap];
 	private _lights = missionNamespace getVariable ["SAEF_CIVP_Lights", createHashMap];
 	private _sounds = missionNamespace getVariable ["SAEF_CIVP_Sounds", createHashMap];
@@ -206,7 +206,7 @@ if (toUpper _type == "REFRESH") exitWith
 				} forEach ((_households getOrDefault [_townId, [0, []]]) select 1);
 			};
 		};
-	} forEach (missionNamespace getVariable ["SAEF_CIVP_TownAreas", []]);
+	} forEach (["GetAreas"] call SAEF_CIVP_fnc_Town);
 
 	// Lights out that aren't wanted, new ones in
 	{
@@ -310,8 +310,9 @@ if (toUpper _type == "UPDATEDOGS") exitWith
 		};
 	} forEach +_dogs;
 
-	private _dogClasses = missionNamespace getVariable ["SAEF_CIVP_DogClasses", []];
-	if (_dogClasses isEqualTo []) then
+	// Looked up once; a population without dogs keeps its empty list
+	private _dogClasses = missionNamespace getVariable "SAEF_CIVP_DogClasses";
+	if (isNil "_dogClasses") then
 	{
 		private _population = ["GetSetting", ["population", ""]] call SAEF_CIVP_fnc_Manager;
 		if (_population == "") then { _population = (["GetTerrain"] call SAEF_CIVP_fnc_Config) getOrDefault ["population", "Default"] };

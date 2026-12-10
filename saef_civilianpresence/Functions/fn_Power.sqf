@@ -3,7 +3,7 @@
 	@class Power
 	@method SAEF_CIVP_fnc_Power
 	@file fn_Power.sqf
-	@summary The power grid: Check, SetPowered, IsPowered, PublishState
+	@summary The power grid: Check, SetPowered, IsPowered, PublishState, GetState, GetStations, SetStations
 
 	@param string _type The method
 	@param ?array _params The method's parameters
@@ -26,6 +26,7 @@
 	How to Call:
 		["SetPowered", [_stationId, false]] call SAEF_CIVP_fnc_Power;	// any machine, e.g. a mission task
 		["IsPowered", [_townId]] call SAEF_CIVP_fnc_Power;				// owner
+		["GetState"] call SAEF_CIVP_fnc_Power;							// any machine
 */
 
 params ["_type", ["_params", []]];
@@ -46,7 +47,45 @@ if (toUpper _type == "ISPOWERED") exitWith
 	private _stationId = (["Get", [_townId]] call SAEF_CIVP_fnc_Town) getOrDefault ["station", ""];
 	if (_stationId == "") exitWith { true };
 
-	((missionNamespace getVariable ["SAEF_CIVP_PowerStations", createHashMap]) getOrDefault [_stationId, createHashMap]) getOrDefault ["powered", true]
+	((["GetStations"] call SAEF_CIVP_fnc_Power) getOrDefault [_stationId, createHashMap]) getOrDefault ["powered", true]
+};
+
+/*
+	-----------------
+	-- GETSTATIONS --
+	-----------------
+
+	Returns the HashMap of station id to station record (the owner's, and the server's for failover).
+*/
+if (toUpper _type == "GETSTATIONS") exitWith
+{
+	missionNamespace getVariable ["SAEF_CIVP_PowerStations", createHashMap]
+};
+
+/*
+	-----------------
+	-- SETSTATIONS --
+	-----------------
+
+	Keeps the station records the manager registered.
+*/
+if (toUpper _type == "SETSTATIONS") exitWith
+{
+	_params params [["_stations", createHashMap, [createHashMap]]];
+
+	missionNamespace setVariable ["SAEF_CIVP_PowerStations", _stations];
+};
+
+/*
+	--------------
+	-- GETSTATE --
+	--------------
+
+	Any machine. Returns the published state: town id to [threat, powered].
+*/
+if (toUpper _type == "GETSTATE") exitWith
+{
+	missionNamespace getVariable ["SAEF_CIVP_TownState", createHashMap]
 };
 
 /*
@@ -64,7 +103,7 @@ if (toUpper _type == "CHECK") exitWith
 		{
 			["SetPowered", [_x, false, "station damaged"]] call SAEF_CIVP_fnc_Power;
 		};
-	} forEach (missionNamespace getVariable ["SAEF_CIVP_PowerStations", createHashMap]);
+	} forEach (["GetStations"] call SAEF_CIVP_fnc_Power);
 };
 
 /*
@@ -83,7 +122,7 @@ if (toUpper _type == "SETPOWERED") exitWith
 		["SetPowered", [_stationId, _powered, _reason]] remoteExecCall ["SAEF_CIVP_fnc_Power", missionNamespace getVariable ["SAEF_CIVP_OwnerId", 2]];
 	};
 
-	private _station = (missionNamespace getVariable ["SAEF_CIVP_PowerStations", createHashMap]) getOrDefault [_stationId, createHashMap];
+	private _station = (["GetStations"] call SAEF_CIVP_fnc_Power) getOrDefault [_stationId, createHashMap];
 	if ((count _station) == 0) exitWith
 	{
 		[_scriptTag, 2, ["[SETPOWERED] No power station [%1]", _stationId]] call RS_fnc_LoggingHelper;
