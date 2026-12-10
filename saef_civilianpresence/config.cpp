@@ -47,6 +47,7 @@ class CfgFunctions
 		{
 			file = "saef_civilianpresence\Functions";
 			class Agent {};						// Materialise, Dematerialise, Get, GetAll
+			class Ambience {};					// Lights, TVs, radios, street lamps, dogs
 			class Behaviour {};					// Update, NewTarget
 			class Config {};					// GetEntry, GetTerrain, GetPopulation, ClassifyBuilding
 			class Debug {};						// DrawTowns, LogStatus
@@ -54,9 +55,10 @@ class CfgFunctions
 			class Manager {};					// Init, Start, Loop, Tick, Failover, Register, settings
 			class ModuleCivilianPresence {};	// The master module's function
 			class ModuleData {};				// The data modules' function (does nothing, the manager reads them)
-			class Setup {};						// Eden: Generate, Clear, Survey and their helpers
+			class Setup {};						// Eden: Generate, Furnish, Clear, Survey and their helpers
 			class Resident {};					// Populate, Activity, MarkLost, Get, GetAll
 			class Threat {};					// Report, Incident, Raise, Set, Decay, CheckCombat
+			class Power {};						// Check, SetPowered, IsPowered, PublishState
 			class Town {};						// Register, Get, GetAll
 			class Vehicle {};					// Household cars, drivers, roadblocks
 		};
@@ -110,7 +112,24 @@ class CfgSAEFCivilianPresence
 			{
 				"C_Offroad_01_F", "C_Hatchback_01_F", "C_SUV_01_F", "C_Van_01_transport_F", "C_Truck_02_transport_F"
 			};
+			dogs[] = { "Fin_random_F", "Alsatian_Random_F" };
 		};
+	};
+
+	/*
+		Ambience sounds, played locally with playSound3D. Files that don't exist in the modset are skipped.
+	*/
+	class Ambience
+	{
+		radioSounds[] =
+		{
+			"A3\Sounds_F\sfx\radio\ambient_radio1.wss", "A3\Sounds_F\sfx\radio\ambient_radio2.wss",
+			"A3\Sounds_F\sfx\radio\ambient_radio3.wss", "A3\Sounds_F\sfx\radio\ambient_radio4.wss",
+			"A3\Sounds_F\sfx\radio\ambient_radio5.wss", "A3\Sounds_F\sfx\radio\ambient_radio6.wss",
+			"A3\Sounds_F\sfx\radio\ambient_radio7.wss", "A3\Sounds_F\sfx\radio\ambient_radio8.wss"
+		};
+		tvSounds[] = {};
+		barkSounds[] = {};
 	};
 };
 
@@ -549,7 +568,12 @@ class display3DEN
 			{
 				class Tools
 				{
-					items[] += {"SAEF_CIVP_GenerateSetup", "SAEF_CIVP_SurveySetup", "SAEF_CIVP_ClearSetup"};
+					items[] += {"SAEF_CIVP_GenerateSetup", "SAEF_CIVP_FurnishSetup", "SAEF_CIVP_SurveySetup", "SAEF_CIVP_ClearSetup"};
+				};
+				class SAEF_CIVP_FurnishSetup
+				{
+					text = "Furnish SAEF civilian buildings (ZEI)";
+					action = "['Furnish'] call SAEF_CIVP_fnc_Setup;";
 				};
 				class SAEF_CIVP_GenerateSetup
 				{

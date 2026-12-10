@@ -237,6 +237,7 @@ if (toUpper _type == "START") exitWith
 	};
 
 	["Populate"] call SAEF_CIVP_fnc_Resident;
+	["PublishState"] call SAEF_CIVP_fnc_Power;
 	["Loop"] call SAEF_CIVP_fnc_Manager;
 };
 
@@ -259,6 +260,9 @@ if (toUpper _type == "FAILOVER") exitWith
 	{
 		if (local _x && { (_x getVariable ["SAEF_CIVP_ResidentId", ""]) != "" }) then { deleteVehicle _x };
 	} forEach ((agents apply { agent _x }) + allUnits);
+	{
+		if (local _x && { _x getVariable ["SAEF_CIVP_Dog", false] }) then { deleteVehicle _x };
+	} forEach (agents apply { agent _x });
 	{
 		if (local _x && { (crew _x) isEqualTo [] }) then { deleteVehicle _x };
 	} forEach (vehicles select { _x getVariable ["SAEF_CIVP_HouseholdCar", false] });
@@ -319,6 +323,7 @@ if (toUpper _type == "STOP") exitWith
 	} forEach (keys (["GetAll"] call SAEF_CIVP_fnc_Agent));
 
 	["Remove"] call SAEF_CIVP_fnc_Vehicle;
+	["Remove"] call SAEF_CIVP_fnc_Ambience;
 };
 
 /*
@@ -404,6 +409,8 @@ if (toUpper _type == "TICK") exitWith
 	} forEach (keys _agents);
 
 	["Update", [_activeTowns]] call SAEF_CIVP_fnc_Vehicle;
+	["UpdateDogs", [_activeTowns]] call SAEF_CIVP_fnc_Ambience;
+	["Check"] call SAEF_CIVP_fnc_Power;
 };
 
 [_scriptTag, 2, ["Unrecognised type [%1], nothing is being executed!", _type]] call RS_fnc_LoggingHelper;

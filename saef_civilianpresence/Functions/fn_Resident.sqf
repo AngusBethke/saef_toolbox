@@ -130,6 +130,14 @@ if (toUpper _type == "POPULATE") exitWith
 			private _homeIndex = _forEachIndex;
 			(_home get "position") params ["_x0", "_y0"];
 
+			// What the household has: a TV, a radio, a dog
+			private _homeSeed = ((floor _x0) * 3 + (floor _y0) * 5) mod 65537;
+			{
+				(["Random", [_homeSeed]] call SAEF_CIVP_fnc_Resident) params ["_value", "_next"];
+				_home set [_x select 0, _value < (_x select 1)];
+				_homeSeed = _next;
+			} forEach [["tv", 0.5], ["radio", 0.3], ["dog", 0.15]];
+
 			for "_i" from 0 to ((_home get "residents") - 1) do
 			{
 				private _id = format ["%1|%2|%3", _townId, _homeIndex, _i];
@@ -146,6 +154,10 @@ if (toUpper _type == "POPULATE") exitWith
 
 				private _workplace = createHashMap;
 				if (_workRoll < 0.7 && { _jobs isNotEqualTo [] }) then { _workplace = _jobs deleteAt 0 };
+
+				// The household's lights stay on until its last resident goes to bed
+				_home set ["lightsOff", (_home getOrDefault ["lightsOff", 0]) max (21 + 4 * _bedRoll)];
+				_home set ["wakeHour", (_home getOrDefault ["wakeHour", 24]) min (5 + 3 * _wakeRoll)];
 
 				_residents set [_id, createHashMapFromArray [
 					["id", _id],

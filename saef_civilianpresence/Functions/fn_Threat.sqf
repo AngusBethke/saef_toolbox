@@ -159,6 +159,7 @@ if (toUpper _type == "SET") exitWith
 	};
 
 	[_scriptTag, 3, ["[SET] %1: threat %2 -> %3 (%4)", _townId, _old, _new, _reason]] call RS_fnc_LoggingHelper;
+	["PublishState"] call SAEF_CIVP_fnc_Power;
 	["SAEF_CIVP_ThreatChanged", [_townId, _old, _new]] call CBA_fnc_globalEvent;
 };
 

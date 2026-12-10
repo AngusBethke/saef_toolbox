@@ -3,7 +3,7 @@
 	@class Events
 	@method SAEF_CIVP_fnc_Events
 	@file fn_Events.sqf
-	@summary Incident reporting on every machine: Init, Fired, Killed, ThreatChanged
+	@summary Mission-wide handlers: Init, Fired, Killed, ThreatChanged, PowerChanged, BuildingChanged
 
 	@param string _type The method
 	@param ?array _params The method's parameters
@@ -22,8 +22,10 @@
 							anything else (grenades, rockets, shells) is an explosion where it goes off
 			EntityKilled	a man killed is a death (a civilian's is a civilianDeath), a vehicle an explosion
 
-		Every machine also follows SAEF_CIVP_ThreatChanged: the server keeps its copy of the towns up to
-		date (for failover) and redraws the debug markers.
+		Every machine also follows SAEF_CIVP_ThreatChanged and SAEF_CIVP_PowerChanged: the server keeps its
+		copy of the towns and stations up to date (for failover) and redraws the debug markers. The server
+		clears ZEI furniture out of buildings that become ruins (BuildingChanged), and every player starts
+		the town ambience (SAEF_CIVP_fnc_Ambience).
 
 	How to Call:
 		["Init"] remoteExecCall ["SAEF_CIVP_fnc_Events", 0, "SAEF_CIVP_Events"];	// server, from Manager Init
@@ -48,6 +50,14 @@ if (toUpper _type == "INIT") exitWith
 	["CAManBase", "FiredMan", { ["Fired", _this] call SAEF_CIVP_fnc_Events }] call CBA_fnc_addClassEventHandler;
 	addMissionEventHandler ["EntityKilled", { ["Killed", _this] call SAEF_CIVP_fnc_Events }];
 	["SAEF_CIVP_ThreatChanged", { ["ThreatChanged", _this] call SAEF_CIVP_fnc_Events }] call CBA_fnc_addEventHandler;
+	["SAEF_CIVP_PowerChanged", { ["PowerChanged", _this] call SAEF_CIVP_fnc_Events }] call CBA_fnc_addEventHandler;
+
+	if (isServer) then
+	{
+		addMissionEventHandler ["BuildingChanged", { ["BuildingChanged", _this] call SAEF_CIVP_fnc_Events }];
+	};
+
+	if (hasInterface) then { ["Start"] spawn SAEF_CIVP_fnc_Ambience };
 };
 
 /*
@@ -105,6 +115,51 @@ if (toUpper _type == "KILLED") exitWith
 	{
 		["Report", [getPosASL _entity, "explosion"]] call SAEF_CIVP_fnc_Threat;
 	};
+};
+
+/*
+	------------------
+	-- POWERCHANGED --
+	------------------
+
+	Every machine. Others than the owner copy the station's state (the server keeps it for failover).
+*/
+if (toUpper _type == "POWERCHANGED") exitWith
+{
+	_params params ["_stationId", "_powered"];
+
+	if (!(missionNamespace getVariable ["SAEF_CIVP_Running", false])) then
+	{
+		private _station = (missionNamespace getVariable ["SAEF_CIVP_PowerStations", createHashMap]) getOrDefault [_stationId, createHashMap];
+		if ((count _station) > 0) then { _station set ["powered", _powered] };
+	};
+};
+
+/*
+	---------------------
+	-- BUILDINGCHANGED --
+	---------------------
+
+	Server. A building turned into a ruin: deletes the simple objects inside it (the ZEI furniture baked in
+	Eden), so they don't float in the rubble.
+*/
+if (toUpper _type == "BUILDINGCHANGED") exitWith
+{
+	_params params ["_from", "", "_isRuin"];
+
+	if (!_isRuin || { isNull _from }) exitWith {};
+
+	(boundingBoxReal _from) params ["_min", "_max", "_radius"];
+	private _inside = allSimpleObjects [] select {
+		(_x distance _from) < _radius && {
+			private _local = _from worldToModel (ASLToAGL (getPosASL _x));
+			(_local select 0) >= (_min select 0) && { (_local select 0) <= (_max select 0) }
+				&& { (_local select 1) >= (_min select 1) } && { (_local select 1) <= (_max select 1) }
+		}
+	};
+
+	{ deleteVehicle _x } forEach _inside;
+	[_scriptTag, 4, ["[BUILDINGCHANGED] %1 is a ruin, removed %2 interior objects", typeOf _from, count _inside]] call RS_fnc_LoggingHelper;
 };
 
 /*

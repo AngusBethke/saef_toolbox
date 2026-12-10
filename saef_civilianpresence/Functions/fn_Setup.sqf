@@ -3,7 +3,7 @@
 	@class Setup
 	@method SAEF_CIVP_fnc_Setup
 	@file fn_Setup.sqf
-	@summary Eden: generates the civilian setup modules (Generate, Clear, Survey, Towns, AssignBuildings, PlaceTown, PlacePower)
+	@summary Eden: generates the civilian setup modules (Generate, Furnish, Clear, Survey, Towns, AssignBuildings, PlaceTown, PlacePower)
 
 	@param string _type The method
 	@param ?array _params The method's parameters
@@ -28,6 +28,7 @@
 	How to Call:
 		["Generate"] call SAEF_CIVP_fnc_Setup;	// Eden; Tools > Generate SAEF civilian setup
 		["Survey"] call SAEF_CIVP_fnc_Setup;	// Eden; logs building classes per role, copies them to the clipboard
+		["Furnish"] call SAEF_CIVP_fnc_Setup;	// Eden; ZEI interiors in the buildings of the place modules
 		["Clear"] call SAEF_CIVP_fnc_Setup;		// Eden; Tools > Clear SAEF civilian setup
 */
 
@@ -406,6 +407,71 @@ if (toUpper _type == "SURVEY") exitWith
 	copyToClipboard (_lines joinString endl);
 	{ [_scriptTag, 0, ["[SURVEY] %1", _x]] call RS_fnc_LoggingHelper } forEach _lines;
 	[format ["Surveyed %1 building classes; the list is on the clipboard", count _lines], 0] call BIS_fnc_3DENNotification;
+};
+
+/*
+	-------------
+	-- FURNISH --
+	-------------
+
+	Furnishes the buildings of every Home, Workplace and Leisure module with ZEI civilian interiors (simple
+	objects), in an "Interiors" sub-layer per town. Towns that already have one are skipped, so a
+	re-run only furnishes new towns. ZEI only has civilian templates for vanilla and Global Mobilization
+	buildings; CUP and IFA buildings come furnished. At mission start the server clears a building's
+	furniture when it becomes a ruin (SAEF_CIVP_fnc_Events BuildingChanged).
+*/
+if (toUpper _type == "FURNISH") exitWith
+{
+	if (!is3DEN) exitWith {};
+
+	if (isNil "ZEI_fnc_createTemplate") exitWith
+	{
+		["ZEI isn't loaded: add the ZEI mod to furnish civilian buildings", 1] call BIS_fnc_3DENNotification;
+	};
+
+	private _rootLayer = ["RootLayer", [false]] call SAEF_CIVP_fnc_Setup;
+	if (_rootLayer < 0) exitWith
+	{
+		["Generate a SAEF civilian setup first", 1] call BIS_fnc_3DENNotification;
+	};
+
+	private _placeClasses = ["SAEF_ModuleCivilianHome", "SAEF_ModuleCivilianWorkplace", "SAEF_ModuleCivilianLeisure"];
+	private _layerName = { (_this get3DENAttribute "Name") param [0, ""] };
+	private _furnishedTowns = 0;
+	private _objectCount = 0;
+
+	collect3DENHistory {
+		{
+			private _townLayer = _x;
+			private _contents = get3DENLayerEntities _townLayer;
+			private _hasInteriors = (_contents findIf { _x isEqualType 0 && { (_x call _layerName) == "Interiors" } }) >= 0;
+
+			if (!_hasInteriors && { (_townLayer call _layerName) != _powerLayerName }) then
+			{
+				private _before = all3DENEntities select 0;
+				{
+					if (!(_x isEqualType 0) && { (typeOf _x) in _placeClasses }) then
+					{
+						private _building = (nearestObjects [getPosATL _x, ["House", "Building"], 15])
+							select { (_x buildingPos -1) isNotEqualTo [] } param [0, objNull];
+						if (!isNull _building) then { [_building, "civ", false, false, false, 1] call ZEI_fnc_createTemplate };
+					};
+				} forEach _contents;
+
+				private _new = (all3DENEntities select 0) - _before;
+				if (_new isNotEqualTo []) then
+				{
+					private _interiors = _townLayer add3DENLayer "Interiors";
+					{ _x set3DENLayer _interiors } forEach _new;
+					_furnishedTowns = _furnishedTowns + 1;
+					_objectCount = _objectCount + (count _new);
+				};
+			};
+		} forEach ((get3DENLayerEntities _rootLayer) select { _x isEqualType 0 });
+	};
+
+	[format ["Furnished %1 towns with %2 interior objects", _furnishedTowns, _objectCount], 0] call BIS_fnc_3DENNotification;
+	[_scriptTag, 0, ["[FURNISH] Furnished %1 towns with %2 interior objects", _furnishedTowns, _objectCount]] call RS_fnc_LoggingHelper;
 };
 
 /*
