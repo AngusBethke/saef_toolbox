@@ -24,6 +24,7 @@ class CfgPatches
 			"cba_main",
 			"SAEF_TOOLBOX_DIAGNOSTICS",
 			"SAEF_TOOLBOX_HEADLESS",
+			"SAEF_TOOLBOX_PLAYER",
 			"SAEF_TOOLBOX_SCENERY"
 		};
 	};

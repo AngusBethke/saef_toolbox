@@ -339,7 +339,7 @@ if (toUpper _type == "TICK") exitWith
 {
 	private _spawnRange = ["GetSetting", ["spawnRange", 600]] call SAEF_CIVP_fnc_Manager;
 	private _maxAgents = ["GetSetting", ["maxAgents", 48]] call SAEF_CIVP_fnc_Manager;
-	private _playerPositions = (["Players"] call SAEF_CIVP_fnc_Agent) apply { getPosASL _x };
+	private _playerPositions = (["GetTrue", [false, true]] call RS_PLYR_fnc_Players) apply { getPosASL _x };
 
 	private _towns = ["GetAll"] call SAEF_CIVP_fnc_Town;
 	private _activeTowns = (keys _towns) select {

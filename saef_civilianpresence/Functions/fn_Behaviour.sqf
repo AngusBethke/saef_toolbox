@@ -182,7 +182,7 @@ if (toUpper _type == "UPDATE") exitWith
 	if (_activity == "evacuate") exitWith
 	{
 		private _range = ["GetSetting", ["spawnRange", 600]] call SAEF_CIVP_fnc_Manager;
-		private _nearPlayer = ((["Players"] call SAEF_CIVP_fnc_Agent) findIf { (_x distance _agent) < _range }) >= 0;
+		private _nearPlayer = ((["GetTrue", [false, true]] call RS_PLYR_fnc_Players) findIf { (_x distance _agent) < _range }) >= 0;
 
 		if (!_nearPlayer) exitWith
 		{

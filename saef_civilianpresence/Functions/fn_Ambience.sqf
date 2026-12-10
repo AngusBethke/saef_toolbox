@@ -297,7 +297,7 @@ if (toUpper _type == "UPDATEDOGS") exitWith
 
 	private _dogs = missionNamespace getVariable ["SAEF_CIVP_Dogs", createHashMap];
 	missionNamespace setVariable ["SAEF_CIVP_Dogs", _dogs];
-	private _players = ["Players"] call SAEF_CIVP_fnc_Agent;
+	private _players = ["GetTrue", [false, true]] call RS_PLYR_fnc_Players;
 
 	{
 		private _dog = _y;

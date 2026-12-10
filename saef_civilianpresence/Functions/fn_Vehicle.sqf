@@ -214,7 +214,7 @@ if (toUpper _type == "UPDATE") exitWith
 		missionNamespace setVariable ["SAEF_CIVP_CarClasses", _carClasses];
 	};
 
-	private _players = ["Players"] call SAEF_CIVP_fnc_Agent;
+	private _players = ["GetTrue", [false, true]] call RS_PLYR_fnc_Players;
 	private _created = 0;
 
 	{
@@ -531,7 +531,7 @@ if (toUpper _type == "UPDATEDRIVER") exitWith
 	private _car = _record get "car";
 	private _range = ["GetSetting", ["spawnRange", 600]] call SAEF_CIVP_fnc_Manager;
 	private _position = getPosASL ([_driver, _car] select (alive _car));
-	private _nearPlayer = ((["Players"] call SAEF_CIVP_fnc_Agent) findIf { (_x distance _position) < _range }) >= 0;
+	private _nearPlayer = ((["GetTrue", [false, true]] call RS_PLYR_fnc_Players) findIf { (_x distance _position) < _range }) >= 0;
 	private _arrived = (_position distance2D (_record get "destination")) < 50
 		&& { ["Hidden", [_position, 50, _car]] call SAEF_CIVP_fnc_Agent };
 

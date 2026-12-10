@@ -65,18 +65,6 @@ if (toUpper _type == "GET") exitWith
 };
 
 /*
-	-------------
-	-- PLAYERS --
-	-------------
-
-	Returns the living players, without headless clients.
-*/
-if (toUpper _type == "PLAYERS") exitWith
-{
-	allPlayers select { alive _x && { !(_x isKindOf "HeadlessClient_F") } }
-};
-
-/*
 	------------
 	-- HIDDEN --
 	------------
@@ -88,7 +76,7 @@ if (toUpper _type == "HIDDEN") exitWith
 	_params params [["_position", [0, 0, 0], [[]]], ["_minimumDistance", 20, [0]], ["_ignore", objNull, [objNull]]];
 
 	private _eye = _position vectorAdd [0, 0, 1.5];
-	private _seenBy = (["Players"] call SAEF_CIVP_fnc_Agent) findIf {
+	private _seenBy = (["GetTrue", [false, true]] call RS_PLYR_fnc_Players) findIf {
 		private _distance = _x distance _position;
 		_distance < _minimumDistance
 			|| { _distance < 300 && { ([vehicle _x, "VIEW", _ignore] checkVisibility [eyePos _x, _eye]) > 0.2 } }
@@ -189,7 +177,7 @@ if (toUpper _type == "DEMATERIALISE") exitWith
 	if (!_force) then
 	{
 		private _farRange = (["GetSetting", ["spawnRange", 600]] call SAEF_CIVP_fnc_Manager) + 150;
-		private _far = ((["Players"] call SAEF_CIVP_fnc_Agent) findIf { (_x distance _position) < _farRange }) < 0;
+		private _far = ((["GetTrue", [false, true]] call RS_PLYR_fnc_Players) findIf { (_x distance _position) < _farRange }) < 0;
 		_force = _far || { ["Hidden", [_position, 30, _agent]] call SAEF_CIVP_fnc_Agent };
 	};
 	if (!_force) exitWith { false };
