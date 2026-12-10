@@ -134,6 +134,7 @@ if (toUpper _type == "MATERIALISE") exitWith
 	_agent setPosASL _spawnPosition;
 	_agent setDir (random 360);
 	_agent forceWalk true;
+	_agent setUnitPos "UP";
 	_agent setVariable ["SAEF_CIVP_ResidentId", _id, true];
 
 	_agent addEventHandler ["Killed", {

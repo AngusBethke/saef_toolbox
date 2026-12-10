@@ -99,6 +99,13 @@ if (toUpper _type == "UPDATE") exitWith
 	private _state = _agent getVariable ["SAEF_CIVP_Behaviour", createHashMap];
 	_agent setVariable ["SAEF_CIVP_Behaviour", _state];
 
+	// Civilians stay on their feet, even under fire (setUnitPos isn't documented for agents, so check)
+	if ((stance _agent) in ["PRONE", "CROUCH"]) then
+	{
+		_agent setUnitPos "UP";
+		_agent playActionNow "PlayerStand";
+	};
+
 	// Shots close by or a warzone: into the nearest building. Running whenever it isn't safe.
 	private _panicking = (_agent getVariable ["SAEF_CIVP_PanicUntil", 0]) > time;
 	if ((_panicking || { _threat >= 4 }) && { _activity != "evacuate" }) then { _activity = "hide" };

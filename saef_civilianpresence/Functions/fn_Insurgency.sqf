@@ -101,6 +101,7 @@ if (toUpper _type == "ACTIVATE") exitWith
 			_agents deleteAt _x;
 			["Lose", [_x, "insurgent"]] call SAEF_CIVP_fnc_Resident;
 			_unit forceWalk false;
+			_unit setUnitPos "AUTO";
 
 			["SwitchIndividual", [_unit]] spawn RS_INS_fnc_Insurgent;
 			["SAEF_CIVP_InsurgentActivated", [_unit, _townId]] call CBA_fnc_serverEvent;
