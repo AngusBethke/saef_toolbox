@@ -25,6 +25,7 @@
 	How to Call:
 		["GetTerrain"] call SAEF_CIVP_fnc_Config;						// this world's settings as a HashMap
 		["GetPopulation", ["Mediterranean"]] call SAEF_CIVP_fnc_Config;	// unit classes
+		["GetPopulation", ["Mediterranean", "vehicles"]] call SAEF_CIVP_fnc_Config;	// household cars
 		["ClassifyBuilding", [_building, _roles]] call SAEF_CIVP_fnc_Config;	// "home", "workplace", ...
 */
 
@@ -109,28 +110,28 @@ if (toUpper _type == "GETTERRAIN") exitWith
 	-- GETPOPULATION --
 	-------------------
 
-	Returns the unit classes of a population, skipping classes this modset doesn't have. Falls back to the
-	Default population when the name is unknown or none of its classes exist.
+	Returns a population's unit classes (or its vehicles[] with "vehicles"), skipping classes this modset
+	doesn't have. Falls back to the Default population when the name is unknown or none of its classes exist.
 */
 if (toUpper _type == "GETPOPULATION") exitWith
 {
-	_params params [["_name", "Default", [""]]];
+	_params params [["_name", "Default", [""]], ["_entryName", "units", [""]]];
 
 	private _classesOf = {
 		params ["_populationName"];
-		private _entry = ["GetEntry", [[["Populations", _populationName]], "units"]] call SAEF_CIVP_fnc_Config;
+		private _entry = ["GetEntry", [[["Populations", _populationName]], _entryName]] call SAEF_CIVP_fnc_Config;
 		(getArray _entry) select { isClass (configFile >> "CfgVehicles" >> _x) }
 	};
 
-	private _units = [_name] call _classesOf;
-	if ((_units isEqualTo []) && { _name != "Default" }) then
+	private _classes = [_name] call _classesOf;
+	if ((_classes isEqualTo []) && { _name != "Default" }) then
 	{
-		[_scriptTag, 2, ["[GETPOPULATION] Population [%1] has no usable unit classes, using Default", _name]]
+		[_scriptTag, 2, ["[GETPOPULATION] Population [%1] has no usable %2 classes, using Default", _name, _entryName]]
 			call RS_fnc_LoggingHelper;
-		_units = ["Default"] call _classesOf;
+		_classes = ["Default"] call _classesOf;
 	};
 
-	_units
+	_classes
 };
 
 /*

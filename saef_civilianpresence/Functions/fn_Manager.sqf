@@ -255,9 +255,13 @@ if (toUpper _type == "FAILOVER") exitWith
 	[_scriptTag, 1, "[FAILOVER] The civilian owner disconnected, the server takes over"] call RS_fnc_LoggingHelper;
 	missionNamespace setVariable ["SAEF_CIVP_OwnerId", 2, true];
 
+	// What the old owner left behind: its agents, drivers and parked cars
 	{
 		if (local _x && { (_x getVariable ["SAEF_CIVP_ResidentId", ""]) != "" }) then { deleteVehicle _x };
-	} forEach (agents apply { agent _x });
+	} forEach ((agents apply { agent _x }) + allUnits);
+	{
+		if (local _x && { (crew _x) isEqualTo [] }) then { deleteVehicle _x };
+	} forEach (vehicles select { _x getVariable ["SAEF_CIVP_HouseholdCar", false] });
 
 	["Start", [false]] call SAEF_CIVP_fnc_Manager;
 };
@@ -304,7 +308,7 @@ if (toUpper _type == "LOOP") exitWith
 	-- STOP --
 	----------
 
-	Owner. Stops the loop and deletes every civilian agent.
+	Owner. Stops the loop and deletes every civilian agent, driver and household car.
 */
 if (toUpper _type == "STOP") exitWith
 {
@@ -313,6 +317,8 @@ if (toUpper _type == "STOP") exitWith
 	{
 		["Dematerialise", [_x, true]] call SAEF_CIVP_fnc_Agent;
 	} forEach (keys (["GetAll"] call SAEF_CIVP_fnc_Agent));
+
+	["Remove"] call SAEF_CIVP_fnc_Vehicle;
 };
 
 /*
@@ -396,6 +402,8 @@ if (toUpper _type == "TICK") exitWith
 	{
 		["Update", [_x]] call SAEF_CIVP_fnc_Behaviour;
 	} forEach (keys _agents);
+
+	["Update", [_activeTowns]] call SAEF_CIVP_fnc_Vehicle;
 };
 
 [_scriptTag, 2, ["Unrecognised type [%1], nothing is being executed!", _type]] call RS_fnc_LoggingHelper;

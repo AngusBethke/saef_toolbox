@@ -23,7 +23,8 @@
 		Threat (SAEF_CIVP_fnc_Threat): from level 2 agents run. Shots fired within about 70 m
 		(SAEF_CIVP_PanicUntil) or level 4 send them into the nearest building with a door, where they go
 		inside. Evacuating agents walk to the evacuation target and are gone for good once no player is
-		within spawn range, or once they reach it out of sight.
+		within spawn range, or once they reach it out of sight. One with a parked household car walks to
+		it, gets in and drives off instead (SAEF_CIVP_fnc_Vehicle).
 
 		State, on the agent as SAEF_CIVP_Behaviour, a HashMap:
 			activity	the activity the target was picked for
@@ -106,8 +107,21 @@ if (toUpper _type == "UPDATE") exitWith
 	_agent forceWalk !_running;
 	_agent forceSpeed ([-1, _agent getSpeed "FAST"] select _running);
 
+	// Evacuating with a household car: walk to it, get in, drive off (SAEF_CIVP_fnc_Vehicle)
+	private _car = objNull;
+	if (_activity == "evacuate") then
+	{
+		_car = ["HouseholdCar", [_resident]] call SAEF_CIVP_fnc_Vehicle;
+		if (!isNull _car) then { _activity = "toCar" };
+	};
+
+	if (_activity == "toCar" && { (vehicle _agent) isEqualTo _car }) exitWith
+	{
+		["StartDriving", [_id, _car, _place get "position"]] call SAEF_CIVP_fnc_Vehicle;
+	};
+
 	private _goingIn = _activity in ["sleep", "indoors", "hide"];
-	private _placePosition = _place get "position";
+	private _placePosition = [_place get "position", getPosASL _car] select (_activity == "toCar");
 	if (_goingIn) then
 	{
 		if (_activity == "hide" && { (_state getOrDefault ["activity", ""]) == "hide" }) exitWith
@@ -134,7 +148,7 @@ if (toUpper _type == "UPDATE") exitWith
 	{
 		_state set ["activity", _activity];
 		_state set ["place", _placePosition];
-		["NewTarget", [_agent, _state, [_walkRadius getOrDefault [_activity, 10], 0] select _goingIn]] call SAEF_CIVP_fnc_Behaviour;
+		["NewTarget", [_agent, _state, [_walkRadius getOrDefault [_activity, 10], 0] select (_goingIn || { _activity == "toCar" })]] call SAEF_CIVP_fnc_Behaviour;
 	};
 
 	private _distance = _agent distance2D (_state get "target");
@@ -151,6 +165,17 @@ if (toUpper _type == "UPDATE") exitWith
 	{
 		if (_distance < 4) exitWith { ["Dematerialise", [_id, true]] call SAEF_CIVP_fnc_Agent };
 		if (_stuck) then { ["Dematerialise", [_id, false]] call SAEF_CIVP_fnc_Agent };
+	};
+
+	// At the car: get in (the action plays the animation; after two tries it just sits in)
+	if (_activity == "toCar") exitWith
+	{
+		if (_distance < 6) then
+		{
+			private _tries = (_state getOrDefault ["getInTries", 0]) + 1;
+			_state set ["getInTries", _tries];
+			if (_tries > 2) then { _agent moveInDriver _car } else { _agent action ["GetInDriver", _car] };
+		};
 	};
 
 	// Evacuating: gone for good once beyond every player's spawn range, or out of sight at the target
