@@ -49,9 +49,11 @@ civilian buildings** lists every building class in range with the role it gets, 
   leaves for the nearest calmer town (on foot, or in the household car); at 4 everyone hides in the nearest
   building. Shots within 70 m send a civilian running for cover whatever the level.
 - **Cars.** A home with a garage (its Garage box) has a car parked by the garage while players are near.
-  When the town evacuates, the household drives off in it. Routes stop 30 m short of a roadblock, wait as
-  at a checkpoint, then carry on. Roadblocks are markers named `civ_roadblock...` (their area, or 30 m) and
-  any added with `AddRoadblock`.
+  When the town evacuates, the household drives off in it.
+- **Roadblocks and checkpoints.** Roadblocks can't be passed: drivers take a detour through a point 300, 600
+  or 1000 m to either side, try the next nearest town if there is none, and otherwise stop at the roadblock.
+  Checkpoints can be passed: drivers stop 30 m short, wait 30-90 seconds, then drive through. Both are markers
+  (`civ_roadblock...`, `civ_checkpoint...`; their area, or 30 m for an icon) or added from script.
 - **Power.** A town synced to a Power Station loses power when the station's building is destroyed or badly
   damaged, or when a mission turns it off: street lamps, house lights, TVs and radios all go off at once.
 - **Ambience** (local to each player). House lights while a household is up after dark, going out one
@@ -69,9 +71,11 @@ civilian buildings** lists every building class in range with the role it gets, 
 // Any machine: report an incident at a position ("shot", "explosion", "death", "civilianDeath")
 ["Report", [getPosASL _object, "explosion"]] call SAEF_CIVP_fnc_Threat;
 
-// Owner: roadblocks for civilian drivers
-["AddRoadblock", ["checkpoint_1", getPosASL _gate, 40]] call SAEF_CIVP_fnc_Vehicle;
-["RemoveRoadblock", ["checkpoint_1"]] call SAEF_CIVP_fnc_Vehicle;
+// Owner: roadblocks (drivers route around) and checkpoints (drivers stop, wait and pass)
+["AddRoadblock", ["bridge_closed", getPosASL _barrier, 40]] call SAEF_CIVP_fnc_Vehicle;
+["AddCheckpoint", ["checkpoint_1", getPosASL _gate, 40]] call SAEF_CIVP_fnc_Vehicle;
+["RemoveRoadblock", ["bridge_closed"]] call SAEF_CIVP_fnc_Vehicle;
+["RemoveCheckpoint", ["checkpoint_1"]] call SAEF_CIVP_fnc_Vehicle;
 ```
 
 CBA events: `SAEF_CIVP_ThreatChanged` [town id, old, new] and `SAEF_CIVP_PowerChanged` [station id, powered,
@@ -88,7 +92,7 @@ town ids] everywhere; `SAEF_CIVP_CivilianKilled` [agent, killer, instigator, tow
 | `SAEF_CIVP_fnc_Agent` | owner | Creating and removing agents |
 | `SAEF_CIVP_fnc_Behaviour` | owner | Walking, idling, going in, hiding, evacuating |
 | `SAEF_CIVP_fnc_Threat` | any, owner | Incidents, threat levels, decay, evacuation targets |
-| `SAEF_CIVP_fnc_Vehicle` | owner | Household cars, drivers, roadblocks |
+| `SAEF_CIVP_fnc_Vehicle` | owner | Household cars, drivers, roadblocks and checkpoints |
 | `SAEF_CIVP_fnc_Power` | any, owner | Power stations and the published town state |
 | `SAEF_CIVP_fnc_Ambience` | players, owner | Lights, TVs, radios, street lamps, dogs |
 | `SAEF_CIVP_fnc_Insurgency` | owner | Sympathisers for saef_insurgency |

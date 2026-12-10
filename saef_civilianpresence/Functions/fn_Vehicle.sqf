@@ -3,11 +3,11 @@
 	@class Vehicle
 	@method SAEF_CIVP_fnc_Vehicle
 	@file fn_Vehicle.sqf
-	@summary Household cars, civilian drivers and roadblocks: Update, HouseholdCar, StartDriving, Route, roadblocks
+	@summary Household cars, civilian drivers, roadblocks and checkpoints: Update, StartDriving, routing, barriers
 
 	@param string _type The method
 	@param ?array _params The method's parameters
-	@usage ```["AddRoadblock", ["checkpoint_1", getPosASL _gate, 40]] call SAEF_CIVP_fnc_Vehicle;```
+	@usage ```["AddCheckpoint", ["checkpoint_1", getPosASL _gate, 40]] call SAEF_CIVP_fnc_Vehicle;```
 **/
 
 /*
@@ -20,22 +20,29 @@
 
 		When a town evacuates, the first resident of a household with a car walks to it and drives off to
 		the evacuation target; the rest of the household rides along (they are gone with the car). Drivers
-		are AI units in their own civilian group, since agents don't drive reliably, and follow a path from
-		calculatePath. A path through a roadblock stops 30 m short of it, waits 30-90 seconds as at a
-		checkpoint, then carries on. A driver nobody is near any more is gone for good.
+		are AI units in their own civilian group, since agents don't drive reliably, and follow paths from
+		calculatePath. A driver nobody is near any more is gone for good.
 
-		Roadblocks: markers whose names start with "civ_roadblock" (their area, or 30 m for an icon), and
-		any added with AddRoadblock (for example by an insurgency checkpoint).
+		Roadblocks can't be passed: a path through one is replaced by a detour through a point 300, 600 or
+		1000 m to either side (two legs, both clear of roadblocks). Without a detour the household tries the
+		next nearest town once, and otherwise drives up to the roadblock and stays.
+		Checkpoints can be passed: the car stops 30 m short, waits 30-90 seconds, then drives through.
+
+		Both are markers (civ_roadblock... and civ_checkpoint..., their area or 30 m for an icon) or added
+		with AddRoadblock / AddCheckpoint (for example by an insurgency checkpoint).
 
 		Home record keys: car (the parked car), carState ("parked", "driving" or "lost"), parking
 		([ATL position, direction] or [] when there is no room).
-		SAEF_CIVP_Drivers: resident id to driver record (driver, car, destination, path, phase, waitUntil,
-		passed roadblocks).
+		SAEF_CIVP_Drivers: resident id to driver record (driver, car, destination, phase "routing",
+		"driving", "checkpoint", "waiting" or "blocked", the rest of the path, waitUntil, passed checkpoints,
+		and the detour search: directPath, vias, via, leg1, retargeted).
 
 	How to Call:
 		["Update", [_activeTownIds]] call SAEF_CIVP_fnc_Vehicle;		// every tick
-		["AddRoadblock", [_id, _positionASL, _radius]] call SAEF_CIVP_fnc_Vehicle;
+		["AddRoadblock", [_id, _positionASL, _radius]] call SAEF_CIVP_fnc_Vehicle;		// owner; route around
+		["AddCheckpoint", [_id, _positionASL, _radius]] call SAEF_CIVP_fnc_Vehicle;	// owner; stop and pass
 		["RemoveRoadblock", [_id]] call SAEF_CIVP_fnc_Vehicle;
+		["RemoveCheckpoint", [_id]] call SAEF_CIVP_fnc_Vehicle;
 */
 
 params ["_type", ["_params", []]];
@@ -44,55 +51,94 @@ private _scriptTag = "SAEF CIVP Vehicle";
 private _checkpointMargin = 30;
 
 /*
-	------------------
-	-- ADDROADBLOCK --
-	------------------
+	----------------
+	-- ADDBARRIER --
+	----------------
 
-	Owner. Adds or moves a roadblock drivers stop at.
+	Owner. Adds or moves a roadblock (drivers route around it) or a checkpoint (drivers stop, wait and
+	go through).
 */
-if (toUpper _type == "ADDROADBLOCK") exitWith
+if (toUpper _type == "ADDBARRIER") exitWith
 {
-	_params params [["_id", "", [""]], ["_position", [0, 0, 0], [[]]], ["_radius", 30, [0]]];
+	_params params [["_kind", "roadblock", [""]], ["_id", "", [""]], ["_position", [0, 0, 0], [[]]], ["_radius", 30, [0]]];
 
-	private _roadblocks = missionNamespace getVariable ["SAEF_CIVP_Roadblocks", createHashMap];
-	_roadblocks set [_id, [_position, _radius]];
-	missionNamespace setVariable ["SAEF_CIVP_Roadblocks", _roadblocks];
-};
-
-/*
-	---------------------
-	-- REMOVEROADBLOCK --
-	---------------------
-
-	Owner. Removes a roadblock added with AddRoadblock.
-*/
-if (toUpper _type == "REMOVEROADBLOCK") exitWith
-{
-	_params params [["_id", "", [""]]];
-
-	(missionNamespace getVariable ["SAEF_CIVP_Roadblocks", createHashMap]) deleteAt _id;
+	private _variable = ["SAEF_CIVP_Roadblocks", "SAEF_CIVP_Checkpoints"] select (_kind == "checkpoint");
+	private _barriers = missionNamespace getVariable [_variable, createHashMap];
+	_barriers set [_id, [_position, _radius]];
+	missionNamespace setVariable [_variable, _barriers];
 };
 
 /*
 	-------------------
-	-- GETROADBLOCKS --
+	-- REMOVEBARRIER --
 	-------------------
 
-	Returns a HashMap of roadblock id to [position ASL, radius]: the added ones and the civ_roadblock markers.
+	Owner. Removes a roadblock or checkpoint added with AddBarrier.
 */
-if (toUpper _type == "GETROADBLOCKS") exitWith
+if (toUpper _type == "REMOVEBARRIER") exitWith
 {
-	private _roadblocks = +(missionNamespace getVariable ["SAEF_CIVP_Roadblocks", createHashMap]);
+	_params params [["_kind", "roadblock", [""]], ["_id", "", [""]]];
+
+	(missionNamespace getVariable [["SAEF_CIVP_Roadblocks", "SAEF_CIVP_Checkpoints"] select (_kind == "checkpoint"), createHashMap]) deleteAt _id;
+};
+
+// Shorthands for missions and other components
+if (toUpper _type == "ADDROADBLOCK") exitWith { ["AddBarrier", ["roadblock"] + _params] call SAEF_CIVP_fnc_Vehicle };
+if (toUpper _type == "REMOVEROADBLOCK") exitWith { ["RemoveBarrier", ["roadblock"] + _params] call SAEF_CIVP_fnc_Vehicle };
+if (toUpper _type == "ADDCHECKPOINT") exitWith { ["AddBarrier", ["checkpoint"] + _params] call SAEF_CIVP_fnc_Vehicle };
+if (toUpper _type == "REMOVECHECKPOINT") exitWith { ["RemoveBarrier", ["checkpoint"] + _params] call SAEF_CIVP_fnc_Vehicle };
+
+/*
+	-----------------
+	-- GETBARRIERS --
+	-----------------
+
+	Returns a HashMap of id to [position ASL, radius] of every roadblock or checkpoint: the added ones and
+	the civ_roadblock / civ_checkpoint markers.
+*/
+if (toUpper _type == "GETBARRIERS") exitWith
+{
+	_params params [["_kind", "roadblock", [""]]];
+
+	private _isCheckpoint = _kind == "checkpoint";
+	private _barriers = +(missionNamespace getVariable [["SAEF_CIVP_Roadblocks", "SAEF_CIVP_Checkpoints"] select _isCheckpoint, createHashMap]);
+	private _prefix = ["civ_roadblock", "civ_checkpoint"] select _isCheckpoint;
 	{
-		if ((toLower _x) find "civ_roadblock" == 0) then
+		if ((toLower _x) find _prefix == 0) then
 		{
 			private _size = getMarkerSize _x;
 			private _radius = [30, (_size select 0) max (_size select 1)] select ((markerShape _x) in ["ELLIPSE", "RECTANGLE"]);
-			_roadblocks set [_x, [AGLToASL (getMarkerPos _x), _radius]];
+			_barriers set [_x, [AGLToASL (getMarkerPos _x), _radius]];
 		};
 	} forEach allMapMarkers;
 
-	_roadblocks
+	_barriers
+};
+
+/*
+	--------------
+	-- CROSSING --
+	--------------
+
+	Returns [path index, barrier id] of the first point of the path within a barrier (plus the margin),
+	skipping the ids given, or [-1, ""] when the path is clear.
+*/
+if (toUpper _type == "CROSSING") exitWith
+{
+	_params params [["_path", [], [[]]], ["_barriers", createHashMap, [createHashMap]], ["_skip", [], [[]]]];
+
+	private _first = [-1, ""];
+	{
+		private _barrierId = _x;
+		_y params ["_position", "_radius"];
+		if !(_barrierId in _skip) then
+		{
+			private _index = _path findIf { (_x distance2D _position) < (_radius + _checkpointMargin) };
+			if (_index >= 0 && { (_first select 0) < 0 || { _index < (_first select 0) } }) then { _first = [_index, _barrierId] };
+		};
+	} forEach _barriers;
+
+	_first
 };
 
 /*
@@ -297,50 +343,160 @@ if (toUpper _type == "STARTDRIVING") exitWith
 		["path", []], ["phase", "routing"], ["waitUntil", 0], ["passed", []]
 	]];
 
-	private _pathFinder = calculatePath ["car", "CARELESS", getPosATL _car, ASLToAGL _destination];
-	_pathFinder setVariable ["SAEF_CIVP_ResidentId", _id];
+	["RequestPath", [_id, getPosASL _car, _destination, "direct"]] call SAEF_CIVP_fnc_Vehicle;
+};
+
+/*
+	-----------------
+	-- REQUESTPATH --
+	-----------------
+
+	Owner. Asks the engine for a car path (calculatePath) and hands it to PathReady with the tag.
+*/
+if (toUpper _type == "REQUESTPATH") exitWith
+{
+	_params params [["_id", "", [""]], ["_from", [0, 0, 0], [[]]], ["_to", [0, 0, 0], [[]]], ["_tag", "direct", [""]]];
+
+	private _pathFinder = calculatePath ["car", "CARELESS", ASLToAGL _from, ASLToAGL _to];
+	_pathFinder setVariable ["SAEF_CIVP_Route", [_id, _tag]];
 	_pathFinder addEventHandler ["PathCalculated", {
 		params ["_pathFinder", "_path"];
 		if (_pathFinder getVariable ["SAEF_CIVP_Routed", false]) exitWith {};
 		_pathFinder setVariable ["SAEF_CIVP_Routed", true];
 
-		["Route", [_pathFinder getVariable ["SAEF_CIVP_ResidentId", ""], _path]] call SAEF_CIVP_fnc_Vehicle;
+		(_pathFinder getVariable ["SAEF_CIVP_Route", ["", ""]]) params ["_id", "_tag"];
+		["PathReady", [_id, _path, _tag]] call SAEF_CIVP_fnc_Vehicle;
 		deleteVehicle _pathFinder;
 	}];
 };
 
 /*
+	---------------
+	-- PATHREADY --
+	---------------
+
+	Owner. Plans the drive around roadblocks. A direct path through one tries detours through points
+	300, 600 and 1000 m either side of it (snapped to a road), each as two legs that must both be clear.
+	With no detour the household tries the next nearest town once; failing that it drives up to the
+	roadblock and stays there.
+*/
+if (toUpper _type == "PATHREADY") exitWith
+{
+	_params params [["_id", "", [""]], ["_path", [], [[]]], ["_tag", "direct", [""]]];
+
+	private _record = (missionNamespace getVariable ["SAEF_CIVP_Drivers", createHashMap]) getOrDefault [_id, createHashMap];
+	if ((count _record) == 0) exitWith {};
+
+	private _car = _record get "car";
+	private _roadblocks = ["GetBarriers", ["roadblock"]] call SAEF_CIVP_fnc_Vehicle;
+	(["Crossing", [_path, _roadblocks, []]] call SAEF_CIVP_fnc_Vehicle) params ["_blockedAt"];
+
+	// The next detour: a first leg to the next via point
+	private _tryNextVia = {
+		private _vias = _record getOrDefault ["vias", []];
+		if (_vias isNotEqualTo []) exitWith
+		{
+			private _via = _vias deleteAt 0;
+			_record set ["via", _via];
+			["RequestPath", [_id, getPosASL _car, _via, "leg1"]] call SAEF_CIVP_fnc_Vehicle;
+		};
+
+		if !(_record getOrDefault ["retargeted", false]) exitWith
+		{
+			_record set ["retargeted", true];
+			private _destination = ["AlternativeTarget", [_record get "destination"]] call SAEF_CIVP_fnc_Vehicle;
+			_record set ["destination", _destination];
+			["RequestPath", [_id, getPosASL _car, _destination, "direct"]] call SAEF_CIVP_fnc_Vehicle;
+		};
+
+		// Nowhere to go: drive up to the roadblock on the direct path and stay
+		private _direct = _record getOrDefault ["directPath", []];
+		(["Crossing", [_direct, _roadblocks, []]] call SAEF_CIVP_fnc_Vehicle) params ["_stopIndex"];
+		_record set ["phase", "blocked"];
+		_car setDriveOnPath (_direct select [0, (_stopIndex max 1)]);
+	};
+
+	if (_tag == "direct") exitWith
+	{
+		if (_blockedAt < 0) exitWith { ["Drive", [_id, _path]] call SAEF_CIVP_fnc_Vehicle };
+
+		// Via points either side of the roadblock, across the path's heading there
+		private _point = _path select _blockedAt;
+		private _before = _path select ((_blockedAt - 3) max 0);
+		private _heading = _before getDir _point;
+		private _vias = [];
+		{
+			private _offset = _x;
+			{
+				private _candidate = _point getPos [_offset, _heading + _x];
+				private _road = [_candidate, 250] call BIS_fnc_nearestRoad;
+				if (!isNull _road) then { _candidate = getPosATL _road };
+				_vias pushBack (AGLToASL _candidate);
+			} forEach [90, -90];
+		} forEach [300, 600, 1000];
+
+		_record set ["directPath", _path];
+		_record set ["vias", _vias];
+		call _tryNextVia;
+	};
+
+	if (_blockedAt >= 0) exitWith { call _tryNextVia };
+
+	if (_tag == "leg1") exitWith
+	{
+		_record set ["leg1", _path];
+		["RequestPath", [_id, _record get "via", _record get "destination", "leg2"]] call SAEF_CIVP_fnc_Vehicle;
+	};
+
+	["Drive", [_id, (_record get "leg1") + _path]] call SAEF_CIVP_fnc_Vehicle;
+};
+
+/*
+	-----------------------
+	-- ALTERNATIVETARGET --
+	-----------------------
+
+	Returns the centre (ASL) of the nearest town below threat 3 other than the one at the destination,
+	or the destination itself when there is none.
+*/
+if (toUpper _type == "ALTERNATIVETARGET") exitWith
+{
+	_params params [["_destination", [0, 0, 0], [[]]]];
+
+	private _target = _destination;
+	private _nearest = 1e10;
+	{
+		private _centre = (_y get "area") select 0;
+		private _distance = _centre distance2D _destination;
+		if ((_y get "threat") < 3 && { _distance > 100 } && { _distance < _nearest }) then
+		{
+			_nearest = _distance;
+			_target = _centre;
+		};
+	} forEach (["GetAll"] call SAEF_CIVP_fnc_Town);
+
+	_target
+};
+
+/*
 	-----------
-	-- ROUTE --
+	-- DRIVE --
 	-----------
 
-	Owner. Drives the path, or the part of it up to 30 m before the first roadblock not yet passed.
+	Owner. Drives the path, or the part of it up to 30 m before the first checkpoint not yet passed.
 */
-if (toUpper _type == "ROUTE") exitWith
+if (toUpper _type == "DRIVE") exitWith
 {
 	_params params [["_id", "", [""]], ["_path", [], [[]]]];
 
 	private _record = (missionNamespace getVariable ["SAEF_CIVP_Drivers", createHashMap]) getOrDefault [_id, createHashMap];
 	if ((count _record) == 0 || { _path isEqualTo [] }) exitWith {};
 
-	private _passed = _record get "passed";
-	private _stopIndex = -1;
-	private _roadblockId = "";
-	{
-		private _roadblock = _x;
-		_y params ["_position", "_radius"];
-		if !(_roadblock in _passed) then
-		{
-			private _index = _path findIf { (_x distance2D _position) < (_radius + _checkpointMargin) };
-			if (_index >= 0 && { _stopIndex < 0 || { _index < _stopIndex } }) then
-			{
-				_stopIndex = _index;
-				_roadblockId = _roadblock;
-			};
-		};
-	} forEach (["GetRoadblocks"] call SAEF_CIVP_fnc_Vehicle);
-
 	private _car = _record get "car";
+	private _passed = _record get "passed";
+	(["Crossing", [_path, ["GetBarriers", ["checkpoint"]] call SAEF_CIVP_fnc_Vehicle, _passed]] call SAEF_CIVP_fnc_Vehicle)
+		params ["_stopIndex", "_checkpointId"];
+
 	if (_stopIndex < 0) exitWith
 	{
 		_record set ["path", []];
@@ -348,7 +504,7 @@ if (toUpper _type == "ROUTE") exitWith
 		_car setDriveOnPath _path;
 	};
 
-	_passed pushBack _roadblockId;
+	_passed pushBack _checkpointId;
 	_record set ["path", _path select [_stopIndex]];
 	_record set ["phase", "checkpoint"];
 	_record set ["stop", _path select ((_stopIndex - 1) max 0)];
@@ -400,7 +556,7 @@ if (toUpper _type == "UPDATEDRIVER") exitWith
 
 	if (_phase == "waiting" && { time >= (_record get "waitUntil") }) then
 	{
-		["Route", [_id, _record get "path"]] call SAEF_CIVP_fnc_Vehicle;
+		["Drive", [_id, _record get "path"]] call SAEF_CIVP_fnc_Vehicle;
 	};
 };
 

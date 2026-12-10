@@ -61,7 +61,7 @@ class CfgFunctions
 			class Threat {};					// Report, Incident, Raise, Set, Decay, CheckCombat
 			class Power {};						// Check, SetPowered, IsPowered, PublishState
 			class Town {};						// Register, Get, GetAll
-			class Vehicle {};					// Household cars, drivers, roadblocks
+			class Vehicle {};					// Household cars, drivers, roadblocks and checkpoints
 		};
 	};
 };
