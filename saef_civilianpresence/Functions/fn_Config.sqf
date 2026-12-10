@@ -110,21 +110,24 @@ if (toUpper _type == "GETTERRAIN") exitWith
 	-- GETPOPULATION --
 	-------------------
 
-	Returns a population's unit classes (or its vehicles[] with "vehicles"), skipping classes this modset
-	doesn't have. Falls back to the Default population when the name is unknown or none of its classes exist.
+	Returns a population's unit classes (or its vehicles[] or dogs[]), skipping classes this modset doesn't
+	have. Falls back to the Default population when the name is unknown or none of its classes exist; a
+	population that lists no vehicles or dogs on purpose (vehicles[] = {}) gets none.
 */
 if (toUpper _type == "GETPOPULATION") exitWith
 {
 	_params params [["_name", "Default", [""]], ["_entryName", "units", [""]]];
 
+	private _entry = configNull;
 	private _classesOf = {
 		params ["_populationName"];
-		private _entry = ["GetEntry", [[["Populations", _populationName]], _entryName]] call SAEF_CIVP_fnc_Config;
+		_entry = ["GetEntry", [[["Populations", _populationName]], _entryName]] call SAEF_CIVP_fnc_Config;
 		(getArray _entry) select { isClass (configFile >> "CfgVehicles" >> _x) }
 	};
 
 	private _classes = [_name] call _classesOf;
-	if ((_classes isEqualTo []) && { _name != "Default" }) then
+	private _noneOnPurpose = _entryName != "units" && { !isNull _entry } && { (getArray _entry) isEqualTo [] };
+	if ((_classes isEqualTo []) && { _name != "Default" } && { !_noneOnPurpose }) then
 	{
 		[_scriptTag, 2, ["[GETPOPULATION] Population [%1] has no usable %2 classes, using Default", _name, _entryName]]
 			call RS_fnc_LoggingHelper;
