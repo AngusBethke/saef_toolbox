@@ -1,0 +1,20 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <!--
+    The after action report extension for the dedicated server. Published with NativeAOT as saef_aar_x64.dll, a plain
+    native DLL that Arma loads with callExtension (no .NET runtime needed on the server). Build: build.cmd (Windows).
+  -->
+  <PropertyGroup>
+    <AssemblyName>saef_aar_x64</AssemblyName>
+    <RootNamespace>SaefAar</RootNamespace>
+    <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
+    <PublishAot>true</PublishAot>
+    <InvariantGlobalization>true</InvariantGlobalization>
+    <Version>1.0.0</Version>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <InternalsVisibleTo Include="SaefAar.Tests" />
+  </ItemGroup>
+
+</Project>

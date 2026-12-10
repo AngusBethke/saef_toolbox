@@ -30,4 +30,7 @@ These functions are for mission makers and admins to call directly; nothing in t
 Electronic warfare (`saef_electronicwarfare`: drones, jammers, air defence, signature strikes) is set up with its
 **EW:** Eden modules and Zeus modules; see `saef_electronicwarfare/Readme.md`.
 
+The after action report (`saef_aar`) records every mission for replay and attendance by itself; place an **AAR Start**
+module over the area of operations. See `saef_aar/Readme.md`, and `extensions/README.md` for the server extension.
+
 The spectator (`saef_spectator`) starts itself (post-init) for players in a Virtual Spectator slot.
