@@ -3,7 +3,7 @@
 	@class Behaviour
 	@method SAEF_CIVP_fnc_Behaviour
 	@file fn_Behaviour.sqf
-	@summary Steps a civilian agent's behaviour each tick: Update, NewTarget
+	@summary Steps a civilian agent's behaviour each tick: Update, NewTarget, NearestShelter
 
 	@param string _type The method
 	@param ?array _params The method's parameters
@@ -18,7 +18,12 @@
 		its activity's place, stands there a while, then picks another point. When the resident's
 		activity moves indoors (bedtime, rain, curfew), the agent walks home and goes inside.
 
-		Walk radius around the place: work 15 m, leisure 20 m, visit 10 m, home 10 m.
+		Walk radius around the place: work 15 m, leisure 20 m, visit 10 m, home 10 m, evacuate 30 m.
+
+		Threat (SAEF_CIVP_fnc_Threat): from level 2 agents run. Shots fired within about 70 m
+		(SAEF_CIVP_PanicUntil) or level 4 send them into the nearest building with a door, where they go
+		inside. Evacuating agents walk to the evacuation target and are gone for good once no player is
+		within spawn range, or once they reach it out of sight.
 
 		State, on the agent as SAEF_CIVP_Behaviour, a HashMap:
 			activity	the activity the target was picked for
@@ -34,7 +39,7 @@
 params ["_type", ["_params", []]];
 
 private _scriptTag = "SAEF CIVP Behaviour";
-private _walkRadius = createHashMapFromArray [["work", 15], ["leisure", 20], ["visit", 10], ["home", 10]];
+private _walkRadius = createHashMapFromArray [["work", 15], ["leisure", 20], ["visit", 10], ["home", 10], ["evacuate", 30]];
 
 /*
 	---------------
@@ -58,6 +63,21 @@ if (toUpper _type == "NEWTARGET") exitWith
 };
 
 /*
+	--------------------
+	-- NEARESTSHELTER --
+	--------------------
+
+	Returns the nearest building within 60 m that has a door, or objNull.
+*/
+if (toUpper _type == "NEARESTSHELTER") exitWith
+{
+	_params params [["_agent", objNull, [objNull]]];
+
+	private _buildings = (nearestObjects [_agent, ["House"], 60]) select { (_x buildingExit 0) isNotEqualTo [0, 0, 0] };
+	_buildings param [0, objNull]
+};
+
+/*
 	------------
 	-- UPDATE --
 	------------
@@ -73,16 +93,36 @@ if (toUpper _type == "UPDATE") exitWith
 
 	private _resident = ["Get", [_id]] call SAEF_CIVP_fnc_Resident;
 	(["Activity", [_resident]] call SAEF_CIVP_fnc_Resident) params ["_activity", "_place"];
+	private _threat = (["Get", [_resident get "town"]] call SAEF_CIVP_fnc_Town) getOrDefault ["threat", 0];
 
 	private _state = _agent getVariable ["SAEF_CIVP_Behaviour", createHashMap];
 	_agent setVariable ["SAEF_CIVP_Behaviour", _state];
 
-	private _goingIn = _activity in ["sleep", "indoors"];
+	// Shots close by or a warzone: into the nearest building. Running whenever it isn't safe.
+	private _panicking = (_agent getVariable ["SAEF_CIVP_PanicUntil", 0]) > time;
+	if ((_panicking || { _threat >= 4 }) && { _activity != "evacuate" }) then { _activity = "hide" };
+
+	private _running = _panicking || { _threat >= 2 };
+	_agent forceWalk !_running;
+	_agent forceSpeed ([-1, _agent getSpeed "FAST"] select _running);
+
+	private _goingIn = _activity in ["sleep", "indoors", "hide"];
 	private _placePosition = _place get "position";
 	if (_goingIn) then
 	{
-		// Head for the home's door when it has one
+		if (_activity == "hide" && { (_state getOrDefault ["activity", ""]) == "hide" }) exitWith
+		{
+			_placePosition = _state get "place";
+		};
+
+		// Head for the door of home, or of the nearest building when hiding
 		private _building = (_resident get "home") get "building";
+		if (_activity == "hide") then
+		{
+			private _shelter = ["NearestShelter", [_agent]] call SAEF_CIVP_fnc_Behaviour;
+			if (!isNull _shelter) then { _building = _shelter };
+		};
+
 		if (!isNull _building) then
 		{
 			private _exit = _building buildingExit 0;
@@ -111,6 +151,27 @@ if (toUpper _type == "UPDATE") exitWith
 	{
 		if (_distance < 4) exitWith { ["Dematerialise", [_id, true]] call SAEF_CIVP_fnc_Agent };
 		if (_stuck) then { ["Dematerialise", [_id, false]] call SAEF_CIVP_fnc_Agent };
+	};
+
+	// Evacuating: gone for good once beyond every player's spawn range, or out of sight at the target
+	if (_activity == "evacuate") exitWith
+	{
+		private _range = ["GetSetting", ["spawnRange", 600]] call SAEF_CIVP_fnc_Manager;
+		private _nearPlayer = ((["Players"] call SAEF_CIVP_fnc_Agent) findIf { (_x distance _agent) < _range }) >= 0;
+
+		if (!_nearPlayer) exitWith
+		{
+			["Dematerialise", [_id, true]] call SAEF_CIVP_fnc_Agent;
+			["Lose", [_id, "evacuated"]] call SAEF_CIVP_fnc_Resident;
+		};
+
+		if (_distance < 30 || { _stuck }) then
+		{
+			if (["Dematerialise", [_id, false]] call SAEF_CIVP_fnc_Agent) then
+			{
+				["Lose", [_id, "evacuated"]] call SAEF_CIVP_fnc_Resident;
+			};
+		};
 	};
 
 	if (_idleUntil > 0) exitWith

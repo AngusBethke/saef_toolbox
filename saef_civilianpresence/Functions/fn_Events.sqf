@@ -1,0 +1,130 @@
+/**
+	@namespace SAEF_CIVP
+	@class Events
+	@method SAEF_CIVP_fnc_Events
+	@file fn_Events.sqf
+	@summary Incident reporting on every machine: Init, Fired, Killed, ThreatChanged
+
+	@param string _type The method
+	@param ?array _params The method's parameters
+	@usage ```["Init"] call SAEF_CIVP_fnc_Events;```
+**/
+
+/*
+	fn_Events.sqf
+
+	Description:
+		The server starts it on every machine, joining players included, once it has published the town
+		areas (SAEF_CIVP_TownAreas), so only in missions with civilian presence. It reports incidents near
+		towns for the units local to this machine:
+
+			FiredMan		(CBA class event, every man) a bullet is a shot, at most one every 15 s per unit;
+							anything else (grenades, rockets, shells) is an explosion where it goes off
+			EntityKilled	a man killed is a death (a civilian's is a civilianDeath), a vehicle an explosion
+
+		Every machine also follows SAEF_CIVP_ThreatChanged: the server keeps its copy of the towns up to
+		date (for failover) and redraws the debug markers.
+
+	How to Call:
+		["Init"] remoteExecCall ["SAEF_CIVP_fnc_Events", 0, "SAEF_CIVP_Events"];	// server, from Manager Init
+*/
+
+params ["_type", ["_params", []]];
+
+private _scriptTag = "SAEF CIVP Events";
+
+/*
+	----------
+	-- INIT --
+	----------
+
+	Adds the handlers, once.
+*/
+if (toUpper _type == "INIT") exitWith
+{
+	if (missionNamespace getVariable ["SAEF_CIVP_EventsAdded", false]) exitWith {};
+	missionNamespace setVariable ["SAEF_CIVP_EventsAdded", true];
+
+	["CAManBase", "FiredMan", { ["Fired", _this] call SAEF_CIVP_fnc_Events }] call CBA_fnc_addClassEventHandler;
+	addMissionEventHandler ["EntityKilled", { ["Killed", _this] call SAEF_CIVP_fnc_Events }];
+	["SAEF_CIVP_ThreatChanged", { ["ThreatChanged", _this] call SAEF_CIVP_fnc_Events }] call CBA_fnc_addEventHandler;
+};
+
+/*
+	-----------
+	-- FIRED --
+	-----------
+
+	FiredMan, for local units only.
+*/
+if (toUpper _type == "FIRED") exitWith
+{
+	_params params ["_unit", "", "", "", "_ammo", "", "_projectile"];
+
+	if (!local _unit) exitWith {};
+
+	private _simulation = toLower (getText (configFile >> "CfgAmmo" >> _ammo >> "simulation"));
+	if (_simulation in ["shotsmoke", "shotsmokex", "shotilluminating", "shotcm", "shotnvgmarker", "shotdirectionalbomb", "shotmine", "shotboundingmine"]) exitWith {};
+
+	if (_simulation in ["shotbullet", "shotspread"]) exitWith
+	{
+		if ((time - (_unit getVariable ["SAEF_CIVP_LastShot", -100])) < 15) exitWith {};
+		_unit setVariable ["SAEF_CIVP_LastShot", time];
+		["Report", [getPosASL _unit, "shot"]] call SAEF_CIVP_fnc_Threat;
+	};
+
+	if (!isNull _projectile) then
+	{
+		_projectile addEventHandler ["Explode", {
+			params ["", "_position"];
+			["Report", [_position, "explosion"]] call SAEF_CIVP_fnc_Threat;
+		}];
+	};
+};
+
+/*
+	------------
+	-- KILLED --
+	------------
+
+	EntityKilled, for local entities only.
+*/
+if (toUpper _type == "KILLED") exitWith
+{
+	_params params ["_entity"];
+
+	if (!local _entity) exitWith {};
+
+	if (_entity isKindOf "CAManBase") exitWith
+	{
+		private _isCivilian = (getNumber ((configOf _entity) >> "side")) == 3;
+		["Report", [getPosASL _entity, ["death", "civilianDeath"] select _isCivilian]] call SAEF_CIVP_fnc_Threat;
+	};
+
+	if (_entity isKindOf "AllVehicles") then
+	{
+		["Report", [getPosASL _entity, "explosion"]] call SAEF_CIVP_fnc_Threat;
+	};
+};
+
+/*
+	-------------------
+	-- THREATCHANGED --
+	-------------------
+
+	Every machine. The owner already has the new level; others with town records copy it.
+*/
+if (toUpper _type == "THREATCHANGED") exitWith
+{
+	_params params ["_townId", "_old", "_new"];
+
+	if (!(missionNamespace getVariable ["SAEF_CIVP_Running", false])) then
+	{
+		private _town = ["Get", [_townId]] call SAEF_CIVP_fnc_Town;
+		if ((count _town) > 0) then { _town set ["threat", _new] };
+	};
+
+	["DrawTowns"] call SAEF_CIVP_fnc_Debug;
+};
+
+[_scriptTag, 2, ["Unrecognised type [%1], nothing is being executed!", _type]] call RS_fnc_LoggingHelper;

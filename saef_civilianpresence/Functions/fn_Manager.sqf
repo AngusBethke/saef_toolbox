@@ -29,7 +29,8 @@
 			SAEF_CIVP_Settings		HashMap of the master module's settings
 			SAEF_CIVP_Towns			HashMap of town id to town record (SAEF_CIVP_fnc_Town)
 			SAEF_CIVP_PowerStations	HashMap of station id to station record
-			SAEF_CIVP_OwnerId		server: the owner's client id (2 for the server)
+			SAEF_CIVP_OwnerId		everywhere: the owner's client id (2 for the server)
+			SAEF_CIVP_TownAreas		everywhere: [town id, area 150 m wider] for incident reports
 			SAEF_CIVP_Running		owner: the loop runs while this is true
 
 	How to Call:
@@ -183,6 +184,15 @@ if (toUpper _type == "INIT") exitWith
 
 	["DrawTowns"] call SAEF_CIVP_fnc_Debug;
 
+	// Every machine reports incidents near these areas (SAEF_CIVP_fnc_Events), 150 m wider than the towns
+	private _areas = [];
+	{
+		(_y get "area") params ["_centre", "_a", "_b", "_angle", "_isRectangle"];
+		_areas pushBack [_x, [_centre, _a + 150, _b + 150, _angle, _isRectangle]];
+	} forEach _towns;
+	missionNamespace setVariable ["SAEF_CIVP_TownAreas", _areas, true];
+	["Init"] remoteExecCall ["SAEF_CIVP_fnc_Events", 0, "SAEF_CIVP_Events"];
+
 	addMissionEventHandler ["PlayerDisconnected", {
 		params ["", "", "", "", "_ownerId"];
 		if (_ownerId == (missionNamespace getVariable ["SAEF_CIVP_OwnerId", -1])) then
@@ -195,12 +205,12 @@ if (toUpper _type == "INIT") exitWith
 
 	if (_target isEqualTo 2) exitWith
 	{
-		missionNamespace setVariable ["SAEF_CIVP_OwnerId", 2];
+		missionNamespace setVariable ["SAEF_CIVP_OwnerId", 2, true];
 		["DeleteModules"] call SAEF_CIVP_fnc_Manager;
 		["Start", [false]] spawn SAEF_CIVP_fnc_Manager;
 	};
 
-	missionNamespace setVariable ["SAEF_CIVP_OwnerId", owner _target];
+	missionNamespace setVariable ["SAEF_CIVP_OwnerId", owner _target, true];
 	[_scriptTag, 0, ["[INIT] Civilians run on %1", _target]] call RS_fnc_LoggingHelper;
 	["Start", [true, ["GetSettings"] call SAEF_CIVP_fnc_Manager]] remoteExec ["SAEF_CIVP_fnc_Manager", _target];
 };
@@ -243,7 +253,7 @@ if (toUpper _type == "FAILOVER") exitWith
 	if (!isServer) exitWith {};
 
 	[_scriptTag, 1, "[FAILOVER] The civilian owner disconnected, the server takes over"] call RS_fnc_LoggingHelper;
-	missionNamespace setVariable ["SAEF_CIVP_OwnerId", 2];
+	missionNamespace setVariable ["SAEF_CIVP_OwnerId", 2, true];
 
 	{
 		if (local _x && { (_x getVariable ["SAEF_CIVP_ResidentId", ""]) != "" }) then { deleteVehicle _x };
@@ -267,9 +277,17 @@ if (toUpper _type == "LOOP") exitWith
 	[_scriptTag, 0, "[LOOP] Civilian presence running"] call RS_fnc_LoggingHelper;
 
 	private _lastStatus = 0;
+	private _lastCombatCheck = 0;
 	while { missionNamespace getVariable ["SAEF_CIVP_Running", false] } do
 	{
 		["Tick"] call SAEF_CIVP_fnc_Manager;
+		["Decay"] call SAEF_CIVP_fnc_Threat;
+
+		if ((time - _lastCombatCheck) >= 30) then
+		{
+			["CheckCombat", [missionNamespace getVariable ["SAEF_CIVP_ActiveTowns", []]]] call SAEF_CIVP_fnc_Threat;
+			_lastCombatCheck = time;
+		};
 
 		if ((time - _lastStatus) >= 60) then
 		{
@@ -328,10 +346,19 @@ if (toUpper _type == "TICK") exitWith
 	private _goingIn = [];
 	{
 		private _resident = _y;
-		if ((_resident get "state") == "alive" && { (_resident get "town") in _activeTowns }) then
+		private _townId = _resident get "town";
+		private _alive = (_resident get "state") == "alive";
+
+		// Nobody sees an evacuation far from players: those residents are simply gone
+		if (_alive && { !(_townId in _activeTowns) } && { ((_towns get _townId) get "threat") == 3 }) then
+		{
+			["Lose", [_x, "evacuated"]] call SAEF_CIVP_fnc_Resident;
+		};
+
+		if (_alive && { _townId in _activeTowns }) then
 		{
 			(["Activity", [_resident]] call SAEF_CIVP_fnc_Resident) params ["_activity", "_place"];
-			private _position = _place get "position";
+			private _position = [_place get "position", (_resident get "home") get "position"] select (_activity == "evacuate");
 			private _nearest = 1e10;
 			{ _nearest = _nearest min (_x distance2D _position) } forEach _playerPositions;
 

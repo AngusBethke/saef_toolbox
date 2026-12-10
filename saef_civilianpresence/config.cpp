@@ -50,11 +50,13 @@ class CfgFunctions
 			class Behaviour {};					// Update, NewTarget
 			class Config {};					// GetEntry, GetTerrain, GetPopulation, ClassifyBuilding
 			class Debug {};						// DrawTowns, LogStatus
+			class Events {};					// Incident reporting on every machine, threat changes
 			class Manager {};					// Init, Start, Loop, Tick, Failover, Register, settings
 			class ModuleCivilianPresence {};	// The master module's function
 			class ModuleData {};				// The data modules' function (does nothing, the manager reads them)
 			class Setup {};						// Eden: Generate, Clear, Survey and their helpers
 			class Resident {};					// Populate, Activity, MarkLost, Get, GetAll
+			class Threat {};					// Report, Incident, Raise, Set, Decay, CheckCombat
 			class Town {};						// Register, Get, GetAll
 		};
 	};

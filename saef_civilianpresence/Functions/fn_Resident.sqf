@@ -3,7 +3,7 @@
 	@class Resident
 	@method SAEF_CIVP_fnc_Resident
 	@file fn_Resident.sqf
-	@summary Resident records and their daily schedule: Populate, Get, GetAll, Activity, MarkLost, Random
+	@summary Resident records and their daily schedule: Populate, Get, GetAll, Activity, Lose, MarkLost, Random
 
 	@param string _type The method
 	@param ?array _params The method's parameters
@@ -40,6 +40,7 @@
 			home		outside around the home
 			leisure		around an open leisure place in the town
 			visit		around another home in the town
+			evacuate	threat 3: walking out to the town's evacuation target (place kind "evacuate")
 
 		The server keeps the residents who died or left (SAEF_CIVP_Lost) so a failover doesn't bring
 		them back.
@@ -47,7 +48,7 @@
 	How to Call:
 		["Populate"] call SAEF_CIVP_fnc_Resident;
 		["Activity", [_resident]] call SAEF_CIVP_fnc_Resident;
-		["MarkLost", [_residentId, "dead"]] remoteExecCall ["SAEF_CIVP_fnc_Resident", 2];
+		["Lose", [_residentId, "dead"]] call SAEF_CIVP_fnc_Resident;		// owner
 */
 
 params ["_type", ["_params", []]];
@@ -192,12 +193,24 @@ if (toUpper _type == "ACTIVITY") exitWith
 		if (_start <= _end) then { _hour >= _start && { _hour < _end } } else { _hour >= _start || { _hour < _end } }
 	};
 
+	// Threat first (SAEF_CIVP_fnc_Threat): an evacuation wakes everyone, a warzone or shelter keeps them in
+	private _threat = _town getOrDefault ["threat", 0];
+	if (_threat == 3) exitWith
+	{
+		private _target = _town getOrDefault ["evacuateTo", []];
+		if (_target isEqualTo []) then
+		{
+			_target = ["EvacuationTarget", [_resident get "town"]] call SAEF_CIVP_fnc_Threat;
+			_town set ["evacuateTo", _target];
+		};
+		["evacuate", createHashMapFromArray [["kind", "evacuate"], ["building", objNull], ["position", _target]]]
+	};
+	if (_threat >= 2) exitWith { ["indoors", _home] };
+
 	// Asleep outside [wake, bedtime); bedtime can lie past midnight
 	private _awakeHour = [_hour, _hour + 24] select (_hour < (_resident get "wake"));
 	if (_awakeHour >= (_resident get "bedtime")) exitWith { ["sleep", _home] };
 
-	private _threat = _town getOrDefault ["threat", 0];
-	if (_threat >= 2) exitWith { ["indoors", _home] };
 	if (_threat == 1 && { [_hour, (_town get "curfew") select 0, (_town get "curfew") select 1] call _inHours }) exitWith { ["indoors", _home] };
 
 	// This half hour's rolls, the same for the whole half hour
@@ -238,6 +251,21 @@ if (toUpper _type == "ACTIVITY") exitWith
 	};
 
 	["home", _home]
+};
+
+/*
+	----------
+	-- LOSE --
+	----------
+
+	Owner. A resident died or left: updates its record here and tells the server, which keeps it.
+*/
+if (toUpper _type == "LOSE") exitWith
+{
+	_params params [["_id", "", [""]], ["_state", "dead", [""]]];
+
+	["MarkLost", [_id, _state]] call SAEF_CIVP_fnc_Resident;
+	if (!isServer) then { ["MarkLost", [_id, _state]] remoteExecCall ["SAEF_CIVP_fnc_Resident", 2] };
 };
 
 /*

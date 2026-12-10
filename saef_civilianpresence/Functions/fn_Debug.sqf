@@ -16,7 +16,8 @@
 	Description:
 		Only does anything when the Civilian Presence module's Debug box is ticked.
 
-			DrawTowns	server: a map marker for every town's area, with its name and threat level
+			DrawTowns	server: a map marker for every town's area, with its name and threat level, coloured
+						by threat (purple 0, yellow 1, orange 2, red 3, black 4); redrawn on every change
 			LogStatus	owner: logs how many residents are alive, dead and gone, how many are agents,
 						and which towns are active
 
@@ -41,8 +42,10 @@ if (toUpper _type == "DRAWTOWNS") exitWith
 {
 	if (!isServer || { !_debug }) exitWith {};
 
+	private _threatColours = ["ColorCIV", "ColorYellow", "ColorOrange", "ColorRed", "ColorBlack"];
 	{
 		(_y get "area") params ["_centre", "_a", "_b", "_angle", "_isRectangle"];
+		private _colour = _threatColours select ((_y get "threat") min 4);
 
 		private _areaMarker = format ["SAEF_CIVP_Town_%1", _x];
 		deleteMarker _areaMarker;
@@ -51,13 +54,13 @@ if (toUpper _type == "DRAWTOWNS") exitWith
 		_areaMarker setMarkerSize [_a, _b];
 		_areaMarker setMarkerDir _angle;
 		_areaMarker setMarkerBrush "Border";
-		_areaMarker setMarkerColor "ColorCIV";
+		_areaMarker setMarkerColor _colour;
 
 		private _labelMarker = format ["SAEF_CIVP_TownLabel_%1", _x];
 		deleteMarker _labelMarker;
 		createMarker [_labelMarker, _centre];
 		_labelMarker setMarkerType "mil_dot";
-		_labelMarker setMarkerColor "ColorCIV";
+		_labelMarker setMarkerColor _colour;
 		_labelMarker setMarkerText format ["%1 (threat %2, %3 homes)", _y get "name", _y get "threat", count (_y get "homes")];
 	} forEach (["GetAll"] call SAEF_CIVP_fnc_Town);
 };

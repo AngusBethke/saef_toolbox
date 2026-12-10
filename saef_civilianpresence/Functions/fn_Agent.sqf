@@ -21,6 +21,7 @@
 		Agent variables:
 			SAEF_CIVP_ResidentId	the resident id
 			SAEF_CIVP_Behaviour		the behaviour's state (SAEF_CIVP_fnc_Behaviour)
+			SAEF_CIVP_PanicUntil	shots were fired near it: it hides until this time
 
 		Events (CBA, raised on the server):
 			SAEF_CIVP_CivilianKilled	[agent, killer, instigator, town id]
@@ -139,10 +140,15 @@ if (toUpper _type == "MATERIALISE") exitWith
 		private _townId = (["Get", [_residentId]] call SAEF_CIVP_fnc_Resident) getOrDefault ["town", ""];
 
 		(["GetAll"] call SAEF_CIVP_fnc_Agent) deleteAt _residentId;
-		["MarkLost", [_residentId, "dead"]] call SAEF_CIVP_fnc_Resident;
-		if (!isServer) then { ["MarkLost", [_residentId, "dead"]] remoteExecCall ["SAEF_CIVP_fnc_Resident", 2] };
+		["Lose", [_residentId, "dead"]] call SAEF_CIVP_fnc_Resident;
 
 		["SAEF_CIVP_CivilianKilled", [_unit, _killer, _instigator, _townId]] call CBA_fnc_serverEvent;
+	}];
+
+	// Shots close by: run for cover for a minute (SAEF_CIVP_fnc_Behaviour)
+	_agent addEventHandler ["FiredNear", {
+		params ["_unit"];
+		_unit setVariable ["SAEF_CIVP_PanicUntil", time + 60];
 	}];
 
 	(["GetAll"] call SAEF_CIVP_fnc_Agent) set [_id, _agent];
