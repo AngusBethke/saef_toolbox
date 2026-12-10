@@ -22,9 +22,10 @@
 
 		Threat (SAEF_CIVP_fnc_Threat): from level 2 agents run. Shots fired within about 70 m (the
 		resident's panicUntil, SAEF_CIVP_fnc_Resident Panic) or level 4 send them into the nearest building
-		with a door, where they go inside; the resident then stays indoors until the panic passes. Evacuating agents walk to the evacuation target and are gone for good once no player is
-		within spawn range, or once they reach it out of sight. One with a parked household car walks to
-		it, gets in and drives off instead (SAEF_CIVP_fnc_Vehicle).
+		with a door, where they go inside; the resident then stays indoors until the panic passes.
+		Evacuating agents walk to the evacuation target and are gone for good once no player is within
+		spawn range, or once they reach it out of sight. One with a parked household car walks to it, gets
+		in and drives off instead (SAEF_CIVP_fnc_Vehicle).
 
 		State, on the agent as SAEF_CIVP_Behaviour, a HashMap:
 			activity	the activity the target was picked for

@@ -347,10 +347,11 @@ if (toUpper _type == "TICK") exitWith
 
 	// Nobody sees an evacuation far from players: those residents are simply gone, in one message per town
 	{
-		if (!(_x in _activeTowns) && { (_y get "threat") == 3 }) then
+		if (!(_x in _activeTowns) && { (_y get "threat") == 3 } && { !(_y getOrDefault ["evacuated", false]) }) then
 		{
 			private _leaving = (["GetByTown", [_x]] call SAEF_CIVP_fnc_Resident) select { (_x get "state") == "alive" };
 			["LoseMany", [_leaving apply { _x get "id" }, "evacuated"]] call SAEF_CIVP_fnc_Resident;
+			_y set ["evacuated", true];
 		};
 	} forEach _towns;
 

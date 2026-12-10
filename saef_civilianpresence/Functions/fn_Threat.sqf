@@ -156,6 +156,7 @@ if (toUpper _type == "SET") exitWith
 	if (_new == _old) exitWith {};
 
 	_town set ["threat", _new];
+	_town deleteAt "evacuated";
 	if (_new >= 2) then { ["Activate", [_townId]] call SAEF_CIVP_fnc_Insurgency };
 	if (_new == 3) then
 	{

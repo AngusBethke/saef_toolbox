@@ -19,9 +19,12 @@
 			id, name		the Town module's name (made unique), used as the id
 			area			[centre, a, b, angle, isRectangle], for inArea
 			threat			the current threat level, never below the master module's minimum
+			evacuated		set once the town's residents left out of sight at threat 3 (Manager Tick),
+							cleared when the threat changes
 			curfew, work	[start hour, end hour], the Town module's values or the master module's
 			station			the id of the power station the town is synced to, or ""
-			homes			place records: kind, building, position (ASL), residents, garage
+			homes			place records: kind, building, position (ASL), residents, garage, and residentIds
+							once populated (SAEF_CIVP_fnc_Resident)
 			workplaces		place records: kind, building, position, workers, open, close
 			leisure			place records: kind, building, position, open, close
 
