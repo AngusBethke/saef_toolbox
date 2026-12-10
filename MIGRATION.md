@@ -1,7 +1,8 @@
 # Migrating to the toolbox `_type` classes
 
-103 toolbox functions were grouped into 22 classes (21 since `saef_acemedical` was removed). A class is one
-function that takes the method name first and the method's parameters second:
+103 toolbox functions were grouped into 22 classes (20 since `saef_acemedical` was removed and civilian
+presence was rewritten). A class is one function that takes the method name first and the method's
+parameters second:
 
 ```sqf
 ["Method", [param1, param2]] call TAG_fnc_Class;
@@ -77,16 +78,13 @@ Framework, `saef check` fails on any mission that still calls one, and names the
 
 ## Every old function and its replacement
 
-### `RS_CP_fnc_Core` (saef_civilianpresence)
+### Civilian presence (saef_civilianpresence)
 
-| Old function | New call |
-|---|---|
-| `RS_CP_fnc_CoreCreateUnit` | `["CreateUnit", _params] call RS_CP_fnc_Core` |
-| `RS_CP_fnc_CoreDeactivation` | `["Deactivation", _params] call RS_CP_fnc_Core` |
-| `RS_CP_fnc_CoreDeleteUnit` | `["DeleteUnit", _params] call RS_CP_fnc_Core` |
-| `RS_CP_fnc_CoreGetObjects` | `["GetObjects", _params] call RS_CP_fnc_Core` |
-| `RS_CP_fnc_CoreHandleUnits` | `["HandleUnits", _params] call RS_CP_fnc_Core` |
-| `RS_CP_fnc_CoreInit` | `["Init", _params] call RS_CP_fnc_Core` |
+Civilian presence was rewritten under the `SAEF_CIVP` tag and no longer uses BIS civilian presence. There is no
+one-to-one replacement: `RS_CP_fnc_Core` and its methods, every other `RS_CP_fnc_*` function, the
+`RS_CP_ModuleCivilianPresence` module and all `SAEF_CivilianPresence_*` CBA settings are gone. A mission that
+wants civilians places a **Civilian Presence** module and a **Civilian Setup** module and generates its towns in
+Eden; see `saef_civilianpresence\Readme.md`. `saef check` names any leftover use.
 
 ### `RS_INS_fnc_Insurgent` (saef_insurgency)
 

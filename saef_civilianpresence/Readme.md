@@ -1,92 +1,105 @@
 # SAEF Civilian Presence
-## CBA Settings
-SAEF Civilian presence has been updated to use CBA settings to function. These settings influence how Civilian presence initialises and can be useful in customising Civilian Presence to your needs.
+Living towns: residents with homes, jobs and bedtimes, who react to fighting, flee, drive off, and whose
+lights go out when the power does. Tag `SAEF_CIVP`. Nothing runs unless the mission has a **Civilian
+Presence** module and a generated setup.
 
-### The settings 
-(It is recommended you force these by default - they will be forced automatically by the export process):
+## Setting up a mission
+1. Place a **Civilian Presence** module (module category *SAEF*) and set its attributes (below).
+2. Place a **Civilian Setup** module. *Radius* 0 covers the whole map; *Only Towns in the AO* keeps the towns
+   inside the hex territory AO markers (`mkr_ao_`).
+3. **Tools > Generate SAEF civilian setup.** Eden fills a *Civilian Presence* layer with one sub-layer per town:
+   a **Civilian Town** module sized to its buildings, a **Civilian Home**, **Workplace** or **Leisure Place**
+   module on each building, and **Civilian Power Station** modules in a *Power* layer, synced to the towns they feed.
+4. Edit by hand: move or delete modules, rename towns, change residents, workers or opening hours, sync a
+   town to another station. Generating again only adds towns that have no Town module yet. **Clear** removes
+   the whole layer. One Ctrl+Z undoes either.
+5. Optional: **Tools > Furnish SAEF civilian buildings (ZEI)** puts ZEI civilian interiors in every home,
+   workplace and leisure building (simple objects, an *Interiors* layer per town). Needs ZEI loaded in Eden;
+   ZEI has civilian templates for vanilla and Global Mobilization buildings. CUP and IFA buildings come
+   furnished. Full-map bakes make the mission.sqm large, so prefer *Only Towns in the AO*.
 
-- Debug Mode
-```
-force SAEF_CivilianPresence_Debug = true;
-```
-Debug mode creates a visual representation of the created areas on the map and displays 3d visual markers of AI and their respective waypoints, it is particularly useful when creating custom locations and tuning them to your specifications.
+Towns come from the framework's terrain config (`FMW\Civilians\Terrains.hpp`, generated with `saef civilians`
+and reviewed by hand), or from the map's city and village locations when a terrain has none. Building roles
+come from class-name keywords (`CfgSAEFCivilianPresence >> Terrains >> Default >> Roles`); **Tools > Survey SAEF
+civilian buildings** lists every building class in range with the role it gets, on the clipboard.
 
-- Enabled
-```
-force SAEF_CivilianPresence_Enabled = true;
-```
-This determines whether or not civilian presence is enabled at all, by default this is false, so that it is not initialised unless the mission maker choose to use it.
+## Civilian Presence module
+| Attribute | Default | Meaning |
+|---|---|---|
+| Integrate Insurgency | off | About one resident in twenty is a sympathiser who takes up arms (saef_insurgency) when the town reaches threat 2 |
+| Minimum Threat Level | 0 | No town's threat goes below this (0 none, 1 curfew, 2 shelter in place, 3 evacuate, 4 active warzone) |
+| Curfew Start / End | 21 / 6 | Curfew hours at threat 1; a Town module can set its own |
+| Work Start / End | 8 / 17 | Work hours; Town and Workplace modules can set their own |
+| Population | (terrain's) | A class in `CfgSAEFCivilianPresence >> Populations`: unit classes, household cars and dogs |
+| Spawn Range | 600 | Residents exist as agents only within this distance of a player; evacuees who leave it are gone for good |
+| Max Agents | 48 | Most civilian agents at once |
+| Execution Locality | any | Headless client to run on; the server takes over if it leaves |
+| Debug | off | Town markers coloured by threat, and a status line in the RPT every minute |
 
-- Use Agents
-```
-force SAEF_CivilianPresence_UseAgents = false;
-```
-This will create the civilians as agents (https://community.bistudio.com/wiki/createAgent) instead of units.
+## How it behaves
+- **Residents.** Every home holds its residents (Home module, 1 by default), each with a wake time, a bedtime,
+  maybe a job at a workplace in the town, and clothes from the population. Near players they become agents,
+  created out of sight inside buildings, and turn back into records when nobody is near or looking.
+- **The day.** Asleep from bedtime to waking; at work during work hours; otherwise at home, in a café or
+  church that is open, visiting a neighbour, or staying in. Rain and the dark keep more of them indoors.
+  Every half hour each resident makes new choices, the same on every machine.
+- **Threat.** Shots near a town raise it to 1 (2 after five shots in two minutes), explosions and AI fighting in
+  the town to 2, a death to 3, three deaths in five minutes or two AI sides fighting there to 4. It drops a
+  level after 10 quiet minutes. At 1 everyone is in during curfew; at 2 everyone runs home; at 3 everyone
+  leaves for the nearest calmer town (on foot, or in the household car); at 4 everyone hides in the nearest
+  building. Shots within 70 m send a civilian running for cover whatever the level, and that resident stays
+  indoors for the next five minutes.
+- **Cars.** A home with a garage (its Garage box) has a car parked by the garage while players are near.
+  When the town evacuates, the household drives off in it.
+- **Roadblocks and checkpoints.** Roadblocks can't be passed: drivers take a detour through a point 300, 600
+  or 1000 m to either side, try the next nearest town if there is none, and otherwise stop at the roadblock.
+  Checkpoints can be passed: drivers stop 30 m short, wait 30-90 seconds, then drive through. Both are markers
+  (`civ_roadblock...`, `civ_checkpoint...`; their area, or 30 m for an icon) or added from script.
+- **Power.** A town synced to a Power Station loses power when the station's building is destroyed or badly
+  damaged, or when a mission turns it off: street lamps, house lights, TVs and radios all go off at once.
+- **Ambience** (local to each player). House lights while a household is up after dark, going out one
+  household at a time as each goes to bed; flickering TVs in the evening; radios by day; dogs in some yards.
+- **Ruins.** When a furnished building becomes a ruin, the server removes its interior objects.
 
-- Use Panic Mode
-```
-force SAEF_CivilianPresence_UsePanicMode = true;
-```
-This will switch up the AI animations when they are in threatening situations to make it seem like they are fleeing for their lives instead of jogging.
+## Calls for missions
+```sqf
+// Any machine: switch a power station (ids are station_0, station_1, ... in module order)
+["SetPowered", ["station_0", false]] call SAEF_CIVP_fnc_Power;
 
-- Execution Locality
-```
-force SAEF_CivilianPresence_ExecutionLocality = "<any>";
-```
-This is a nifty tool, it allows you to specify on which instance of Arma (in a dedicated environment) you would like Civilian Presence to operate on. For those who use multiple headless clients with the ACEX naming convention, you will be able to mark on which client you want the civilians to run on to better overall performance. You can also specify the server (`"<no-target>"`) if you so wish. The default, `"<any>"`, uses the connected headless client with the fewest AI. A named headless client that is not connected falls back to the least-loaded one, and to the server when none is running.
+// Owner (the server or the headless client running civilians): set a town's threat
+["Set", ["Kavala", 3, "mission"]] call SAEF_CIVP_fnc_Threat;
 
-- Maximum AI per Location
-```
-force SAEF_CivilianPresence_MaxUnitCount = 24;
-```
-This defines the maximum amount of AI that can be spawned at any defined location, the system will cap this by itself if there are less buildings than this defined number.
+// Any machine: report an incident at a position ("shot", "explosion", "death", "civilianDeath")
+["Report", [getPosASL _object, "explosion"]] call SAEF_CIVP_fnc_Threat;
 
-- Maximum Total AI
-```
-force SAEF_CivilianPresence_MaxTotalUnitCount = 48;
-```
-This defines how many total concurrent running civilian presence AI there can be, it is effectively a cap, so that if multiple areas are triggered at the same time, the client running the AI is not swamped.
-
-- Supported Location Types
-```
-force SAEF_CivilianPresence_SupportedLocationTypes_String = "NameCity,NameCityCapital,NameVillage";
-```
-These are the location types (https://community.bistudio.com/wiki/Location#Location_Types) supported by civilian presence, note the limitation here is that only these for types are supported: NameCity, NameCityCapital, NameVillage, and NameLocal. However you can filter and chop/change through these 4 as you like.
-
-- Custom Locations
-```
-force SAEF_CivilianPresence_CustomLocations = "[['Highway 10',['NameVillage',[6270.4,15114,0],1000,1000],[]],['Highway 9',['NameVillage',[5199.07,14481.9,0],1000,1000],[]]]";
-```
-Custom locations can be useful in helping you define locations in an other wise empty area, specifically if you had built something directly in 3DEN and need it to be populated by Civilian Presence. The format is given below:
-```
-[
-    [
-        'Highway 10',                                           // The name of the location  
-        [                                                       // Location array (https://community.bistudio.com/wiki/createLocation)
-            'NameVillage',                                      // Location Type
-            [6270.4,15114,0],                                   // Location Position
-            1000,                                               // Size X
-            1000                                                // Size Y
-        ],
-        [                                                       // Custom Location Variables - these can be ommitted for custom locations that utilise map assets (non-custom placed)
-            ["SAEF_CivilianPresence_MaxUnitCount", 20],         // Max AI that can be spawned at that location
-            ["SAEF_CivilianPresence_CustomSpawnPositions", [    // Custom positions for spawns (this is required by custom objects are not loaded yet in the pre-initialisation stage)
-                    [6254.79,15050.5,3.87992]                   // It is recommended that the number of custom spawn locations match your max unit count
-                ]
-            ]
-        ]
-    ]
-]
+// Owner: roadblocks (drivers route around) and checkpoints (drivers stop, wait and pass)
+["AddRoadblock", ["bridge_closed", getPosASL _barrier, 40]] call SAEF_CIVP_fnc_Vehicle;
+["AddCheckpoint", ["checkpoint_1", getPosASL _gate, 40]] call SAEF_CIVP_fnc_Vehicle;
+["RemoveRoadblock", ["bridge_closed"]] call SAEF_CIVP_fnc_Vehicle;
+["RemoveCheckpoint", ["checkpoint_1"]] call SAEF_CIVP_fnc_Vehicle;
 ```
 
-- Whitelisted Locations
-```
-force SAEF_CivilianPresence_Whitelist = "[[6270.4,15114,0],[5199.07,14481.9,0]]";
-```
-These are locations that will be whitelisted, this overwrites the default auto-population functionality and will instead force population areas to only those whitelisted areas. It chooses the nearest location to the point specified.
+CBA events: `SAEF_CIVP_ThreatChanged` [town id, old, new] and `SAEF_CIVP_PowerChanged` [station id, powered,
+town ids] everywhere; `SAEF_CIVP_CivilianKilled` [agent, killer, instigator, town id] and
+`SAEF_CIVP_InsurgentActivated` [unit, town id] on the server.
 
-- Unit Types
-```
-force SAEF_CivilianPresence_UnitTypes_String = "C_Man_casual_1_F_afro,C_Man_casual_2_F_afro";
-```
-These are the unit types that Civilian presence will use when spawning civilians, you can alter this by fetching the classnames of the civilians you would like to spawn. It will fallback to the default world types if none are specified.
+## Classes
+| Class | Runs on | Does |
+|---|---|---|
+| `SAEF_CIVP_fnc_Setup` | Eden | Generate, Furnish, Survey, Clear |
+| `SAEF_CIVP_fnc_Manager` | server, owner | Settings, registering the modules, picking the owner, the 5-second loop, failover |
+| `SAEF_CIVP_fnc_Town` | owner | Town records from the modules |
+| `SAEF_CIVP_fnc_Resident` | owner | Residents and their daily schedule |
+| `SAEF_CIVP_fnc_Agent` | owner | Creating and removing agents |
+| `SAEF_CIVP_fnc_Behaviour` | owner | Walking, idling, going in, hiding, evacuating |
+| `SAEF_CIVP_fnc_Threat` | any, owner | Incidents, threat levels, decay, evacuation targets |
+| `SAEF_CIVP_fnc_Vehicle` | owner | Household cars, drivers, roadblocks and checkpoints |
+| `SAEF_CIVP_fnc_Power` | any, owner | Power stations and the published town state |
+| `SAEF_CIVP_fnc_Ambience` | players, owner | Lights, TVs, radios, street lamps, dogs |
+| `SAEF_CIVP_fnc_Insurgency` | owner | Sympathisers for saef_insurgency |
+| `SAEF_CIVP_fnc_Events` | every machine | Shot, explosion and death reports, threat and power changes, ruins |
+| `SAEF_CIVP_fnc_Config`, `SAEF_CIVP_fnc_Debug` | any | Config lookups; debug markers and status |
+
+## Replaces
+The old `RS_CP` functions, the `RS_CP_ModuleCivilianPresence` module and every `SAEF_CivilianPresence_*` CBA
+setting are gone (see MIGRATION.md). Missions that used them need the modules above.

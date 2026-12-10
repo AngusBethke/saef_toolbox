@@ -1,0 +1,502 @@
+/**
+	@namespace SAEF_CIVP
+	@class Setup
+	@method SAEF_CIVP_fnc_Setup
+	@file fn_Setup.sqf
+	@summary Eden: generates the civilian setup modules (Generate, Furnish, Clear, Survey, Towns, AssignBuildings, PlaceTown, PlacePower)
+
+	@param string _type The method
+	@param ?array _params The method's parameters
+	@usage ```["Generate"] call SAEF_CIVP_fnc_Setup;``` (Eden: Tools > Generate SAEF civilian setup)
+**/
+
+/*
+	fn_Setup.sqf
+
+	Description:
+		Builds a mission's civilian setup inside the Eden Editor, from every Civilian Setup module and the
+		terrain config (SAEF_CIVP_fnc_Config). Everything goes into a "Civilian Presence" layer:
+
+			Civilian Presence
+				Power					one Power Station module per power building near the towns
+				<Town>					the Town module (its area fits the town's buildings), and a Home,
+										Workplace or Leisure module on each building of that role
+
+		Generating again only adds towns that have no Town module yet, so hand edits are kept. Clear deletes
+		the whole layer. One Ctrl+Z undoes either.
+
+	How to Call:
+		["Generate"] call SAEF_CIVP_fnc_Setup;	// Eden; Tools > Generate SAEF civilian setup
+		["Survey"] call SAEF_CIVP_fnc_Setup;	// Eden; logs building classes per role, copies them to the clipboard
+		["Furnish"] call SAEF_CIVP_fnc_Setup;	// Eden; ZEI interiors in the buildings of the place modules
+		["Clear"] call SAEF_CIVP_fnc_Setup;		// Eden; Tools > Clear SAEF civilian setup
+*/
+
+params ["_type", ["_params", []]];
+
+private _scriptTag = "SAEF CIVP Setup";
+private _rootLayerName = "Civilian Presence";
+private _powerLayerName = "Power";
+
+/*
+	------------------
+	-- SETUPMODULES --
+	------------------
+
+	Returns every Civilian Setup module in Eden as [position, radius, limitToAO]; radius 0 becomes the
+	whole map.
+*/
+if (toUpper _type == "SETUPMODULES") exitWith
+{
+	((all3DENEntities select 3) select { (typeOf _x) == "SAEF_ModuleCivilianSetup" }) apply {
+		private _radius = (_x get3DENAttribute "SAEF_ModuleCivilianSetup_Radius") param [0, 0];
+		if (_radius <= 0) then { _radius = worldSize * 1.5 };
+
+		[
+			((_x get3DENAttribute "position") param [0, [0, 0, 0]]),
+			_radius,
+			(_x get3DENAttribute "SAEF_ModuleCivilianSetup_LimitToAO") param [0, false]
+		]
+	}
+};
+
+/*
+	-----------
+	-- TOWNS --
+	-----------
+
+	Returns the towns inside a setup module's radius as [name, [x, y], maxRadius]: the terrain config's
+	towns when it lists any, otherwise the map's locations of its location types. With limitToAO only towns
+	inside a territory AO marker (mkr_ao_) count.
+*/
+if (toUpper _type == "TOWNS") exitWith
+{
+	_params params ["_centre", "_radius", "_limitToAO", "_terrain"];
+
+	private _maxRadius = _terrain get "maxTownRadius";
+	private _towns = (_terrain get "towns") apply {
+		_x params ["_name", "_townX", "_townY", ["_townRadius", _maxRadius]];
+		[_name, [_townX, _townY], _townRadius]
+	};
+
+	if (_towns isEqualTo []) then
+	{
+		_towns = (nearestLocations [_centre, _terrain get "locationTypes", worldSize * 1.5]) apply {
+			[text _x, (locationPosition _x) select [0, 2], _maxRadius]
+		};
+	};
+
+	_towns = _towns select { ((_x select 1) distance2D _centre) <= _radius };
+
+	if (_limitToAO) then
+	{
+		private _aoAreas = (["MarkersNamed", ["mkr_ao_"]] call SAEF_SH_fnc_Territory) apply {
+			["MarkerArea", [_x]] call SAEF_SH_fnc_Territory
+		};
+
+		if (_aoAreas isEqualTo []) then
+		{
+			[_scriptTag, 2, "[TOWNS] Only Towns in the AO is ticked, but the mission has no mkr_ao_ markers"]
+				call RS_fnc_LoggingHelper;
+		};
+
+		_towns = _towns select {
+			private _position = (_x select 1) + [0];
+			(_aoAreas findIf { _position inArea _x }) >= 0
+		};
+	};
+
+	_towns
+};
+
+/*
+	---------------------
+	-- ASSIGNBUILDINGS --
+	---------------------
+
+	Gives every building near the towns to its nearest town and sorts it by role. Returns, per town in the
+	same order, a HashMap of role to buildings plus "radius": the distance that covers the town's homes,
+	workplaces and leisure places.
+*/
+if (toUpper _type == "ASSIGNBUILDINGS") exitWith
+{
+	_params params ["_towns", "_terrain"];
+
+	private _roles = _terrain get "roles";
+	// Keyed by world position: objects can't be HashMap keys. Value: [building, town index, distance]
+	private _nearestTown = createHashMap;
+
+	{
+		_x params ["", "_position", "_maxRadius"];
+		private _townIndex = _forEachIndex;
+		{
+			private _key = str (getPosWorld _x);
+			private _distance = _x distance2D _position;
+			private _current = _nearestTown getOrDefault [_key, [objNull, -1, 1e10]];
+			if (_distance < (_current select 2)) then { _nearestTown set [_key, [_x, _townIndex, _distance]] };
+		} forEach (nearestObjects [_position + [0], ["House", "Building"], _maxRadius, false, true]);
+	} forEach _towns;
+
+	private _result = _towns apply {
+		createHashMapFromArray [["home", []], ["workplace", []], ["leisure", []], ["garage", []], ["radius", 0]]
+	};
+
+	{
+		_y params ["_building", "_townIndex", "_distance"];
+		private _role = ["ClassifyBuilding", [_building, _roles]] call SAEF_CIVP_fnc_Config;
+
+		if (_role in ["home", "workplace", "leisure", "garage"]) then
+		{
+			private _town = _result select _townIndex;
+			(_town get _role) pushBack _building;
+
+			if (_role != "garage") then { _town set ["radius", (_town get "radius") max _distance] };
+		};
+	} forEach _nearestTown;
+
+	_result
+};
+
+/*
+	---------------
+	-- PLACETOWN --
+	---------------
+
+	Places one town's layer: the Town module sized to its buildings and a module on each home, workplace
+	and leisure place. A home with a garage within 20 m gets the Garage attribute. Returns the Town module.
+*/
+if (toUpper _type == "PLACETOWN") exitWith
+{
+	_params params ["_rootLayer", "_town", "_buildings", "_terrain"];
+	_town params ["_name", "_position"];
+
+	private _layer = _rootLayer add3DENLayer _name;
+	private _radius = ((_buildings get "radius") + 25) max (_terrain get "minTownRadius");
+
+	private _townModule = create3DENEntity ["Logic", "SAEF_ModuleCivilianTown", _position + [0]];
+	_townModule set3DENAttribute ["size3", [_radius, _radius, -1]];
+	_townModule set3DENAttribute ["SAEF_ModuleCivilianTown_TownName", _name];
+	_townModule set3DENLayer _layer;
+
+	private _place = {
+		params ["_building", "_moduleClass"];
+		private _module = create3DENEntity ["Logic", _moduleClass, ((getPosATL _building) select [0, 2]) + [0]];
+		_module set3DENLayer _layer;
+		_module
+	};
+
+	private _garages = +(_buildings get "garage");
+	{
+		private _home = [_x, "SAEF_ModuleCivilianHome"] call _place;
+		private _building = _x;
+		private _garageIndex = _garages findIf { (_x distance2D _building) <= 20 };
+
+		if (_garageIndex >= 0) then
+		{
+			_home set3DENAttribute ["SAEF_ModuleCivilianHome_Garage", true];
+			_garages deleteAt _garageIndex;
+		};
+	} forEach (_buildings get "home");
+
+	{
+		private _workplace = [_x, "SAEF_ModuleCivilianWorkplace"] call _place;
+		private _workers = (round ((count (_x buildingPos -1)) / 3)) max 1 min 6;
+		_workplace set3DENAttribute ["SAEF_ModuleCivilianWorkplace_Workers", _workers];
+	} forEach (_buildings get "workplace");
+
+	{
+		[_x, "SAEF_ModuleCivilianLeisure"] call _place;
+	} forEach (_buildings get "leisure");
+
+	_townModule
+};
+
+/*
+	---------------
+	-- PLACEPOWER --
+	---------------
+
+	Places a Power Station module on each power building within the terrain's power range of the new
+	towns (skipping buildings that already have one within 25 m), then syncs each new town to its nearest
+	station in range.
+*/
+if (toUpper _type == "PLACEPOWER") exitWith
+{
+	_params params ["_rootLayer", "_townModules", "_terrain"];
+
+	if (_townModules isEqualTo []) exitWith {};
+
+	private _roles = _terrain get "roles";
+	private _powerRange = _terrain get "powerRange";
+	private _stations = (all3DENEntities select 3) select { (typeOf _x) == "SAEF_ModuleCivilianPowerStation" };
+	private _powerLayer = -1;
+
+	private _powerBuildings = createHashMap;	// world position -> building
+	{
+		{
+			if ((["ClassifyBuilding", [_x, _roles]] call SAEF_CIVP_fnc_Config) == "power") then
+			{
+				_powerBuildings set [str (getPosWorld _x), _x];
+			};
+		} forEach (nearestObjects [getPosATL _x, ["House", "Building"], _powerRange, false, true]);
+	} forEach _townModules;
+
+	{
+		private _building = _x;
+		if ((_stations findIf { (_x distance2D _building) <= 25 }) < 0) then
+		{
+			if (_powerLayer < 0) then { _powerLayer = _rootLayer add3DENLayer _powerLayerName };
+
+			private _station = create3DENEntity
+			[
+				"Logic", "SAEF_ModuleCivilianPowerStation", ((getPosATL _building) select [0, 2]) + [0]
+			];
+			_station set3DENLayer _powerLayer;
+			_stations pushBack _station;
+		};
+	} forEach (values _powerBuildings);
+
+	{
+		private _town = _x;
+		private _inRange = _stations select { (_x distance2D _town) <= _powerRange };
+		if (_inRange isNotEqualTo []) then
+		{
+			private _nearest = _inRange select 0;
+			{
+				if ((_x distance2D _town) < (_nearest distance2D _town)) then { _nearest = _x };
+			} forEach _inRange;
+			add3DENConnection ["Sync", [_town], _nearest];
+		};
+	} forEach _townModules;
+};
+
+/*
+	---------------
+	-- ROOTLAYER --
+	---------------
+
+	Returns the "Civilian Presence" layer, creating it when the mission has none (-1 outside Eden).
+*/
+if (toUpper _type == "ROOTLAYER") exitWith
+{
+	_params params [["_create", true, [true]]];
+
+	private _existing = (all3DENEntities select 6) select {
+		((_x get3DENAttribute "Name") param [0, ""]) == _rootLayerName
+	};
+
+	if (_existing isNotEqualTo []) exitWith { _existing select 0 };
+	if (!_create) exitWith { -1 };
+
+	-1 add3DENLayer _rootLayerName
+};
+
+/*
+	--------------
+	-- GENERATE --
+	--------------
+
+	Fills every Civilian Setup module's radius. Towns that already have a Town module of the same name are
+	skipped.
+*/
+if (toUpper _type == "GENERATE") exitWith
+{
+	if (!is3DEN) exitWith
+	{
+		[_scriptTag, 1, "[GENERATE] Only works in the Eden Editor"] call RS_fnc_LoggingHelper;
+	};
+
+	private _setups = ["SetupModules"] call SAEF_CIVP_fnc_Setup;
+	if (_setups isEqualTo []) exitWith
+	{
+		["Place a Civilian Setup module first", 1] call BIS_fnc_3DENNotification;
+	};
+
+	private _terrain = ["GetTerrain"] call SAEF_CIVP_fnc_Config;
+	private _existingNames = ((all3DENEntities select 3) select { (typeOf _x) == "SAEF_ModuleCivilianTown" }) apply {
+		(_x get3DENAttribute "SAEF_ModuleCivilianTown_TownName") param [0, ""]
+	};
+
+	private _towns = [];
+	{
+		_x params ["_centre", "_radius", "_limitToAO"];
+		{
+			private _town = _x;
+			private _isNew = !((_town select 0) in _existingNames)
+				&& { (_towns findIf { (_x select 0) == (_town select 0) }) < 0 };
+			if (_isNew) then { _towns pushBack _town };
+		} forEach (["Towns", [_centre, _radius, _limitToAO, _terrain]] call SAEF_CIVP_fnc_Setup);
+	} forEach _setups;
+
+	if (_towns isEqualTo []) exitWith
+	{
+		["No new towns in range of the Civilian Setup modules", 0] call BIS_fnc_3DENNotification;
+	};
+
+	private _assigned = ["AssignBuildings", [_towns, _terrain]] call SAEF_CIVP_fnc_Setup;
+	private _homeCount = 0;
+	private _townModules = [];
+
+	collect3DENHistory
+	{
+		private _rootLayer = ["RootLayer"] call SAEF_CIVP_fnc_Setup;
+
+		{
+			private _buildings = _assigned select _forEachIndex;
+			if ((_buildings get "home") isEqualTo []) then
+			{
+				[_scriptTag, 3, ["[GENERATE] %1 has no homes, skipped", _x select 0]] call RS_fnc_LoggingHelper;
+			}
+			else
+			{
+				_townModules pushBack (["PlaceTown", [_rootLayer, _x, _buildings, _terrain]] call SAEF_CIVP_fnc_Setup);
+				_homeCount = _homeCount + count (_buildings get "home");
+			};
+		} forEach _towns;
+
+		["PlacePower", [_rootLayer, _townModules, _terrain]] call SAEF_CIVP_fnc_Setup;
+	};
+
+	[_scriptTag, 0, ["[GENERATE] Placed %1 towns with %2 homes", count _townModules, _homeCount]] call RS_fnc_LoggingHelper;
+	[format ["Civilian setup: %1 towns, %2 homes", count _townModules, _homeCount], 0] call BIS_fnc_3DENNotification;
+};
+
+/*
+	------------
+	-- SURVEY --
+	------------
+
+	Logs every building class in the Civilian Setup modules' towns with the role it would get and how many
+	there are, and copies the list to the clipboard, so the terrain config's keywords can be tuned.
+	Unclassified classes with building positions are the ones worth a look.
+*/
+if (toUpper _type == "SURVEY") exitWith
+{
+	if (!is3DEN) exitWith {};
+
+	private _terrain = ["GetTerrain"] call SAEF_CIVP_fnc_Config;
+	private _roles = _terrain get "roles";
+	private _counts = createHashMap;	// class -> [role, count, has building positions]
+
+	{
+		_x params ["_centre", "_radius", "_limitToAO"];
+		{
+			_x params ["", "_position", "_maxRadius"];
+			{
+				private _className = typeOf _x;
+				if (_className in _counts) then
+				{
+					private _entry = _counts get _className;
+					_entry set [1, (_entry select 1) + 1];
+				}
+				else
+				{
+					private _role = ["ClassifyBuilding", [_x, _roles]] call SAEF_CIVP_fnc_Config;
+					_counts set [_className, [_role, 1, (_x buildingPos -1) isNotEqualTo []]];
+				};
+			} forEach (nearestObjects [_position + [0], ["House", "Building"], _maxRadius, false, true]);
+		} forEach (["Towns", [_centre, _radius, _limitToAO, _terrain]] call SAEF_CIVP_fnc_Setup);
+	} forEach (["SetupModules"] call SAEF_CIVP_fnc_Setup);
+
+	private _lines = (keys _counts) apply {
+		(_counts get _x) params ["_role", "_count", "_enterable"];
+		format ["%1,%2,%3,%4", [_role, "-"] select (_role == ""), _x, _count, ["", "enterable"] select _enterable]
+	};
+	_lines sort true;
+
+	copyToClipboard (_lines joinString endl);
+	{ [_scriptTag, 0, ["[SURVEY] %1", _x]] call RS_fnc_LoggingHelper } forEach _lines;
+	[format ["Surveyed %1 building classes; the list is on the clipboard", count _lines], 0] call BIS_fnc_3DENNotification;
+};
+
+/*
+	-------------
+	-- FURNISH --
+	-------------
+
+	Furnishes the buildings of every Home, Workplace and Leisure module with ZEI civilian interiors (simple
+	objects), in an "Interiors" sub-layer per town. Towns that already have one are skipped, so a
+	re-run only furnishes new towns. ZEI only has civilian templates for vanilla and Global Mobilization
+	buildings; CUP and IFA buildings come furnished. At mission start the server clears a building's
+	furniture when it becomes a ruin (SAEF_CIVP_fnc_Events BuildingChanged).
+*/
+if (toUpper _type == "FURNISH") exitWith
+{
+	if (!is3DEN) exitWith {};
+
+	if (isNil "ZEI_fnc_createTemplate") exitWith
+	{
+		["ZEI isn't loaded: add the ZEI mod to furnish civilian buildings", 1] call BIS_fnc_3DENNotification;
+	};
+
+	private _rootLayer = ["RootLayer", [false]] call SAEF_CIVP_fnc_Setup;
+	if (_rootLayer < 0) exitWith
+	{
+		["Generate a SAEF civilian setup first", 1] call BIS_fnc_3DENNotification;
+	};
+
+	private _placeClasses = ["SAEF_ModuleCivilianHome", "SAEF_ModuleCivilianWorkplace", "SAEF_ModuleCivilianLeisure"];
+	private _layerName = { (_this get3DENAttribute "Name") param [0, ""] };
+	private _furnishedTowns = 0;
+	private _objectCount = 0;
+
+	collect3DENHistory {
+		{
+			private _townLayer = _x;
+			private _contents = get3DENLayerEntities _townLayer;
+			private _hasInteriors = (_contents findIf { _x isEqualType 0 && { (_x call _layerName) == "Interiors" } }) >= 0;
+
+			if (!_hasInteriors && { (_townLayer call _layerName) != _powerLayerName }) then
+			{
+				private _before = all3DENEntities select 0;
+				{
+					if (!(_x isEqualType 0) && { (typeOf _x) in _placeClasses }) then
+					{
+						private _building = (nearestObjects [getPosATL _x, ["House", "Building"], 15])
+							select { (_x buildingPos -1) isNotEqualTo [] } param [0, objNull];
+						if (!isNull _building) then { [_building, "civ", false, false, false, 1] call ZEI_fnc_createTemplate };
+					};
+				} forEach _contents;
+
+				private _new = (all3DENEntities select 0) - _before;
+				if (_new isNotEqualTo []) then
+				{
+					private _interiors = _townLayer add3DENLayer "Interiors";
+					{ _x set3DENLayer _interiors } forEach _new;
+					_furnishedTowns = _furnishedTowns + 1;
+					_objectCount = _objectCount + (count _new);
+				};
+			};
+		} forEach ((get3DENLayerEntities _rootLayer) select { _x isEqualType 0 });
+	};
+
+	[format ["Furnished %1 towns with %2 interior objects", _furnishedTowns, _objectCount], 0] call BIS_fnc_3DENNotification;
+	[_scriptTag, 0, ["[FURNISH] Furnished %1 towns with %2 interior objects", _furnishedTowns, _objectCount]] call RS_fnc_LoggingHelper;
+};
+
+/*
+	-----------
+	-- CLEAR --
+	-----------
+
+	Deletes the "Civilian Presence" layer, its sub-layers and everything in them.
+*/
+if (toUpper _type == "CLEAR") exitWith
+{
+	if (!is3DEN) exitWith {};
+
+	private _rootLayer = ["RootLayer", [false]] call SAEF_CIVP_fnc_Setup;
+	if (_rootLayer < 0) exitWith {};
+
+	private _clearLayer = {
+		params ["_layer"];
+		private _contents = get3DENLayerEntities _layer;
+		{ [_x] call _clearLayer } forEach (_contents select { _x isEqualType 0 });
+		delete3DENEntities (_contents select { !(_x isEqualType 0) });
+		remove3DENLayer _layer;
+	};
+
+	collect3DENHistory { [_rootLayer] call _clearLayer };
+};
+
+[_scriptTag, 2, ["Unrecognised type [%1], nothing is being executed!", _type]] call RS_fnc_LoggingHelper;
