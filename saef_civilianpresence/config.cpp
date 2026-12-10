@@ -21,6 +21,7 @@ class CfgPatches
 			"A3_Data_F",
 			"A3_Modules_F",
 			"3DEN",
+			"cba_main",
 			"SAEF_TOOLBOX_DIAGNOSTICS",
 			"SAEF_TOOLBOX_HEADLESS",
 			"SAEF_TOOLBOX_SCENERY"
@@ -45,11 +46,15 @@ class CfgFunctions
 		class CivilianPresence
 		{
 			file = "saef_civilianpresence\Functions";
+			class Agent {};						// Materialise, Dematerialise, Get, GetAll
+			class Behaviour {};					// Update, NewTarget
 			class Config {};					// GetEntry, GetTerrain, GetPopulation, ClassifyBuilding
-			class Manager {};					// Init, Register, GetSettings
+			class Debug {};						// DrawTowns, LogStatus
+			class Manager {};					// Init, Start, Loop, Tick, Failover, Register, settings
 			class ModuleCivilianPresence {};	// The master module's function
 			class ModuleData {};				// The data modules' function (does nothing, the manager reads them)
 			class Setup {};						// Eden: Generate, Clear, Survey and their helpers
+			class Resident {};					// Populate, Activity, MarkLost, Get, GetAll
 			class Town {};						// Register, Get, GetAll
 		};
 	};
