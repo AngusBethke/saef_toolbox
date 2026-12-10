@@ -53,6 +53,7 @@ class CfgFunctions
 			class Debug {};						// DrawTowns, LogStatus
 			class Events {};					// Incident reporting on every machine, threat changes
 			class Manager {};					// Init, Start, Loop, Tick, Failover, Register, settings
+			class Insurgency {};				// The loose link to saef_insurgency (sympathisers)
 			class ModuleCivilianPresence {};	// The master module's function
 			class ModuleData {};				// The data modules' function (does nothing, the manager reads them)
 			class Setup {};						// Eden: Generate, Furnish, Clear, Survey and their helpers

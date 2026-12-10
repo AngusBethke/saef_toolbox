@@ -14,7 +14,8 @@
 	fn_Agent.sqf
 
 	Description:
-		Turns resident records into agents and back, on the owner. SAEF_CIVP_Agents maps resident id to
+		Turns resident records into agents and back, on the owner (sympathisers become AI units instead,
+		see SAEF_CIVP_fnc_Insurgency). SAEF_CIVP_Agents maps resident id to
 		agent. Agents are created out of sight, in a building of the place the resident is at, and are
 		only removed when no player is close or looking, unless forced (a resident who walked indoors).
 
@@ -128,7 +129,20 @@ if (toUpper _type == "MATERIALISE") exitWith
 	if (_spawnIndex < 0) exitWith { objNull };
 	private _spawnPosition = _candidates select _spawnIndex;
 
-	private _agent = createAgent [_resident get "unitClass", ASLToAGL _spawnPosition, [], 0, "CAN_COLLIDE"];
+	// Sympathisers are AI units, so saef_insurgency can arm them and take them over
+	private _agent = objNull;
+	if (_resident getOrDefault ["insurgent", false]) then
+	{
+		private _group = createGroup [civilian, true];
+		_agent = _group createUnit [_resident get "unitClass", ASLToAGL _spawnPosition, [], 0, "CAN_COLLIDE"];
+		_group setBehaviourStrong "CARELESS";
+		_group setCombatMode "BLUE";
+		["Arm", [_agent]] call SAEF_CIVP_fnc_Insurgency;
+	}
+	else
+	{
+		_agent = createAgent [_resident get "unitClass", ASLToAGL _spawnPosition, [], 0, "CAN_COLLIDE"];
+	};
 	_agent setPosASL _spawnPosition;
 	_agent setDir (random 360);
 	_agent forceWalk true;

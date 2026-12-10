@@ -23,6 +23,9 @@
 								beyond spawn range of every player is gone for good
 			4	Active warzone		everyone hides in the nearest building
 
+		From level 2, sympathisers out in the town take up arms (SAEF_CIVP_fnc_Insurgency), when the
+		master module integrates insurgency.
+
 		What raises it (incidents within 150 m of the town's area):
 			shot			1, or 2 after 5 shots within 2 minutes
 			explosion		2 (explosives, shells, rockets, a vehicle destroyed)
@@ -153,6 +156,7 @@ if (toUpper _type == "SET") exitWith
 	if (_new == _old) exitWith {};
 
 	_town set ["threat", _new];
+	if (_new >= 2) then { ["Activate", [_townId]] call SAEF_CIVP_fnc_Insurgency };
 	if (_new == 3) then
 	{
 		_town set ["evacuateTo", ["EvacuationTarget", [_townId]] call SAEF_CIVP_fnc_Threat];

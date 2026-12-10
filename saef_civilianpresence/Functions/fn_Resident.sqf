@@ -26,7 +26,8 @@
 			wake		the hour the resident gets up (5 to 8)
 			bedtime		the hour the resident goes to bed (21 to 25, so 24.5 is 00:30)
 			seed		the resident's own random seed, from the home's position
-			state		"alive", "dead" or "evacuated"
+			insurgent	a sympathiser (SAEF_CIVP_fnc_Insurgency), only with Integrate Insurgency
+			state		"alive", "driving", "dead", "evacuated" or "insurgent"
 			position	where the agent was last seen (ASL), or [] when it never was
 
 		Everything random comes from the resident's seed, so the server builds the same residents as the
@@ -144,13 +145,13 @@ if (toUpper _type == "POPULATE") exitWith
 				private _seed = ((floor _x0) * 7 + (floor _y0) * 13 + _i * 101) mod 65537;
 
 				private _rolls = [];
-				for "_r" from 1 to 4 do
+				for "_r" from 1 to 5 do
 				{
 					(["Random", [_seed]] call SAEF_CIVP_fnc_Resident) params ["_value", "_next"];
 					_rolls pushBack _value;
 					_seed = _next;
 				};
-				_rolls params ["_workRoll", "_wakeRoll", "_bedRoll", "_classRoll"];
+				_rolls params ["_workRoll", "_wakeRoll", "_bedRoll", "_classRoll", "_sympathiserRoll"];
 
 				private _workplace = createHashMap;
 				if (_workRoll < 0.7 && { _jobs isNotEqualTo [] }) then { _workplace = _jobs deleteAt 0 };
@@ -168,6 +169,7 @@ if (toUpper _type == "POPULATE") exitWith
 					["wake", 5 + 3 * _wakeRoll],
 					["bedtime", 21 + 4 * _bedRoll],
 					["seed", _seed],
+					["insurgent", ["IsSympathiser", [_sympathiserRoll]] call SAEF_CIVP_fnc_Insurgency],
 					["state", _lost getOrDefault [_id, "alive"]],
 					["position", []]
 				]];
