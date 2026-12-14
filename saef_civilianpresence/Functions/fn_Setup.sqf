@@ -3,7 +3,7 @@
 	@class Setup
 	@method SAEF_CIVP_fnc_Setup
 	@file fn_Setup.sqf
-	@summary Eden: generates the civilian setup modules (Generate, Furnish, Clear, Survey, Towns, AssignBuildings, PlaceTown, PlacePower)
+	@summary Eden: generates the civilian setup modules (Generate, Furnish, Clear, Survey, Towns, AssignBuildings, Spread, PlaceTown, PlacePower)
 
 	@param string _type The method
 	@param ?array _params The method's parameters
@@ -43,8 +43,8 @@ private _powerLayerName = "Power";
 	-- SETUPMODULES --
 	------------------
 
-	Returns every Civilian Setup module in Eden as [position, radius, limitToAO]; radius 0 becomes the
-	whole map.
+	Returns every Civilian Setup module in Eden as [position, radius, limitToAO, homesPerTown, otherHouses];
+	radius 0 becomes the whole map.
 */
 if (toUpper _type == "SETUPMODULES") exitWith
 {
@@ -55,7 +55,9 @@ if (toUpper _type == "SETUPMODULES") exitWith
 		[
 			((_x get3DENAttribute "position") param [0, [0, 0, 0]]),
 			_radius,
-			(_x get3DENAttribute "SAEF_ModuleCivilianSetup_LimitToAO") param [0, false]
+			(_x get3DENAttribute "SAEF_ModuleCivilianSetup_LimitToAO") param [0, false],
+			(_x get3DENAttribute "SAEF_ModuleCivilianSetup_HomesPerTown") param [0, 20],
+			(_x get3DENAttribute "SAEF_ModuleCivilianSetup_OtherHouses") param [0, 0]
 		]
 	}
 };
@@ -158,19 +160,68 @@ if (toUpper _type == "ASSIGNBUILDINGS") exitWith
 };
 
 /*
+	------------
+	-- SPREAD --
+	------------
+
+	Picks up to count positions spread evenly: the one nearest the centre first, then each time the one
+	farthest from all picked so far. Returns their indices, in the order picked.
+*/
+if (toUpper _type == "SPREAD") exitWith
+{
+	_params [["_positions", [], [[]]], ["_count", 0, [0]], ["_centre", [0, 0], [[]]]];
+
+	if (_positions isEqualTo [] || { _count <= 0 }) exitWith { [] };
+
+	private _nearestIndex = 0;
+	{
+		if ((_x distance2D _centre) < ((_positions select _nearestIndex) distance2D _centre)) then { _nearestIndex = _forEachIndex };
+	} forEach _positions;
+
+	private _picked = [_nearestIndex];
+	private _gaps = _positions apply { _x distance2D (_positions select _nearestIndex) };
+
+	while { (count _picked) < (_count min (count _positions)) } do
+	{
+		private _farthest = 0;
+		{ if (_x > (_gaps select _farthest)) then { _farthest = _forEachIndex } } forEach _gaps;
+		if ((_gaps select _farthest) <= 0) exitWith {};
+
+		_picked pushBack _farthest;
+		private _new = _positions select _farthest;
+		{ _gaps set [_forEachIndex, _x min ((_positions select _forEachIndex) distance2D _new)] } forEach +_gaps;
+	};
+
+	_picked
+};
+
+/*
 	---------------
 	-- PLACETOWN --
 	---------------
 
 	Places one town's layer: the Town module sized to its buildings and a module on each home, workplace
-	and leisure place. A home with a garage within 20 m gets the Garage attribute. Returns the Town module.
+	and leisure place. A home with a garage within 20 m gets the Garage attribute. With homesPerTown above
+	0 only that many homes are kept, spread evenly (Spread); the rest get a Civilian Damage module in a
+	"Damaged Houses" sub-layer when otherHouses asks for it (1 damaged, 2 one in three destroyed,
+	3 destroyed). Returns the Town module; the buildings' "home" list becomes the homes placed.
 */
 if (toUpper _type == "PLACETOWN") exitWith
 {
-	_params params ["_rootLayer", "_town", "_buildings", "_terrain"];
+	_params ["_rootLayer", "_town", "_buildings", "_terrain", ["_homesPerTown", 0, [0]], ["_otherHouses", 0, [0]]];
 	_town params ["_name", "_position"];
 
 	private _layer = _rootLayer add3DENLayer _name;
+
+	private _homes = _buildings get "home";
+	private _otherHomes = [];
+	if (_homesPerTown > 0 && { (count _homes) > _homesPerTown }) then
+	{
+		private _keep = ["Spread", [_homes apply { getPosATL _x }, _homesPerTown, _position]] call SAEF_CIVP_fnc_Setup;
+		{ if !(_forEachIndex in _keep) then { _otherHomes pushBack _x } } forEach _homes;
+		_homes = _keep apply { _homes select _x };
+		_buildings set ["home", _homes];
+	};
 	private _radius = ((_buildings get "radius") + 25) max (_terrain get "minTownRadius");
 
 	private _townModule = create3DENEntity ["Logic", "SAEF_ModuleCivilianTown", _position + [0]];
@@ -196,7 +247,20 @@ if (toUpper _type == "PLACETOWN") exitWith
 			_home set3DENAttribute ["SAEF_ModuleCivilianHome_Garage", true];
 			_garages deleteAt _garageIndex;
 		};
-	} forEach (_buildings get "home");
+	} forEach _homes;
+
+	if (_otherHouses > 0 && { _otherHomes isNotEqualTo [] }) then
+	{
+		private _damageLayer = _layer add3DENLayer "Damaged Houses";
+		{
+			(getPosATL _x) params ["_bx", "_by"];
+			private _destroyed = _otherHouses == 3 || { _otherHouses == 2 && { (((floor _bx) + (floor _by)) mod 3) == 0 } };
+
+			private _module = [_x, "SAEF_ModuleCivilianDamage"] call _place;
+			_module set3DENAttribute ["SAEF_ModuleCivilianDamage_State", [1, 2] select _destroyed];
+			_module set3DENLayer _damageLayer;
+		} forEach _otherHomes;
+	};
 
 	{
 		private _workplace = [_x, "SAEF_ModuleCivilianWorkplace"] call _place;
@@ -317,14 +381,20 @@ if (toUpper _type == "GENERATE") exitWith
 		(_x get3DENAttribute "SAEF_ModuleCivilianTown_TownName") param [0, ""]
 	};
 
+	// Each town takes the homes and other-houses settings of the first setup module that reaches it
 	private _towns = [];
+	private _townSettings = [];
 	{
-		_x params ["_centre", "_radius", "_limitToAO"];
+		_x params ["_centre", "_radius", "_limitToAO", "_homesPerTown", "_otherHouses"];
 		{
 			private _town = _x;
 			private _isNew = !((_town select 0) in _existingNames)
 				&& { (_towns findIf { (_x select 0) == (_town select 0) }) < 0 };
-			if (_isNew) then { _towns pushBack _town };
+			if (_isNew) then
+			{
+				_towns pushBack _town;
+				_townSettings pushBack [_homesPerTown, _otherHouses];
+			};
 		} forEach (["Towns", [_centre, _radius, _limitToAO, _terrain]] call SAEF_CIVP_fnc_Setup);
 	} forEach _setups;
 
@@ -349,7 +419,8 @@ if (toUpper _type == "GENERATE") exitWith
 			}
 			else
 			{
-				_townModules pushBack (["PlaceTown", [_rootLayer, _x, _buildings, _terrain]] call SAEF_CIVP_fnc_Setup);
+				(_townSettings select _forEachIndex) params ["_homesPerTown", "_otherHouses"];
+				_townModules pushBack (["PlaceTown", [_rootLayer, _x, _buildings, _terrain, _homesPerTown, _otherHouses]] call SAEF_CIVP_fnc_Setup);
 				_homeCount = _homeCount + count (_buildings get "home");
 			};
 		} forEach _towns;

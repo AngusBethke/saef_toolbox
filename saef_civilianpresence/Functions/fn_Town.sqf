@@ -3,7 +3,7 @@
 	@class Town
 	@method SAEF_CIVP_fnc_Town
 	@file fn_Town.sqf
-	@summary Town records: Register, Get, GetAll, PublishAreas, GetAreas
+	@summary Town records: Register, Get, GetAll, PublishAreas, GetAreas, DamageHouses
 
 	@param string _type The method
 	@param ?array _params The method's parameters
@@ -37,6 +37,7 @@
 		["Get", [_townId]] call SAEF_CIVP_fnc_Town;
 		["GetAll"] call SAEF_CIVP_fnc_Town;
 		["GetAreas"] call SAEF_CIVP_fnc_Town;		// any machine
+		["DamageHouses", [_damageModules]] call SAEF_CIVP_fnc_Town;	// server, at mission start
 */
 
 params ["_type", ["_params", []]];
@@ -85,6 +86,58 @@ if (toUpper _type == "PUBLISHAREAS") exitWith
 	} forEach (["GetAll"] call SAEF_CIVP_fnc_Town);
 
 	missionNamespace setVariable ["SAEF_CIVP_TownAreas", _areas, true];
+};
+
+/*
+	------------------
+	-- DAMAGEHOUSES --
+	------------------
+
+	Server. Damages or destroys the building nearest to each Civilian Damage module (within 15 m), without
+	effects. Damaged: every window and about half the wall sections (hit points with "glass" or "hitzone"
+	in their name) are broken. Destroyed: the building becomes its ruin. Returns the number of buildings.
+*/
+if (toUpper _type == "DAMAGEHOUSES") exitWith
+{
+	_params params [["_modules", [], [[]]]];
+
+	private _count = 0;
+	{
+		private _state = _x getVariable ["State", 1];
+		private _building = (nearestObjects [getPosATL _x, ["House", "Building"], 15]) param [0, objNull];
+
+		if (!isNull _building) then
+		{
+			if (_state == 2) then
+			{
+				_building setDamage [1, false];
+			}
+			else
+			{
+				(getPosATL _building) params ["_bx", "_by"];
+				private _seed = ((floor _bx) * 3 + (floor _by) * 7) mod 65537;
+				{
+					private _name = toLower _x;
+					private _wall = "hitzone" in _name;
+					if (_wall) then
+					{
+						(["Random", [_seed]] call SAEF_CIVP_fnc_Resident) params ["_roll", "_next"];
+						_seed = _next;
+						_wall = _roll < 0.5;
+					};
+
+					if ("glass" in _name || { _wall }) then { _building setHitPointDamage [_x, 1, false] };
+				} forEach ((getAllHitPointsDamage _building) param [0, []]);
+			};
+			_count = _count + 1;
+		};
+	} forEach _modules;
+
+	if (_count > 0) then
+	{
+		[_scriptTag, 3, ["[DAMAGEHOUSES] %1 houses damaged or destroyed", _count]] call RS_fnc_LoggingHelper;
+	};
+	_count
 };
 
 /*

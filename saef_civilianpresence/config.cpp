@@ -11,7 +11,8 @@ class CfgPatches
 			"SAEF_ModuleCivilianHome",
 			"SAEF_ModuleCivilianWorkplace",
 			"SAEF_ModuleCivilianLeisure",
-			"SAEF_ModuleCivilianPowerStation"
+			"SAEF_ModuleCivilianPowerStation",
+			"SAEF_ModuleCivilianDamage"
 		};
 		weapons[]={};
 		author="Rabid Squirrel";
@@ -338,12 +339,37 @@ class CfgVehicles
 				defaultValue = "false";
 			};
 
+			class HomesPerTown: Edit
+			{
+				property = "SAEF_ModuleCivilianSetup_HomesPerTown";
+				displayName = "Homes per Town";
+				tooltip = "At most this many homes per town, spread evenly over it. 0 makes every house a home";
+				typeName = "NUMBER";
+				defaultValue = "20";
+			};
+
+			class OtherHouses: Combo
+			{
+				property = "SAEF_ModuleCivilianSetup_OtherHouses";
+				displayName = "Other Houses";
+				tooltip = "What happens to the houses beyond the town's homes: they get a Civilian Damage module";
+				typeName = "NUMBER";
+				defaultValue = "0";
+				class Values
+				{
+					class Intact	{ name = "Leave intact";						value = 0; };
+					class Damaged	{ name = "Damaged";								value = 1; };
+					class Mixed		{ name = "Damaged, one in three destroyed";		value = 2; };
+					class Destroyed	{ name = "Destroyed";							value = 3; };
+				};
+			};
+
 			class ModuleDescription: ModuleDescription{};
 		};
 
 		class ModuleDescription: ModuleDescription
 		{
-			description = "Eden tool. Tools > Generate SAEF civilian setup places towns, homes, workplaces, leisure places and power stations within its radius. Towns that already have a layer are left alone";
+			description = "Eden tool. Tools > Generate SAEF civilian setup places towns, homes, workplaces, leisure places and power stations within its radius, with at most Homes per Town homes spread evenly over each town; the other houses can be damaged or destroyed. Towns that already have a layer are left alone";
 			sync[] = {};
 		};
 	};
@@ -557,6 +583,36 @@ class CfgVehicles
 		{
 			description = "A power station: the building nearest to the module. Towns synced to it lose power when it is destroyed";
 			sync[] = {"SAEF_ModuleCivilianTown"};
+		};
+	};
+
+	class SAEF_ModuleCivilianDamage: SAEF_ModuleCivilianBase
+	{
+		scope = 2;
+		displayName = "Civilian Damage";
+
+		class Attributes: AttributesBase
+		{
+			class State: Combo
+			{
+				property = "SAEF_ModuleCivilianDamage_State";
+				displayName = "State";
+				typeName = "NUMBER";
+				defaultValue = "1";
+				class Values
+				{
+					class Damaged	{ name = "Damaged";		value = 1; };
+					class Destroyed	{ name = "Destroyed";	value = 2; };
+				};
+			};
+
+			class ModuleDescription: ModuleDescription{};
+		};
+
+		class ModuleDescription: ModuleDescription
+		{
+			description = "The building nearest to the module starts the mission damaged (windows and some walls) or destroyed (a ruin). Works with a Civilian Presence module in the mission";
+			sync[] = {};
 		};
 	};
 };

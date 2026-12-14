@@ -47,7 +47,8 @@ private _tickSeconds = 5;
 private _moduleClasses =
 [
 	"SAEF_ModuleCivilianSetup", "SAEF_ModuleCivilianTown", "SAEF_ModuleCivilianHome",
-	"SAEF_ModuleCivilianWorkplace", "SAEF_ModuleCivilianLeisure", "SAEF_ModuleCivilianPowerStation"
+	"SAEF_ModuleCivilianWorkplace", "SAEF_ModuleCivilianLeisure", "SAEF_ModuleCivilianPowerStation",
+	"SAEF_ModuleCivilianDamage"
 ];
 
 /*
@@ -166,6 +167,9 @@ if (toUpper _type == "DELETEMODULES") exitWith
 if (toUpper _type == "INIT") exitWith
 {
 	if (!isServer) exitWith {};
+
+	// Before players look around: damaged and destroyed houses from the setup
+	["DamageHouses", [entities [["SAEF_ModuleCivilianDamage"], [], false, false]]] call SAEF_CIVP_fnc_Town;
 
 	waitUntil { sleep 1; time > 10 };
 

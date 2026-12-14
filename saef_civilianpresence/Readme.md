@@ -6,10 +6,15 @@ Presence** module and a generated setup.
 ## Setting up a mission
 1. Place a **Civilian Presence** module (module category *SAEF*) and set its attributes (below).
 2. Place a **Civilian Setup** module. *Radius* 0 covers the whole map; *Only Towns in the AO* keeps the towns
-   inside the hex territory AO markers (`mkr_ao_`).
+   inside the hex territory AO markers (`mkr_ao_`). *Homes per Town* (20; 0 for every house) keeps that many
+   homes, spread evenly over each town. *Other Houses* decides what happens to the rest: left intact, damaged
+   (windows and some walls broken), damaged with one in three destroyed, or all destroyed. Fewer homes also
+   means fewer furnished buildings, and the damaged ones read as the places the fighting happened.
 3. **Tools > Generate SAEF civilian setup.** Eden fills a *Civilian Presence* layer with one sub-layer per town:
    a **Civilian Town** module sized to its buildings, a **Civilian Home**, **Workplace** or **Leisure Place**
-   module on each building, and **Civilian Power Station** modules in a *Power* layer, synced to the towns they feed.
+   module on each building, **Civilian Damage** modules in a *Damaged Houses* sub-layer, and **Civilian Power
+   Station** modules in a *Power* layer, synced to the towns they feed. The server damages or destroys the
+   Damage modules' buildings as the mission starts (no effects).
 4. Edit by hand: move or delete modules, rename towns, change residents, workers or opening hours, sync a
    town to another station. Generating again only adds towns that have no Town module yet. **Clear** removes
    the whole layer. One Ctrl+Z undoes either.
