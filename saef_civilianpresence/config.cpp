@@ -89,12 +89,15 @@ class CfgSAEFCivilianPresence
 
 			class Roles
 			{
+				// Homes, workplaces and leisure places need building positions, unless they match outdoor[]
 				ignore[] = {"mil_", "cargo_", "bunker", "barracks", "military", "ruin", "_d_", "land_d_", "wreck", "lighthouse", "tower"};
-				garage[] = {"garage"};
+				garage[] = {"garage", "metal_shed"};
 				power[] = {"transformer", "powerstation", "power_station", "powerplant", "spp_", "dp_main"};
-				leisure[] = {"church", "chapel", "mosque", "pub", "cafe", "bar_", "kiosk", "hotel", "stadium", "gh_"};
-				workplace[] = {"shop", "store", "office", "carservice", "fuelstation", "factory", "warehouse", "shed_ind", "ind_", "hangar", "school", "hospital", "medevac", "research", "market", "barn", "workshop"};
+				leisure[] = {"church", "chapel", "mosque", "pub", "cafe", "bar_", "kiosk", "hotel", "stadium", "gh_", "slidecastle", "playground"};
+				workplace[] = {"shop", "store", "office", "carservice", "fuelstation", "fs_feed", "factory", "warehouse", "shed_ind", "ind_", "hangar", "school", "hospital", "medevac", "research", "market", "barn", "workshop"};
 				home[] = {"house", "dum", "slum", "stone", "villa", "apartment", "flat", "home"};
+				// Kiosks, fuel pumps, small factories and playgrounds work without going inside
+				outdoor[] = {"kiosk", "fs_feed", "smallfactory", "slidecastle", "playground"};
 			};
 		};
 	};

@@ -91,7 +91,7 @@ if (toUpper _type == "GETTERRAIN") exitWith
 		private _entry = ["GetEntry", [[["Terrains", _world, "Roles"], ["Terrains", "Default", "Roles"]], _x]]
 			call SAEF_CIVP_fnc_Config;
 		_roles set [_x, (getArray _entry) apply { toLower _x }];
-	} forEach ["ignore", "garage", "power", "leisure", "workplace", "home"];
+	} forEach ["ignore", "garage", "power", "leisure", "workplace", "home", "outdoor"];
 
 	createHashMapFromArray
 	[
@@ -158,7 +158,9 @@ if (toUpper _type == "CLASSIFYBUILDING") exitWith
 	if ("ignore" call _matches) exitWith { "" };
 
 	private _role = ["garage", "power", "leisure", "workplace", "home"] select { _x call _matches } param [0, ""];
-	if ((_role in ["leisure", "workplace", "home"]) && { (_building buildingPos -1) isEqualTo [] }) exitWith { "" };
+	// People go inside homes, and inside workplaces and leisure places unless they are outdoor ones
+	private _needsInside = _role == "home" || { (_role in ["leisure", "workplace"]) && { !("outdoor" call _matches) } };
+	if (_needsInside && { (_building buildingPos -1) isEqualTo [] }) exitWith { "" };
 
 	_role
 };

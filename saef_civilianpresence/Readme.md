@@ -20,8 +20,10 @@ Presence** module and a generated setup.
 
 Towns come from the framework's terrain config (`FMW\Civilians\Terrains.hpp`, generated with `saef civilians`
 and reviewed by hand), or from the map's city and village locations when a terrain has none. Building roles
-come from class-name keywords (`CfgSAEFCivilianPresence >> Terrains >> Default >> Roles`); **Tools > Survey SAEF
-civilian buildings** lists every building class in range with the role it gets, on the clipboard.
+come from class-name keywords (`CfgSAEFCivilianPresence >> Terrains >> Default >> Roles`). Homes, workplaces and
+leisure places must be enterable, except the ones `outdoor[]` names (kiosks, fuel pumps, small factories,
+playgrounds). **Tools > Survey SAEF civilian buildings** lists every building class in range with the role it
+gets, on the clipboard.
 
 ## Civilian Presence module
 | Attribute | Default | Meaning |
