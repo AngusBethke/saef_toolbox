@@ -48,7 +48,7 @@ private _moduleClasses =
 [
 	"SAEF_ModuleCivilianSetup", "SAEF_ModuleCivilianTown", "SAEF_ModuleCivilianHome",
 	"SAEF_ModuleCivilianWorkplace", "SAEF_ModuleCivilianLeisure", "SAEF_ModuleCivilianPowerStation",
-	"SAEF_ModuleCivilianDamage"
+	"SAEF_ModuleCivilianDamage", "SAEF_ModuleCivilianExclusion"
 ];
 
 /*

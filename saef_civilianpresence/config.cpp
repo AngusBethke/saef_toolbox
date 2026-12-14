@@ -12,7 +12,8 @@ class CfgPatches
 			"SAEF_ModuleCivilianWorkplace",
 			"SAEF_ModuleCivilianLeisure",
 			"SAEF_ModuleCivilianPowerStation",
-			"SAEF_ModuleCivilianDamage"
+			"SAEF_ModuleCivilianDamage",
+			"SAEF_ModuleCivilianExclusion"
 		};
 		weapons[]={};
 		author="Rabid Squirrel";
@@ -583,6 +584,31 @@ class CfgVehicles
 		{
 			description = "A power station: the building nearest to the module. Towns synced to it lose power when it is destroyed";
 			sync[] = {"SAEF_ModuleCivilianTown"};
+		};
+	};
+
+	class SAEF_ModuleCivilianExclusion: SAEF_ModuleCivilianBase
+	{
+		scope = 2;
+		displayName = "Civilian Exclusion";
+		canSetArea = 1;
+		canSetAreaShape = 1;
+
+		class AttributeValues
+		{
+			size3[] = {15, 15, -1};
+			isRectangle = 1;
+		};
+
+		class Attributes: AttributesBase
+		{
+			class ModuleDescription: ModuleDescription{};
+		};
+
+		class ModuleDescription: ModuleDescription
+		{
+			description = "Eden tool. Buildings in this area are left alone when generating the civilian setup: no homes, workplaces, leisure places, garages, damage or interiors (e.g. houses soldiers have taken over)";
+			sync[] = {};
 		};
 	};
 

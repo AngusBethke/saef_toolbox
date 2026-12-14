@@ -3,7 +3,7 @@
 	@class Setup
 	@method SAEF_CIVP_fnc_Setup
 	@file fn_Setup.sqf
-	@summary Eden: generates the civilian setup modules (Generate, Furnish, Clear, Survey, Towns, AssignBuildings, IsExcluded, Spread, PlaceTown, PlacePower)
+	@summary Eden: generates the civilian setup modules (Generate, Furnish, Clear, Survey, Towns, AssignBuildings, IsExcluded, ExclusionAreas, Spread, PlaceTown, PlacePower)
 
 	@param string _type The method
 	@param ?array _params The method's parameters
@@ -116,16 +116,35 @@ if (toUpper _type == "TOWNS") exitWith
 	-- ISEXCLUDED --
 	-----------------
 
-	True when the building lies in a civ_exclude marker: inside its area, or within 15 m of an icon. Those
-	buildings are left alone (no modules, no damage, no interiors), e.g. houses soldiers have taken over.
+	True when the building lies in the area of a Civilian Exclusion module (areas as ExclusionAreas gives
+	them). Those buildings are left alone (no modules, no damage, no interiors), e.g. houses soldiers have
+	taken over.
 */
 if (toUpper _type == "ISEXCLUDED") exitWith
 {
-	_params [["_building", objNull, [objNull]], ["_markers", [], [[]]]];
+	_params [["_building", objNull, [objNull]], ["_areas", [], [[]]]];
 
-	(_markers findIf {
-		[_building inArea _x, (_building distance2D (getMarkerPos _x)) <= 15] select ((markerShape _x) == "ICON")
-	}) >= 0
+	(_areas findIf { _building inArea _x }) >= 0
+};
+
+/*
+	--------------------
+	-- EXCLUSIONAREAS --
+	--------------------
+
+	Eden. Returns every Civilian Exclusion module's area as [centre, a, b, angle, isRectangle].
+*/
+if (toUpper _type == "EXCLUSIONAREAS") exitWith
+{
+	((all3DENEntities select 3) select { (typeOf _x) == "SAEF_ModuleCivilianExclusion" }) apply {
+		((_x get3DENAttribute "size3") param [0, [15, 15, -1]]) params ["_a", "_b"];
+		[
+			(_x get3DENAttribute "position") param [0, [0, 0, 0]],
+			_a, _b,
+			((_x get3DENAttribute "rotation") param [0, [0, 0, 0]]) select 2,
+			(_x get3DENAttribute "isRectangle") param [0, false]
+		]
+	}
 };
 
 /*
@@ -133,8 +152,8 @@ if (toUpper _type == "ISEXCLUDED") exitWith
 	-- ASSIGNBUILDINGS --
 	---------------------
 
-	Gives every building near the towns to its nearest town and sorts it by role. Buildings in a civ_exclude
-	marker are skipped (IsExcluded). Returns, per town in the same order, a HashMap of role to buildings
+	Gives every building near the towns to its nearest town and sorts it by role. Buildings in a Civilian Exclusion
+	module's area are skipped (IsExcluded). Returns, per town in the same order, a HashMap of role to buildings
 	plus "radius": the distance that covers the town's homes, workplaces and leisure places.
 */
 if (toUpper _type == "ASSIGNBUILDINGS") exitWith
@@ -142,7 +161,7 @@ if (toUpper _type == "ASSIGNBUILDINGS") exitWith
 	_params params ["_towns", "_terrain"];
 
 	private _roles = _terrain get "roles";
-	private _excludeMarkers = (all3DENEntities select 5) select { ((toLower _x) find "civ_exclude") == 0 };
+	private _exclusions = ["ExclusionAreas"] call SAEF_CIVP_fnc_Setup;
 	// Keyed by world position: objects can't be HashMap keys. Value: [building, town index, distance]
 	private _nearestTown = createHashMap;
 
@@ -164,7 +183,7 @@ if (toUpper _type == "ASSIGNBUILDINGS") exitWith
 	{
 		_y params ["_building", "_townIndex", "_distance"];
 		private _role = ["ClassifyBuilding", [_building, _roles]] call SAEF_CIVP_fnc_Config;
-		if (_role != "" && { ["IsExcluded", [_building, _excludeMarkers]] call SAEF_CIVP_fnc_Setup }) then { _role = "" };
+		if (_role != "" && { ["IsExcluded", [_building, _exclusions]] call SAEF_CIVP_fnc_Setup }) then { _role = "" };
 
 		if (_role in ["home", "workplace", "leisure", "garage"]) then
 		{
