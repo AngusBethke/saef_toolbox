@@ -3,7 +3,7 @@
 	@class Setup
 	@method SAEF_CIVP_fnc_Setup
 	@file fn_Setup.sqf
-	@summary Eden: generates the civilian setup modules (Generate, Furnish, Clear, Survey, Towns, AssignBuildings, Spread, PlaceTown, PlacePower)
+	@summary Eden: generates the civilian setup modules (Generate, Furnish, Clear, Survey, Towns, AssignBuildings, IsExcluded, Spread, PlaceTown, PlacePower)
 
 	@param string _type The method
 	@param ?array _params The method's parameters
@@ -112,19 +112,37 @@ if (toUpper _type == "TOWNS") exitWith
 };
 
 /*
+	-----------------
+	-- ISEXCLUDED --
+	-----------------
+
+	True when the building lies in a civ_exclude marker: inside its area, or within 15 m of an icon. Those
+	buildings are left alone (no modules, no damage, no interiors), e.g. houses soldiers have taken over.
+*/
+if (toUpper _type == "ISEXCLUDED") exitWith
+{
+	_params [["_building", objNull, [objNull]], ["_markers", [], [[]]]];
+
+	(_markers findIf {
+		[_building inArea _x, (_building distance2D (getMarkerPos _x)) <= 15] select ((markerShape _x) == "ICON")
+	}) >= 0
+};
+
+/*
 	---------------------
 	-- ASSIGNBUILDINGS --
 	---------------------
 
-	Gives every building near the towns to its nearest town and sorts it by role. Returns, per town in the
-	same order, a HashMap of role to buildings plus "radius": the distance that covers the town's homes,
-	workplaces and leisure places.
+	Gives every building near the towns to its nearest town and sorts it by role. Buildings in a civ_exclude
+	marker are skipped (IsExcluded). Returns, per town in the same order, a HashMap of role to buildings
+	plus "radius": the distance that covers the town's homes, workplaces and leisure places.
 */
 if (toUpper _type == "ASSIGNBUILDINGS") exitWith
 {
 	_params params ["_towns", "_terrain"];
 
 	private _roles = _terrain get "roles";
+	private _excludeMarkers = (all3DENEntities select 5) select { ((toLower _x) find "civ_exclude") == 0 };
 	// Keyed by world position: objects can't be HashMap keys. Value: [building, town index, distance]
 	private _nearestTown = createHashMap;
 
@@ -146,6 +164,7 @@ if (toUpper _type == "ASSIGNBUILDINGS") exitWith
 	{
 		_y params ["_building", "_townIndex", "_distance"];
 		private _role = ["ClassifyBuilding", [_building, _roles]] call SAEF_CIVP_fnc_Config;
+		if (_role != "" && { ["IsExcluded", [_building, _excludeMarkers]] call SAEF_CIVP_fnc_Setup }) then { _role = "" };
 
 		if (_role in ["home", "workplace", "leisure", "garage"]) then
 		{

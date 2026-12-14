@@ -10,6 +10,9 @@ Presence** module and a generated setup.
    homes, spread evenly over each town. *Other Houses* decides what happens to the rest: left intact, damaged
    (windows and some walls broken), damaged with one in three destroyed, or all destroyed. Fewer homes also
    means fewer furnished buildings, and the damaged ones read as the places the fighting happened.
+   To leave houses alone (say, a block soldiers have taken over), put a marker named `civ_exclude...` over
+   them before generating: an area marker covers what is inside it, an icon the buildings within 15 m.
+   Excluded houses get no modules, no damage and no interiors.
 3. **Tools > Generate SAEF civilian setup.** Eden fills a *Civilian Presence* layer with one sub-layer per town:
    a **Civilian Town** module sized to its buildings, a **Civilian Home**, **Workplace** or **Leisure Place**
    module on each building, **Civilian Damage** modules in a *Damaged Houses* sub-layer, and **Civilian Power
