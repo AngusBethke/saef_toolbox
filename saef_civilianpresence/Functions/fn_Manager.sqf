@@ -3,7 +3,7 @@
 	@class Manager
 	@method SAEF_CIVP_fnc_Manager
 	@file fn_Manager.sqf
-	@summary Runs civilian presence: Init, Register, Start, Loop, Tick, Failover, settings
+	@summary Runs civilian presence: Init, Register, Start, Loop, Tick, Failover, AddToZeus, settings
 
 	@param string _type The method
 	@param ?array _params The method's parameters
@@ -38,6 +38,7 @@
 		["Init"] spawn SAEF_CIVP_fnc_Manager;			// server, started by the Civilian Presence module
 		["Stop"] call SAEF_CIVP_fnc_Manager;			// owner, stops the loop and removes every agent
 		["GetSetting", ["debug", false]] call SAEF_CIVP_fnc_Manager;
+		["AddToZeus", [[_agent]]] call SAEF_CIVP_fnc_Manager;	// owner or server
 */
 
 params ["_type", ["_params", []]];
@@ -89,6 +90,27 @@ if (toUpper _type == "GETSETTING") exitWith
 	_params params [["_name", "", [""]], ["_default", nil]];
 
 	(["GetSettings"] call SAEF_CIVP_fnc_Manager) getOrDefault [_name, _default]
+};
+
+/*
+	---------------
+	-- ADDTOZEUS --
+	---------------
+
+	Lets every Zeus edit the objects, when the master module's Add to Zeus is on. Curators are changed on
+	the server, so the owner sends the objects there.
+*/
+if (toUpper _type == "ADDTOZEUS") exitWith
+{
+	_params params [["_objects", [], [[]]]];
+
+	if !(["GetSetting", ["addToZeus", true]] call SAEF_CIVP_fnc_Manager) exitWith {};
+	if (!isServer) exitWith { ["AddToZeus", [_objects]] remoteExecCall ["SAEF_CIVP_fnc_Manager", 2] };
+
+	_objects = _objects select { !isNull _x };
+	if (_objects isEqualTo []) exitWith {};
+
+	{ _x addCuratorEditableObjects [_objects, false] } forEach allCurators;
 };
 
 /*

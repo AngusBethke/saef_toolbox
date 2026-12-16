@@ -44,6 +44,7 @@ gets, on the clipboard.
 | Spawn Range | 600 | Residents exist as agents only within this distance of a player; evacuees who leave it are gone for good |
 | Max Agents | 48 | Most civilian agents at once |
 | Execution Locality | any | Headless client to run on; the server takes over if it leaves |
+| Add to Zeus | on | Civilians, drivers and household cars are editable by every Zeus as they spawn |
 | Debug | off | Town markers coloured by threat, and a status line in the RPT every minute |
 
 ## How it behaves
@@ -59,7 +60,9 @@ gets, on the clipboard.
   leaves for the nearest calmer town (on foot, or in the household car); at 4 everyone hides in the nearest
   building. Shots within 70 m send a civilian running for cover whatever the level, and that resident stays
   indoors for the next five minutes.
-- **Cars.** A home with a garage (its Garage box) has a car parked by the garage while players are near.
+- **Cars.** A home with a garage (its Garage box) has a car parked by the garage while players are near:
+  at the roadside nearest the garage, or open ground beside it, wherever a car's footprint is clear. It
+  can't be damaged for its first 5 seconds.
   When the town evacuates, the household drives off in it.
 - **Roadblocks and checkpoints.** Roadblocks can't be passed: drivers take a detour through a point 300, 600
   or 1000 m to either side, try the next nearest town if there is none, and otherwise stop at the roadblock.

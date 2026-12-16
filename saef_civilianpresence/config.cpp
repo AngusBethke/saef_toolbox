@@ -321,6 +321,14 @@ class CfgVehicles
 				};
 			};
 
+			class AddToZeus: Checkbox
+			{
+				property = "SAEF_ModuleCivilianPresence_AddToZeus";
+				displayName = "Add to Zeus";
+				tooltip = "Civilians, their drivers and household cars can be edited by every Zeus as soon as they spawn";
+				defaultValue = "true";
+			};
+
 			class Debug: Checkbox
 			{
 				property = "SAEF_ModuleCivilianPresence_Debug";

@@ -51,6 +51,7 @@ private _settings = createHashMapFromArray
 	["spawnRange", _logic getVariable ["SpawnRange", 600]],
 	["maxAgents", _logic getVariable ["MaxAgents", 48]],
 	["locality", _logic getVariable ["ExecutionLocality", "<any>"]],
+	["addToZeus", _logic getVariable ["AddToZeus", true]],
 	["debug", _logic getVariable ["Debug", false]]
 ];
 

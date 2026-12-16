@@ -41,6 +41,7 @@
 
 	How to Call:
 		["Update", [_activeTownIds]] call SAEF_CIVP_fnc_Vehicle;		// every tick
+		["IsClear", [_positionATL, _direction]] call SAEF_CIVP_fnc_Vehicle;	// room for a car
 		["AddRoadblock", [_id, _positionASL, _radius]] call SAEF_CIVP_fnc_Vehicle;		// owner; route around
 		["AddCheckpoint", [_id, _positionASL, _radius]] call SAEF_CIVP_fnc_Vehicle;	// owner; stop and pass
 		["RemoveRoadblock", [_id]] call SAEF_CIVP_fnc_Vehicle;
@@ -149,7 +150,9 @@ if (toUpper _type == "CROSSING") exitWith
 	-------------
 
 	Returns [ATL position, direction] for the home's car by its garage, or [] when there is no garage or
-	no room. Found once per home.
+	no room. Tries the roadside of the roads near the garage first (nearest first, along the road), then
+	open ground next to it; every spot is checked for room (IsClear) and spots other homes took are
+	skipped. Found once per home.
 */
 if (toUpper _type == "PARKING") exitWith
 {
@@ -171,12 +174,135 @@ if (toUpper _type == "PARKING") exitWith
 	if (_garages isNotEqualTo []) then
 	{
 		private _garage = _garages select 0;
-		private _position = (getPosATL _garage) findEmptyPosition [0, 15, _carClass];
-		if (_position isNotEqualTo []) then { _parking = [_position, getDir _garage] };
+		private _garagePosition = getPosATL _garage;
+		private _candidates = [];		// [distance to the garage, ATL position, direction]
+
+		// The roadside, on the right of the direction the car faces
+		{
+			(getRoadInfo _x) params ["", "_width", "_isPedestrian", "", "", "", "_begin", "_end", "_isBridge"];
+			private _along = _end vectorDiff _begin;
+			_along set [2, 0];
+			private _length = vectorMagnitude _along;
+
+			if (!_isPedestrian && { !_isBridge } && { _length > 1 }) then
+			{
+				_along = vectorNormalized _along;
+				private _right = [_along select 1, -(_along select 0), 0];
+				private _direction = (_along select 0) atan2 (_along select 1);
+				private _offset = ((_width / 2) - 1.3) max 1;
+
+				{
+					private _point = _begin vectorAdd (_along vectorMultiply (_length * _x));
+					{
+						_x params ["_sign", "_facing"];
+						private _position = _point vectorAdd (_right vectorMultiply (_offset * _sign));
+						_position set [2, 0];
+						_candidates pushBack [_position distance2D _garagePosition, _position, _facing];
+					} forEach [[1, _direction], [-1, _direction + 180]];
+				} forEach [0.1, 0.3, 0.5, 0.7, 0.9];
+			};
+		} forEach (_garagePosition nearRoads 60);
+
+		// Open ground by the garage
+		private _empty = _garagePosition findEmptyPosition [4, 20, _carClass];
+		if (_empty isNotEqualTo []) then
+		{
+			_candidates pushBack [_empty distance2D _garagePosition, [_empty select 0, _empty select 1, 0], getDir _garage];
+		};
+
+		_candidates = _candidates select { (_x select 0) <= 50 };
+		_candidates sort true;
+
+		private _taken = missionNamespace getVariable ["SAEF_CIVP_ParkingTaken", []];
+		private _index = _candidates findIf {
+			private _position = _x select 1;
+			(_taken findIf { (_x distance2D _position) < 7 }) < 0
+				&& { ["IsClear", [_position, _x select 2]] call SAEF_CIVP_fnc_Vehicle }
+		};
+
+		if (_index >= 0) then
+		{
+			(_candidates select _index) params ["", "_position", "_direction"];
+			_parking = [_position, _direction];
+			_taken pushBack _position;
+			missionNamespace setVariable ["SAEF_CIVP_ParkingTaken", _taken];
+		};
 	};
 
 	_home set ["parking", _parking];
 	_parking
+};
+
+/*
+	-------------
+	-- ISCLEAR --
+	-------------
+
+	Returns true when a car fits at the ATL position facing the direction: fairly level ground, nothing
+	solid across its footprint (walls, buildings, fences; lines at bumper and roof height) and no vehicle,
+	object, tree, bush or rock within a few metres.
+*/
+if (toUpper _type == "ISCLEAR") exitWith
+{
+	_params params [["_position", [0, 0, 0], [[]]], ["_direction", 0, [0]]];
+
+	if (((surfaceNormal _position) select 2) < 0.95) exitWith { false };
+	if (surfaceIsWater _position) exitWith { false };
+
+	private _forward = [sin _direction, cos _direction, 0];
+	private _right = [cos _direction, -(sin _direction), 0];
+	private _corners = [[1, 1], [1, -1], [-1, -1], [-1, 1]] apply {
+		(_position vectorAdd (_forward vectorMultiply (2.7 * (_x select 0)))) vectorAdd (_right vectorMultiply (1.2 * (_x select 1)))
+	};
+
+	private _blocked = false;
+	{
+		private _height = _x;
+		private _points = _corners apply { AGLToASL [_x select 0, _x select 1, _height] };
+		{
+			_x params ["_from", "_to"];
+			if ((lineIntersectsSurfaces [_points select _from, _points select _to, objNull, objNull, true, 1, "GEOM", "FIRE"]) isNotEqualTo []) exitWith
+			{
+				_blocked = true;
+			};
+		} forEach [[0, 1], [1, 2], [2, 3], [3, 0], [0, 2], [1, 3]];
+		if (_blocked) exitWith {};
+	} forEach [0.4, 1.3];
+
+	!_blocked
+		&& { (nearestObjects [_position, ["Car", "Tank", "Air", "Ship", "StaticWeapon", "Thing"], 4]) isEqualTo [] }
+		&& { (nearestTerrainObjects [_position, ["TREE", "SMALL TREE", "BUSH", "ROCK", "ROCKS", "WALL", "FENCE", "HIDE"], 3.5, false, true]) isEqualTo [] }
+};
+
+/*
+	-----------------
+	-- SPAWNPARKED --
+	-----------------
+
+	Owner. Creates the household car on its parking spot (Parking) and returns it. It can't be damaged for
+	its first few seconds, so a bad landing can't blow it up.
+*/
+if (toUpper _type == "SPAWNPARKED") exitWith
+{
+	_params params [["_carClass", "", [""]], ["_parking", [], [[]]]];
+	_parking params ["_position", "_direction"];
+
+	private _car = createVehicle [_carClass, _position, [], 0, "CAN_COLLIDE"];
+	_car allowDamage false;
+	_car setDir _direction;
+	_car setPosATL _position;
+	_car setVectorUp (surfaceNormal _position);
+	_car setVariable ["SAEF_CIVP_HouseholdCar", true, true];
+
+	[_car] spawn
+	{
+		params ["_car"];
+		sleep 5;
+		if (!isNull _car) then { _car allowDamage true };
+	};
+
+	["AddToZeus", [[_car]]] call SAEF_CIVP_fnc_Manager;
+	_car
 };
 
 /*
@@ -253,10 +379,8 @@ if (toUpper _type == "UPDATE") exitWith
 				{
 					if (_active && { isNull _car } && { _parking isNotEqualTo [] } && { _created < 4 }) then
 					{
-						_car = createVehicle [_carClass, _parking select 0, [], 0, "NONE"];
-						_car setDir (_parking select 1);
+						_car = ["SpawnParked", [_carClass, _parking]] call SAEF_CIVP_fnc_Vehicle;
 						_car setFuel (0.3 + random 0.7);
-						_car setVariable ["SAEF_CIVP_HouseholdCar", true, true];
 						_home set ["car", _car];
 						_created = _created + 1;
 					};
@@ -339,6 +463,8 @@ if (toUpper _type == "STARTDRIVING") exitWith
 		(missionNamespace getVariable ["SAEF_CIVP_Drivers", createHashMap]) deleteAt _residentId;
 		["Lose", [_residentId, "dead"]] call SAEF_CIVP_fnc_Resident;
 	}];
+
+	["AddToZeus", [[_driver]]] call SAEF_CIVP_fnc_Manager;
 
 	_resident set ["state", "driving"];
 	_home set ["carState", "driving"];

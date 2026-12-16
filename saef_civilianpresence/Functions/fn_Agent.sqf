@@ -162,6 +162,7 @@ if (toUpper _type == "MATERIALISE") exitWith
 	}];
 
 	(["GetAll"] call SAEF_CIVP_fnc_Agent) set [_id, _agent];
+	["AddToZeus", [[_agent]]] call SAEF_CIVP_fnc_Manager;
 	_agent
 };
 
