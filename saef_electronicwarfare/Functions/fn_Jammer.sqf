@@ -200,7 +200,7 @@ if (toUpper _type == "CLIENTINIT") exitWith
 				playSound (selectRandom ["SAEF_EW_Static_01", "SAEF_EW_Static_02", "SAEF_EW_Static_03"]);
 				["Signal jammed"] call CBA_fnc_notify;
 			};
-		}, missionNamespace] call TFAR_fnc_addEventHandler;
+		}] call TFAR_fnc_addEventHandler;
 	};
 };
 

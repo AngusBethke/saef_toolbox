@@ -115,7 +115,7 @@ if (toUpper _type == "CLIENTINIT") exitWith
 		{
 			["Transmission", [getPosASL player, time - _start, side group player]] remoteExecCall ["SAEF_EW_fnc_Signature", 2];
 		};
-	}, missionNamespace] call TFAR_fnc_addEventHandler;
+	}] call TFAR_fnc_addEventHandler;
 };
 
 /*
