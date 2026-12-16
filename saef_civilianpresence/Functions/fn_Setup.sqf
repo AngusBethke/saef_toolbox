@@ -122,7 +122,7 @@ if (toUpper _type == "TOWNS") exitWith
 */
 if (toUpper _type == "ISEXCLUDED") exitWith
 {
-	_params [["_building", objNull, [objNull]], ["_areas", [], [[]]]];
+	_params params [["_building", objNull, [objNull]], ["_areas", [], [[]]]];
 
 	(_areas findIf { _building inArea _x }) >= 0
 };
@@ -207,7 +207,7 @@ if (toUpper _type == "ASSIGNBUILDINGS") exitWith
 */
 if (toUpper _type == "SPREAD") exitWith
 {
-	_params [["_positions", [], [[]]], ["_count", 0, [0]], ["_centre", [0, 0], [[]]]];
+	_params params [["_positions", [], [[]]], ["_count", 0, [0]], ["_centre", [0, 0], [[]]]];
 
 	if (_positions isEqualTo [] || { _count <= 0 }) exitWith { [] };
 
@@ -246,7 +246,7 @@ if (toUpper _type == "SPREAD") exitWith
 */
 if (toUpper _type == "PLACETOWN") exitWith
 {
-	_params ["_rootLayer", "_town", "_buildings", "_terrain", ["_homesPerTown", 0, [0]], ["_otherHouses", 0, [0]]];
+	_params params ["_rootLayer", "_town", "_buildings", "_terrain", ["_homesPerTown", 0, [0]], ["_otherHouses", 0, [0]]];
 	_town params ["_name", "_position"];
 
 	private _layer = _rootLayer add3DENLayer _name;
