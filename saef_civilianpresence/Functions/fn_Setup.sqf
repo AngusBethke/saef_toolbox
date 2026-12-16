@@ -320,12 +320,13 @@ if (toUpper _type == "PLACETOWN") exitWith
 	-------------------
 
 	Eden. Finds the power objects (Config FindPower) within the search radius of the towns and groups the
-	ones within the cluster radius of each other, grid and generators apart. Returns [kind ("grid" or
+	ones within the cluster radius of each other, grid (gridClusterRadius) and generators (clusterRadius)
+	apart. Returns [kind ("grid" or
 	"generator"), centre, members, reach] each; reach is the farthest member from the centre.
 */
 if (toUpper _type == "POWERCLUSTERS") exitWith
 {
-	_params params ["_roles", "_clusterRadius", "_townModules", "_searchRadius"];
+	_params params ["_roles", "_clusterRadius", "_gridClusterRadius", "_townModules", "_searchRadius"];
 
 	private _objects = [];
 	{
@@ -341,11 +342,23 @@ if (toUpper _type == "POWERCLUSTERS") exitWith
 	{
 		private _object = _x;
 		private _kind = ["PowerKind", [_object, _roles]] call SAEF_CIVP_fnc_Config;
-		private _index = _clusters findIf {
-			(_x select 0) == _kind && { ((_x select 1) findIf { (_x distance2D _object) <= _clusterRadius }) >= 0 }
-		};
+		private _linkRadius = [_clusterRadius, _gridClusterRadius] select (_kind == "grid");
 
-		if (_index < 0) then { _clusters pushBack [_kind, [_object]] } else { ((_clusters select _index) select 1) pushBack _object };
+		// Single linkage: the object joins every cluster it is near, and those clusters become one
+		private _near = [];
+		{
+			_x params ["_clusterKind", "_members"];
+			if (_clusterKind == _kind && { (_members findIf { (_x distance2D _object) <= _linkRadius }) >= 0 }) then
+			{
+				_near pushBack _forEachIndex;
+			};
+		} forEach _clusters;
+
+		private _merged = [_object];
+		{ _merged append ((_clusters select _x) select 1) } forEach _near;
+		reverse _near;		// highest index first, so the others don't shift
+		{ _clusters deleteAt _x } forEach _near;
+		_clusters pushBack [_kind, _merged];
 	} forEach _objects;
 
 	_clusters apply {
@@ -379,7 +392,8 @@ if (toUpper _type == "PLACEPOWER") exitWith
 	if (_townModules isEqualTo []) exitWith { 0 };
 
 	private _clusterRadius = _terrain get "clusterRadius";
-	private _clusters = ["PowerClusters", [_terrain get "roles", _clusterRadius, _townModules, _terrain get "powerSearchRadius"]] call SAEF_CIVP_fnc_Setup;
+	private _clusters = ["PowerClusters", [_terrain get "roles", _clusterRadius, _terrain get "gridClusterRadius", _townModules,
+		_terrain get "powerSearchRadius"]] call SAEF_CIVP_fnc_Setup;
 	[_scriptTag, 0, ["[PLACEPOWER] %1 power clusters on the map (%2 grid), checking %3 towns",
 		count _clusters, { (_x select 0) == "grid" } count _clusters, count _townModules]] call RS_fnc_LoggingHelper;
 	private _placed = 0;

@@ -67,8 +67,9 @@ gets, on the clipboard.
   (`civ_roadblock...`, `civ_checkpoint...`; their area, or 30 m for an icon) or added from script.
 - **Power.** Power objects come from exact class lists (`Roles >> powerGrid[]`: transformers, distributors,
   substations; `powerGenerators[]`: generators). Terrain objects often have no class, so they are also
-  matched by the classes' models. Generate looks within `powerSearchRadius` (2 km) of each town. Objects within the cluster radius of each other (40 m) make
-  one **Power Station** module. Its area is what it supplies: half way to the next grid station for the grid
+  matched by the classes' models. Generate looks within `powerSearchRadius` (2 km) of each town. Objects
+  within the cluster radius of each other (`gridClusterRadius` 400 m for the grid, as a power plant's
+  transformers can be far apart; `clusterRadius` 40 m for generators) make one **Power Station** module. Its area is what it supplies: half way to the next grid station for the grid
   (which can be far), 200 m for a generator; both can be changed. Damage to any object in the cluster
   (destroyed or half damaged), or a mission turning it off, cuts the power in its area: street lamps, house
   lights, TVs and radios go off at once. Where areas overlap, any working station is enough, so a generator

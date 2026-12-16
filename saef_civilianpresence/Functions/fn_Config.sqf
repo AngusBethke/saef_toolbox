@@ -69,7 +69,7 @@ if (toUpper _type == "GETENTRY") exitWith
 	----------------
 
 	Returns this terrain's civilian settings as a HashMap: population, locationTypes, towns, maxTownRadius,
-	minTownRadius, generatorRadius, clusterRadius, powerSearchRadius, roles (a HashMap of role to lower-case class-name keywords;
+	minTownRadius, generatorRadius, clusterRadius, gridClusterRadius, powerSearchRadius, roles (a HashMap of role to lower-case class-name keywords;
 	powerGrid and powerGenerators hold exact class names).
 */
 if (toUpper _type == "GETTERRAIN") exitWith
@@ -104,6 +104,7 @@ if (toUpper _type == "GETTERRAIN") exitWith
 		["minTownRadius", ["minTownRadius", 75] call _read],
 		["generatorRadius", ["generatorRadius", 200] call _read],
 		["clusterRadius", ["clusterRadius", 40] call _read],
+		["gridClusterRadius", ["gridClusterRadius", 400] call _read],
 		["powerSearchRadius", ["powerSearchRadius", 2000] call _read],
 		["roles", _roles]
 	]

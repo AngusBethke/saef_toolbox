@@ -87,10 +87,13 @@ class CfgSAEFCivilianPresence
 			towns[] = {};
 			maxTownRadius = 600;
 			minTownRadius = 75;
-			// Power: a generator station supplies this far (grid stations reach half way to the next one), and
-			// power objects within clusterRadius of each other form one station: damage to any of them is an outage
+			// Power: a generator station supplies this far (grid stations reach half way to the next one).
+			// Power objects within the cluster radius of each other form one station, so damage to any of
+			// them is an outage: clusterRadius for generators, gridClusterRadius for the grid (a power
+			// plant's or substation's transformers can be a few hundred metres apart)
 			generatorRadius = 200;
 			clusterRadius = 40;
+			gridClusterRadius = 400;
 			// Eden: Generate looks for power objects this far around each town (every terrain object in range
 			// is checked, so larger is slower); grid stations further out don't count as the next station
 			powerSearchRadius = 2000;
