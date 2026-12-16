@@ -68,7 +68,8 @@ if (toUpper _type == "GETENTRY") exitWith
 	----------------
 
 	Returns this terrain's civilian settings as a HashMap: population, locationTypes, towns, maxTownRadius,
-	minTownRadius, powerRange, roles (a HashMap of role to class-name keywords).
+	minTownRadius, generatorRadius, clusterRadius, roles (a HashMap of role to lower-case class-name keywords;
+	powerGrid and powerGenerators hold exact class names).
 */
 if (toUpper _type == "GETTERRAIN") exitWith
 {
@@ -91,7 +92,7 @@ if (toUpper _type == "GETTERRAIN") exitWith
 		private _entry = ["GetEntry", [[["Terrains", _world, "Roles"], ["Terrains", "Default", "Roles"]], _x]]
 			call SAEF_CIVP_fnc_Config;
 		_roles set [_x, (getArray _entry) apply { toLower _x }];
-	} forEach ["ignore", "garage", "power", "leisure", "workplace", "home", "outdoor"];
+	} forEach ["ignore", "garage", "leisure", "workplace", "home", "outdoor", "powerGrid", "powerGenerators"];
 
 	createHashMapFromArray
 	[
@@ -100,7 +101,8 @@ if (toUpper _type == "GETTERRAIN") exitWith
 		["towns", ["towns", []] call _read],
 		["maxTownRadius", ["maxTownRadius", 600] call _read],
 		["minTownRadius", ["minTownRadius", 75] call _read],
-		["powerRange", ["powerRange", 3000] call _read],
+		["generatorRadius", ["generatorRadius", 200] call _read],
+		["clusterRadius", ["clusterRadius", 40] call _read],
 		["roles", _roles]
 	]
 };
@@ -142,8 +144,8 @@ if (toUpper _type == "GETPOPULATION") exitWith
 	-- CLASSIFYBUILDING --
 	----------------------
 
-	Returns the building's role from its class name: "garage", "power", "leisure", "workplace", "home", or
-	"" when it matches none or matches an ignore keyword. Homes, workplaces and leisure places must have
+	Returns the building's role from its class name: "power" (a powerGrid or powerGenerators class), "garage",
+	"leisure", "workplace", "home", or "" when it matches none or matches an ignore keyword. Homes, workplaces and leisure places must have
 	building positions, so civilians can go inside.
 */
 if (toUpper _type == "CLASSIFYBUILDING") exitWith
@@ -155,9 +157,10 @@ if (toUpper _type == "CLASSIFYBUILDING") exitWith
 	private _className = toLower (typeOf _building);
 	private _matches = { ((_roles getOrDefault [_this, []]) findIf { _x in _className }) >= 0 };
 
+	if (_className in ((_roles getOrDefault ["powerGrid", []]) + (_roles getOrDefault ["powerGenerators", []]))) exitWith { "power" };
 	if ("ignore" call _matches) exitWith { "" };
 
-	private _role = ["garage", "power", "leisure", "workplace", "home"] select { _x call _matches } param [0, ""];
+	private _role = ["garage", "leisure", "workplace", "home"] select { _x call _matches } param [0, ""];
 	// People go inside homes, and inside workplaces and leisure places unless they are outdoor ones
 	private _needsInside = _role == "home" || { (_role in ["leisure", "workplace"]) && { !("outdoor" call _matches) } };
 	if (_needsInside && { (_building buildingPos -1) isEqualTo [] }) exitWith { "" };

@@ -3,7 +3,7 @@
 	@class Power
 	@method SAEF_CIVP_fnc_Power
 	@file fn_Power.sqf
-	@summary The power grid: Check, SetPowered, IsPowered, PublishState, GetState, GetStations, SetStations
+	@summary The power grid: Register, Check, SetPowered, IsPoweredAt, IsPowered, PublishState, GetZones, GetState, GetStations, SetStations
 
 	@param string _type The method
 	@param ?array _params The method's parameters
@@ -14,18 +14,30 @@
 	fn_Power.sqf
 
 	Description:
-		Towns are synced to a Power Station module (SAEF_CIVP_PowerStations, built by the manager). A town
-		with no station always has power. A station goes down when its building is destroyed or badly
-		damaged, or when a mission says so (SetPowered); every town on it loses power at once: street
-		lamps, house lights, TVs and radios go off (SAEF_CIVP_fnc_Ambience).
+		Every Power Station module is a station with two circles:
 
-		The owner publishes every town's threat and power as SAEF_CIVP_TownState (town id to
-		[threat, powered]) for the clients' ambience, and raises the CBA event SAEF_CIVP_PowerChanged
-		[station id, powered, town ids] everywhere.
+			supply radius	its area: everything inside has power while the station works. The Eden generator
+							sets it half way to the next grid station for grid stations (transformers,
+							substations) and to the terrain's generatorRadius (200 m) for generators
+			cluster radius	the power objects (Roles powerGrid and powerGenerators classes) within it belong
+							to the station: damage to any of them (destroyed, or half damaged) is an outage
+
+		Where supply areas overlap, any working station gives power, so a generator keeps its surroundings
+		lit when the grid around it is down. A place no station covers always has power. A mission can also
+		turn a station off or on (SetPowered). Without power: no street lamps, house lights, TVs or radios
+		(SAEF_CIVP_fnc_Ambience).
+
+		The owner publishes the supply areas as SAEF_CIVP_PowerZones ([position ASL, radius, powered] each)
+		and every town's threat and power at its centre as SAEF_CIVP_TownState (town id to [threat, powered]),
+		and raises the CBA event SAEF_CIVP_PowerChanged [station id, powered, town ids] everywhere.
+
+		Station ids are the module's variable name, or station_<n> when it has none.
 
 	How to Call:
 		["SetPowered", [_stationId, false]] call SAEF_CIVP_fnc_Power;	// any machine, e.g. a mission task
-		["IsPowered", [_townId]] call SAEF_CIVP_fnc_Power;				// owner
+		["IsPoweredAt", [_positionASL]] call SAEF_CIVP_fnc_Power;		// any machine
+		["IsPowered", [_townId]] call SAEF_CIVP_fnc_Power;				// any machine, at the town's centre
+		["GetZones"] call SAEF_CIVP_fnc_Power;							// any machine
 		["GetState"] call SAEF_CIVP_fnc_Power;							// any machine
 */
 
@@ -34,20 +46,71 @@ params ["_type", ["_params", []]];
 private _scriptTag = "SAEF CIVP Power";
 
 /*
-	---------------
-	-- ISPOWERED --
-	---------------
+	--------------
+	-- REGISTER --
+	--------------
 
-	Owner. True when the town has power.
+	Builds the station records from the Power Station modules, stores them and returns them: id, position
+	(ASL), radius, clusterRadius, cluster (the power objects in it; the nearest building within 25 m when it
+	has none), towns (the towns its supply area reaches, once towns exist) and powered.
 */
-if (toUpper _type == "ISPOWERED") exitWith
+if (toUpper _type == "REGISTER") exitWith
 {
-	_params params [["_townId", "", [""]]];
+	_params params [["_modules", [], [[]]]];
 
-	private _stationId = (["Get", [_townId]] call SAEF_CIVP_fnc_Town) getOrDefault ["station", ""];
-	if (_stationId == "") exitWith { true };
+	private _roles = (["GetTerrain"] call SAEF_CIVP_fnc_Config) get "roles";
+	private _powerClasses = (_roles get "powerGrid") + (_roles get "powerGenerators");
 
-	((["GetStations"] call SAEF_CIVP_fnc_Power) getOrDefault [_stationId, createHashMap]) getOrDefault ["powered", true]
+	private _stations = createHashMap;
+	{
+		private _id = vehicleVarName _x;
+		if (_id == "" || { _id in _stations }) then { _id = format ["station_%1", _forEachIndex] };
+
+		private _position = getPosASL _x;
+		private _radius = (_x getVariable ["objectArea", [200, 200]]) select 0;
+		private _clusterRadius = _x getVariable ["ClusterRadius", 40];
+
+		private _cluster = (nearestObjects [ASLToAGL _position, [], _clusterRadius, false, true]) select {
+			(toLower (typeOf _x)) in _powerClasses
+		};
+		if (_cluster isEqualTo []) then
+		{
+			_cluster = [(nearestObjects [ASLToAGL _position, ["House", "Building"], 25]) param [0, objNull]] - [objNull];
+		};
+
+		_stations set [_id, createHashMapFromArray [
+			["id", _id],
+			["position", _position],
+			["radius", _radius],
+			["clusterRadius", _clusterRadius],
+			["cluster", _cluster],
+			["towns", []],
+			["powered", true]
+		]];
+	} forEach _modules;
+
+	["SetStations", [_stations]] call SAEF_CIVP_fnc_Power;
+	_stations
+};
+
+/*
+	----------------
+	-- LINKTOWNS --
+	----------------
+
+	Records on every station the towns its supply area reaches (for logs and the PowerChanged event).
+*/
+if (toUpper _type == "LINKTOWNS") exitWith
+{
+	_params params [["_towns", createHashMap, [createHashMap]]];
+
+	{
+		private _station = _y;
+		_station set ["towns", (keys _towns) select {
+			((_towns get _x) get "area") params ["_centre", "_a", "_b"];
+			((_station get "position") distance2D _centre) <= ((_station get "radius") + (_a max _b))
+		}];
+	} forEach (["GetStations"] call SAEF_CIVP_fnc_Power);
 };
 
 /*
@@ -67,7 +130,7 @@ if (toUpper _type == "GETSTATIONS") exitWith
 	-- SETSTATIONS --
 	-----------------
 
-	Keeps the station records the manager registered.
+	Keeps the station records.
 */
 if (toUpper _type == "SETSTATIONS") exitWith
 {
@@ -78,10 +141,57 @@ if (toUpper _type == "SETSTATIONS") exitWith
 
 /*
 	--------------
+	-- GETZONES --
+	--------------
+
+	Any machine. Returns the published supply areas: [position ASL, radius, powered] each.
+*/
+if (toUpper _type == "GETZONES") exitWith
+{
+	missionNamespace getVariable ["SAEF_CIVP_PowerZones", []]
+};
+
+/*
+	-----------------
+	-- ISPOWEREDAT --
+	-----------------
+
+	Any machine. True when a working station's supply area holds the position, or no station's does. Pass
+	the zones to skip looking them up (a client checking many houses).
+*/
+if (toUpper _type == "ISPOWEREDAT") exitWith
+{
+	_params params [["_position", [0, 0, 0], [[]]], ["_zones", nil, [[]]]];
+
+	if (isNil "_zones") then { _zones = ["GetZones"] call SAEF_CIVP_fnc_Power };
+
+	private _covering = _zones select { (_position distance2D (_x select 0)) <= (_x select 1) };
+	_covering isEqualTo [] || { (_covering findIf { _x select 2 }) >= 0 }
+};
+
+/*
+	---------------
+	-- ISPOWERED --
+	---------------
+
+	Any machine. True when the town's centre has power.
+*/
+if (toUpper _type == "ISPOWERED") exitWith
+{
+	_params params [["_townId", "", [""]]];
+
+	private _area = (["GetAreas"] call SAEF_CIVP_fnc_Town) select { (_x select 0) == _townId };
+	if (_area isEqualTo []) exitWith { true };
+
+	["IsPoweredAt", [((_area select 0) select 1) select 0]] call SAEF_CIVP_fnc_Power
+};
+
+/*
+	--------------
 	-- GETSTATE --
 	--------------
 
-	Any machine. Returns the published state: town id to [threat, powered].
+	Any machine. Returns the published town state: town id to [threat, powered at its centre].
 */
 if (toUpper _type == "GETSTATE") exitWith
 {
@@ -93,15 +203,16 @@ if (toUpper _type == "GETSTATE") exitWith
 	-- CHECK --
 	-----------
 
-	Owner, every tick. Takes down stations whose building is destroyed or at least half damaged.
+	Owner, every tick. Takes down a station when any power object of its cluster is destroyed or at least
+	half damaged.
 */
 if (toUpper _type == "CHECK") exitWith
 {
 	{
-		private _building = _y get "building";
-		if ((_y get "powered") && { !isNull _building } && { !(alive _building) || { (damage _building) >= 0.5 } }) then
+		private _damaged = (_y get "cluster") findIf { !(alive _x) || { (damage _x) >= 0.5 } };
+		if ((_y get "powered") && { _damaged >= 0 }) then
 		{
-			["SetPowered", [_x, false, "station damaged"]] call SAEF_CIVP_fnc_Power;
+			["SetPowered", [_x, false, format ["%1 damaged", typeOf ((_y get "cluster") select _damaged)]]] call SAEF_CIVP_fnc_Power;
 		};
 	} forEach (["GetStations"] call SAEF_CIVP_fnc_Power);
 };
@@ -142,13 +253,23 @@ if (toUpper _type == "SETPOWERED") exitWith
 	-- PUBLISHSTATE --
 	------------------
 
-	Owner. Publishes [threat, powered] for every town to every machine.
+	Owner. Publishes the supply areas when they changed, then [threat, powered] for every town, to every
+	machine.
 */
 if (toUpper _type == "PUBLISHSTATE") exitWith
 {
+	private _zones = (values (["GetStations"] call SAEF_CIVP_fnc_Power)) apply {
+		[_x get "position", _x get "radius", _x get "powered"]
+	};
+	if (_zones isNotEqualTo (["GetZones"] call SAEF_CIVP_fnc_Power)) then
+	{
+		missionNamespace setVariable ["SAEF_CIVP_PowerZones", _zones, true];
+	};
+
 	private _state = createHashMap;
 	{
-		_state set [_x, [_y get "threat", ["IsPowered", [_x]] call SAEF_CIVP_fnc_Power]];
+		(_y get "area") params ["_centre"];
+		_state set [_x, [_y get "threat", ["IsPoweredAt", [_centre, _zones]] call SAEF_CIVP_fnc_Power]];
 	} forEach (["GetAll"] call SAEF_CIVP_fnc_Town);
 
 	missionNamespace setVariable ["SAEF_CIVP_TownState", _state, true];

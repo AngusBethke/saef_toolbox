@@ -16,16 +16,18 @@
 	Description:
 		Lights, TVs and radios are local, so every player's machine runs its own ambience for the towns
 		near its camera, from household data it asks the owner for (SendHouseholds, refreshed every
-		minute) and the published town state (SAEF_CIVP_TownState, [threat, powered]):
+		minute), the published town state (SAEF_CIVP_TownState, [threat, powered]) and the power zones
+		(SAEF_CIVP_fnc_Power GetZones):
 
 			house lights	on while the household is awake and it is dark; each household goes to bed at
 							its own time (its latest resident's bedtime), so lights go out one by one
 			TVs				a flickering blue light in the evening until bedtime, in some households
 			radios			music or chatter during the day within 40 m, in some households
-			street lamps	follow the town's power
+			street lamps	follow the power where they stand
 
-		A town without power has none of these, all at once. Nor does a town at threat 3 or more, or a
-		household whose residents are all dead or gone.
+		A house or lamp without power (SAEF_CIVP_fnc_Power IsPoweredAt) has none of these, so a station
+		going down darkens its whole supply area at once, apart from what a working generator still
+		covers. Nor does a town at threat 3 or more, or a household whose residents are all dead or gone.
 
 		Dogs are agents the owner keeps near players for households with a dog (UpdateDogs); players hear
 		them bark at night or when the town is uneasy.
@@ -115,6 +117,7 @@ if (toUpper _type == "START") exitWith
 	missionNamespace setVariable ["SAEF_CIVP_Households", createHashMap];
 	missionNamespace setVariable ["SAEF_CIVP_Lights", createHashMap];
 	missionNamespace setVariable ["SAEF_CIVP_LampState", createHashMap];
+	missionNamespace setVariable ["SAEF_CIVP_Lamps", createHashMap];
 
 	private _sounds = createHashMap;
 	{ _sounds set [_x, ["Sounds", [_x]] call SAEF_CIVP_fnc_Ambience] } forEach ["radioSounds", "tvSounds", "barkSounds"];
@@ -155,6 +158,8 @@ if (toUpper _type == "REFRESH") exitWith
 	private _camera = AGLToASL (positionCameraToWorld [0, 0, 0]);
 	private _households = missionNamespace getVariable ["SAEF_CIVP_Households", createHashMap];
 	private _townState = ["GetState"] call SAEF_CIVP_fnc_Power;
+	private _zones = ["GetZones"] call SAEF_CIVP_fnc_Power;
+	private _lamps = missionNamespace getVariable ["SAEF_CIVP_Lamps", createHashMap];
 	private _lampState = missionNamespace getVariable ["SAEF_CIVP_LampState", createHashMap];
 	private _lights = missionNamespace getVariable ["SAEF_CIVP_Lights", createHashMap];
 	private _sounds = missionNamespace getVariable ["SAEF_CIVP_Sounds", createHashMap];
@@ -178,19 +183,25 @@ if (toUpper _type == "REFRESH") exitWith
 				["SendHouseholds", [_townId, clientOwner]] remoteExecCall ["SAEF_CIVP_fnc_Ambience", _ownerId];
 			};
 
-			(_townState getOrDefault [_townId, [0, true]]) params ["_threat", "_powered"];
+			(_townState getOrDefault [_townId, [0, true]]) params ["_threat"];
 
-			if ((_lampState getOrDefault [_townId, true]) isNotEqualTo _powered) then
+			// Street lamps follow the power where each one stands (found once per town)
+			if !(_townId in _lamps) then { _lamps set [_townId, nearestObjects [ASLToAGL _centre, ["Lamps_base_F"], _a max _b]] };
 			{
-				{ _x switchLight (["OFF", "AUTO"] select _powered) } forEach (nearestObjects [ASLToAGL _centre, ["Lamps_base_F"], _a max _b]);
-				_lampState set [_townId, _powered];
-			};
+				private _lampPowered = ["IsPoweredAt", [getPosASL _x, _zones]] call SAEF_CIVP_fnc_Power;
+				private _key = str (getPosWorld _x);
+				if ((_lampState getOrDefault [_key, true]) isNotEqualTo _lampPowered) then
+				{
+					_x switchLight (["OFF", "AUTO"] select _lampPowered);
+					_lampState set [_key, _lampPowered];
+				};
+			} forEach (_lamps get _townId);
 
-			if (_powered && { _threat < 3 }) then
+			if (_threat < 3) then
 			{
 				{
 					_x params ["_building", "_position", "_lightsOff", "_wake", "_tv", "_radio", "_occupied"];
-					if (_occupied && { (_camera distance _position) < 400 }) then
+					if (_occupied && { (_camera distance _position) < 400 } && { ["IsPoweredAt", [_position, _zones]] call SAEF_CIVP_fnc_Power }) then
 					{
 						private _awake = ([_hour, _hour + 24] select (_hour < _wake)) < _lightsOff;
 						private _key = str _position;

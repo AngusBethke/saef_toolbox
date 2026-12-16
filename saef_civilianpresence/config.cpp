@@ -62,7 +62,7 @@ class CfgFunctions
 			class Setup {};						// Eden: Generate, Furnish, Clear, Survey and their helpers
 			class Resident {};					// Populate, Activity, Panic, Lose, Get, GetByTown, Random, Hash
 			class Threat {};					// Report, Incident, Raise, Set, Decay, CheckCombat
-			class Power {};						// Check, SetPowered, IsPowered, PublishState, GetState, GetStations
+			class Power {};						// Register, Check, SetPowered, IsPoweredAt, IsPowered, PublishState, GetZones
 			class Town {};						// Register, Get, GetAll, PublishAreas, GetAreas
 			class Vehicle {};					// Household cars, drivers, roadblocks and checkpoints
 		};
@@ -72,7 +72,8 @@ class CfgFunctions
 /*
 	Defaults for every terrain. A mission (through the framework's description.ext) can define the same
 	class with per-terrain entries; those win over these. Keywords are matched against the lower-case
-	building class name, in the order garage, power, leisure, workplace, home; ignore wins over all.
+	building class name, in the order garage, leisure, workplace, home; ignore wins over them. The power
+	lists are exact class names and win over everything.
 */
 class CfgSAEFCivilianPresence
 {
@@ -86,20 +87,36 @@ class CfgSAEFCivilianPresence
 			towns[] = {};
 			maxTownRadius = 600;
 			minTownRadius = 75;
-			// Towns sync to the nearest power station within this distance
-			powerRange = 3000;
+			// Power: a generator station supplies this far (grid stations reach half way to the next one), and
+			// power objects within clusterRadius of each other form one station: damage to any of them is an outage
+			generatorRadius = 200;
+			clusterRadius = 40;
 
 			class Roles
 			{
 				// Homes, workplaces and leisure places need building positions, unless they match outdoor[]
 				ignore[] = {"mil_", "cargo_", "bunker", "barracks", "military", "ruin", "_d_", "land_d_", "wreck", "lighthouse", "tower"};
 				garage[] = {"garage", "metal_shed"};
-				power[] = {"transformer", "powerstation", "power_station", "powerplant", "spp_", "dp_main"};
 				leisure[] = {"church", "chapel", "mosque", "pub", "cafe", "bar_", "kiosk", "hotel", "stadium", "gh_", "slidecastle", "playground"};
 				workplace[] = {"shop", "store", "office", "carservice", "fuelstation", "fs_feed", "factory", "warehouse", "shed_ind", "ind_", "hangar", "school", "hospital", "medevac", "research", "market", "barn", "workshop"};
 				home[] = {"house", "dum", "slum", "stone", "villa", "apartment", "flat", "home"};
 				// Kiosks, fuel pumps, small factories and playgrounds work without going inside
 				outdoor[] = {"kiosk", "fs_feed", "smallfactory", "slidecastle", "playground"};
+
+				// Exact class names (not keywords). Grid stations power the area half way to the next grid
+				// station; generators only their surroundings (generatorRadius)
+				powerGrid[] =
+				{
+					"Land_PowLines_Transformer_F", "Land_PowerLine_distributor_F", "Land_PowerLine_part_F",
+					"Land_PowerLine_03_pole_end_F", "Land_DPP_01_transformer_F", "Land_dp_transformer_F",
+					"Land_PowLines_Transformer1_EP1", "Land_Trafostanica_mala", "Land_Trafostanica_velka"
+				};
+				powerGenerators[] =
+				{
+					"Land_PowerGenerator_F", "PowerGenerator", "PowerGenerator_EP1", "Land_PortableGenerator_01_F",
+					"Land_PortableGenerator_01_black_F", "Land_PortableGenerator_01_sand_F",
+					"Land_MobileRadar_01_generator_F", "PowGen_Big", "PowGen_Big_EP1", "Land_Portable_generator_F"
+				};
 			};
 		};
 	};
@@ -574,16 +591,33 @@ class CfgVehicles
 	{
 		scope = 2;
 		displayName = "Civilian Power Station";
+		canSetArea = 1;
+		canSetAreaShape = 0;
+
+		class AttributeValues
+		{
+			size3[] = {200, 200, -1};
+			isRectangle = 0;
+		};
 
 		class Attributes: AttributesBase
 		{
+			class ClusterRadius: Edit
+			{
+				property = "SAEF_ModuleCivilianPowerStation_ClusterRadius";
+				displayName = "Cluster Radius (m)";
+				tooltip = "Power objects (transformers, distributors, generators) within this distance belong to the station: damage to any of them cuts the power";
+				typeName = "NUMBER";
+				defaultValue = "40";
+			};
+
 			class ModuleDescription: ModuleDescription{};
 		};
 
 		class ModuleDescription: ModuleDescription
 		{
-			description = "A power station: the building nearest to the module. Towns synced to it lose power when it is destroyed";
-			sync[] = {"SAEF_ModuleCivilianTown"};
+			description = "A power station. Everything in its area has power while it works; where areas overlap, any working station is enough, so a generator keeps its surroundings lit when the grid is down. Damage to any power object within the cluster radius cuts it. Its variable name (or station_<n>) is the id for SAEF_CIVP_fnc_Power SetPowered";
+			sync[] = {};
 		};
 	};
 

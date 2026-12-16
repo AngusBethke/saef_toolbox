@@ -3,7 +3,7 @@
 	@class Setup
 	@method SAEF_CIVP_fnc_Setup
 	@file fn_Setup.sqf
-	@summary Eden: generates the civilian setup modules (Generate, Furnish, Clear, Survey, Towns, AssignBuildings, IsExcluded, ExclusionAreas, Spread, PlaceTown, PlacePower)
+	@summary Eden: generates the civilian setup modules (Generate, Furnish, Clear, Survey, Towns, AssignBuildings, IsExcluded, ExclusionAreas, Spread, PlaceTown, PowerClusters, PlacePower)
 
 	@param string _type The method
 	@param ?array _params The method's parameters
@@ -18,7 +18,8 @@
 		terrain config (SAEF_CIVP_fnc_Config). Everything goes into a "Civilian Presence" layer:
 
 			Civilian Presence
-				Power					one Power Station module per power building near the towns
+				Power					one Power Station module per cluster of power objects whose
+										supply area reaches a town (PlacePower)
 				<Town>					the Town module (its area fits the town's buildings), and a Home,
 										Workplace or Leisure module on each building of that role
 
@@ -314,13 +315,55 @@ if (toUpper _type == "PLACETOWN") exitWith
 };
 
 /*
-	---------------
-	-- PLACEPOWER --
-	---------------
+	-------------------
+	-- POWERCLUSTERS --
+	-------------------
 
-	Places a Power Station module on each power building within the terrain's power range of the new
-	towns (skipping buildings that already have one within 25 m), then syncs each new town to its nearest
-	station in range.
+	Eden. Finds the power objects on the whole map (Roles powerGrid and powerGenerators classes) and groups
+	the ones within the cluster radius of each other, grid and generators apart. Returns [kind ("grid" or
+	"generator"), centre, members, reach] each; reach is the farthest member from the centre.
+*/
+if (toUpper _type == "POWERCLUSTERS") exitWith
+{
+	_params params ["_roles", "_clusterRadius"];
+
+	private _grid = _roles get "powerGrid";
+	private _objects = (nearestObjects [[worldSize / 2, worldSize / 2, 0], _grid + (_roles get "powerGenerators"), worldSize, false, true])
+		select { (toLower (typeOf _x)) in (_grid + (_roles get "powerGenerators")) };
+
+	private _clusters = [];		// [kind, members]
+	{
+		private _object = _x;
+		private _kind = ["generator", "grid"] select ((toLower (typeOf _object)) in _grid);
+		private _index = _clusters findIf {
+			(_x select 0) == _kind && { ((_x select 1) findIf { (_x distance2D _object) <= _clusterRadius }) >= 0 }
+		};
+
+		if (_index < 0) then { _clusters pushBack [_kind, [_object]] } else { ((_clusters select _index) select 1) pushBack _object };
+	} forEach _objects;
+
+	_clusters apply {
+		_x params ["_kind", "_members"];
+		private _sum = [0, 0, 0];
+		{ _sum = _sum vectorAdd (getPosATL _x) } forEach _members;
+		private _centre = (_sum vectorMultiply (1 / (count _members))) select [0, 2];
+
+		private _reach = 0;
+		{ _reach = _reach max (_x distance2D _centre) } forEach _members;
+
+		[_kind, _centre, _members, _reach]
+	}
+};
+
+/*
+	----------------
+	-- PLACEPOWER --
+	----------------
+
+	Places a Power Station module on each power cluster (PowerClusters) whose supply area reaches one of the
+	new towns, in the Power layer. A grid station supplies half way to the nearest other grid cluster (the
+	whole map when there is none), a generator the terrain's generatorRadius; the module's area shows it.
+	Its cluster radius covers the cluster's objects. Clusters that already have a station module are skipped.
 */
 if (toUpper _type == "PLACEPOWER") exitWith
 {
@@ -328,48 +371,40 @@ if (toUpper _type == "PLACEPOWER") exitWith
 
 	if (_townModules isEqualTo []) exitWith {};
 
-	private _roles = _terrain get "roles";
-	private _powerRange = _terrain get "powerRange";
+	private _clusterRadius = _terrain get "clusterRadius";
+	private _clusters = ["PowerClusters", [_terrain get "roles", _clusterRadius]] call SAEF_CIVP_fnc_Setup;
+	private _gridCentres = (_clusters select { (_x select 0) == "grid" }) apply { _x select 1 };
 	private _stations = (all3DENEntities select 3) select { (typeOf _x) == "SAEF_ModuleCivilianPowerStation" };
 	private _powerLayer = -1;
 
-	private _powerBuildings = createHashMap;	// world position -> building
 	{
-		{
-			if ((["ClassifyBuilding", [_x, _roles]] call SAEF_CIVP_fnc_Config) == "power") then
-			{
-				_powerBuildings set [str (getPosWorld _x), _x];
-			};
-		} forEach (nearestObjects [getPosATL _x, ["House", "Building"], _powerRange, false, true]);
-	} forEach _townModules;
+		_x params ["_kind", "_centre", "", "_reach"];
 
-	{
-		private _building = _x;
-		if ((_stations findIf { (_x distance2D _building) <= 25 }) < 0) then
+		private _radius = _terrain get "generatorRadius";
+		if (_kind == "grid") then
+		{
+			private _nearest = worldSize * 2;
+			{ if (_x isNotEqualTo _centre) then { _nearest = _nearest min (_x distance2D _centre) } } forEach _gridCentres;
+			_radius = round (_nearest / 2);
+		};
+
+		private _reachesTown = (_townModules findIf {
+			private _size = (_x get3DENAttribute "size3") param [0, [200, 200, -1]];
+			(_x distance2D _centre) <= (_radius + ((_size select 0) max (_size select 1)))
+		}) >= 0;
+		private _hasStation = (_stations findIf { (_x distance2D _centre) <= (_reach + _clusterRadius) }) >= 0;
+
+		if (_reachesTown && { !_hasStation }) then
 		{
 			if (_powerLayer < 0) then { _powerLayer = _rootLayer add3DENLayer _powerLayerName };
 
-			private _station = create3DENEntity
-			[
-				"Logic", "SAEF_ModuleCivilianPowerStation", ((getPosATL _building) select [0, 2]) + [0]
-			];
+			private _station = create3DENEntity ["Logic", "SAEF_ModuleCivilianPowerStation", _centre + [0]];
+			_station set3DENAttribute ["size3", [_radius, _radius, -1]];
+			_station set3DENAttribute ["SAEF_ModuleCivilianPowerStation_ClusterRadius", ceil (_reach + 10)];
 			_station set3DENLayer _powerLayer;
 			_stations pushBack _station;
 		};
-	} forEach (values _powerBuildings);
-
-	{
-		private _town = _x;
-		private _inRange = _stations select { (_x distance2D _town) <= _powerRange };
-		if (_inRange isNotEqualTo []) then
-		{
-			private _nearest = _inRange select 0;
-			{
-				if ((_x distance2D _town) < (_nearest distance2D _town)) then { _nearest = _x };
-			} forEach _inRange;
-			add3DENConnection ["Sync", [_town], _nearest];
-		};
-	} forEach _townModules;
+	} forEach _clusters;
 };
 
 /*

@@ -16,10 +16,10 @@ Presence** module and a generated setup.
 3. **Tools > Generate SAEF civilian setup.** Eden fills a *Civilian Presence* layer with one sub-layer per town:
    a **Civilian Town** module sized to its buildings, a **Civilian Home**, **Workplace** or **Leisure Place**
    module on each building, **Civilian Damage** modules in a *Damaged Houses* sub-layer, and **Civilian Power
-   Station** modules in a *Power* layer, synced to the towns they feed. The server damages or destroys the
-   Damage modules' buildings as the mission starts (no effects).
-4. Edit by hand: move or delete modules, rename towns, change residents, workers or opening hours, sync a
-   town to another station. Generating again only adds towns that have no Town module yet. **Clear** removes
+   Station** modules in a *Power* layer (see Power below). The server damages or destroys the Damage modules'
+   buildings as the mission starts (no effects).
+4. Edit by hand: move or delete modules, rename towns, change residents, workers or opening hours, resize a
+   power station's supply area or cluster radius. Generating again only adds towns that have no Town module yet. **Clear** removes
    the whole layer. One Ctrl+Z undoes either.
 5. Optional: **Tools > Furnish SAEF civilian buildings (ZEI)** puts ZEI civilian interiors in every home,
    workplace and leisure building (simple objects, an *Interiors* layer per town). Needs ZEI loaded in Eden;
@@ -65,16 +65,24 @@ gets, on the clipboard.
   or 1000 m to either side, try the next nearest town if there is none, and otherwise stop at the roadblock.
   Checkpoints can be passed: drivers stop 30 m short, wait 30-90 seconds, then drive through. Both are markers
   (`civ_roadblock...`, `civ_checkpoint...`; their area, or 30 m for an icon) or added from script.
-- **Power.** A town synced to a Power Station loses power when the station's building is destroyed or badly
-  damaged, or when a mission turns it off: street lamps, house lights, TVs and radios all go off at once.
+- **Power.** Power objects come from exact class lists (`Roles >> powerGrid[]`: transformers, distributors,
+  substations; `powerGenerators[]`: generators). Objects within the cluster radius of each other (40 m) make
+  one **Power Station** module. Its area is what it supplies: half way to the next grid station for the grid
+  (which can be far), 200 m for a generator; both can be changed. Damage to any object in the cluster
+  (destroyed or half damaged), or a mission turning it off, cuts the power in its area: street lamps, house
+  lights, TVs and radios go off at once. Where areas overlap, any working station is enough, so a generator
+  keeps its surroundings lit when the grid is down. Places no station covers always have power.
 - **Ambience** (local to each player). House lights while a household is up after dark, going out one
   household at a time as each goes to bed; flickering TVs in the evening; radios by day; dogs in some yards.
 - **Ruins.** When a furnished building becomes a ruin, the server removes its interior objects.
 
 ## Calls for missions
 ```sqf
-// Any machine: switch a power station (ids are station_0, station_1, ... in module order)
+// Any machine: switch a power station (its module's variable name, or station_0, station_1, ... in module order)
 ["SetPowered", ["station_0", false]] call SAEF_CIVP_fnc_Power;
+
+// Any machine: is there power here?
+["IsPoweredAt", [getPosASL player]] call SAEF_CIVP_fnc_Power;
 
 // Owner (the server or the headless client running civilians): set a town's threat
 ["Set", ["Kavala", 3, "mission"]] call SAEF_CIVP_fnc_Threat;

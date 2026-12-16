@@ -22,7 +22,6 @@
 			evacuated		set once the town's residents left out of sight at threat 3 (Manager Tick),
 							cleared when the threat changes
 			curfew, work	[start hour, end hour], the Town module's values or the master module's
-			station			the id of the power station the town is synced to, or ""
 			homes			place records: kind, building, position (ASL), residents, garage, and residentIds
 							once populated (SAEF_CIVP_fnc_Resident)
 			workplaces		place records: kind, building, position, workers, open, close
@@ -161,7 +160,7 @@ if (toUpper _type == "GETAREAS") exitWith
 */
 if (toUpper _type == "REGISTER") exitWith
 {
-	_params params ["_townModules", "_homeModules", "_workplaceModules", "_leisureModules", "_stations"];
+	_params params ["_townModules", "_homeModules", "_workplaceModules", "_leisureModules"];
 
 	private _settings = ["GetSettings"] call SAEF_CIVP_fnc_Manager;
 	private _minimumThreat = _settings getOrDefault ["minimumThreat", 0];
@@ -181,14 +180,6 @@ if (toUpper _type == "REGISTER") exitWith
 		(_module getVariable ["objectArea", [200, 200, 0, false, -1]]) params ["_a", "_b", ["_angle", 0], ["_isRectangle", false]];
 		private _centre = (getPosASL _module) select [0, 2];
 
-		private _syncedStation = (synchronizedObjects _module) select { (typeOf _x) == "SAEF_ModuleCivilianPowerStation" };
-		private _stationId = "";
-		if (_syncedStation isNotEqualTo []) then
-		{
-			private _stationModule = _syncedStation select 0;
-			{ if ((_y get "module") isEqualTo _stationModule) exitWith { _stationId = _x } } forEach _stations;
-		};
-
 		_towns set [_id, createHashMapFromArray [
 			["id", _id],
 			["name", _name],
@@ -202,7 +193,6 @@ if (toUpper _type == "REGISTER") exitWith
 				[_module getVariable ["WorkStart", -1], "workStart", 8] call _hours,
 				[_module getVariable ["WorkEnd", -1], "workEnd", 17] call _hours
 			]],
-			["station", _stationId],
 			["homes", []],
 			["workplaces", []],
 			["leisure", []]

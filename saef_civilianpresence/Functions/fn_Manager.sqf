@@ -103,37 +103,16 @@ if (toUpper _type == "REGISTER") exitWith
 {
 	private _modulesOf = { entities [[_this], [], false, false] };
 
-	private _stations = createHashMap;
-	{
-		private _id = format ["station_%1", _forEachIndex];
-		private _position = getPosASL _x;
-		private _building = (nearestObjects [ASLToAGL _position, ["House", "Building"], 25]) param [0, objNull];
-
-		_stations set [_id, createHashMapFromArray [
-			["id", _id],
-			["module", _x],
-			["position", _position],
-			["building", _building],
-			["towns", []],
-			["powered", true]
-		]];
-	} forEach ("SAEF_ModuleCivilianPowerStation" call _modulesOf);
+	private _stations = ["Register", ["SAEF_ModuleCivilianPowerStation" call _modulesOf]] call SAEF_CIVP_fnc_Power;
 
 	private _towns = ["Register", [
 		"SAEF_ModuleCivilianTown" call _modulesOf,
 		"SAEF_ModuleCivilianHome" call _modulesOf,
 		"SAEF_ModuleCivilianWorkplace" call _modulesOf,
-		"SAEF_ModuleCivilianLeisure" call _modulesOf,
-		_stations
+		"SAEF_ModuleCivilianLeisure" call _modulesOf
 	]] call SAEF_CIVP_fnc_Town;
 
-	{
-		_y deleteAt "module";
-		private _stationId = _x;
-		(_y get "towns") append ((keys _towns) select { ((_towns get _x) get "station") == _stationId });
-	} forEach _stations;
-
-	["SetStations", [_stations]] call SAEF_CIVP_fnc_Power;
+	["LinkTowns", [_towns]] call SAEF_CIVP_fnc_Power;
 
 	[_towns, _stations]
 };
