@@ -76,7 +76,9 @@ gets, on the clipboard.
   (which can be far), 200 m for a generator; both can be changed. Damage to any object in the cluster
   (destroyed or half damaged), or a mission turning it off, cuts the power in its area: street lamps, house
   lights, TVs and radios go off at once. Where areas overlap, any working station is enough, so a generator
-  keeps its surroundings lit when the grid is down. Places no station covers always have power.
+  keeps its surroundings lit when the grid is down. Places no station covers always have power. Tick a
+  station's **Start Off** to begin the mission without its power. Street lamps follow the power wherever they
+  stand, in towns or not.
 - **Ambience** (local to each player). House lights while a household is up after dark, going out one
   household at a time as each goes to bed; flickering TVs in the evening; radios by day; dogs in some yards.
 - **Ruins.** When a furnished building becomes a ruin, the server removes its interior objects.

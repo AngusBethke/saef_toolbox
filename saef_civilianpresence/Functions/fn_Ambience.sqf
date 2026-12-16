@@ -169,6 +169,37 @@ if (toUpper _type == "REFRESH") exitWith
 	private _hour = dayTime;
 	private _dark = _hour >= (_sunset - 0.5) || { _hour < (_sunrise + 0.5) };
 
+	// Street lamps, in or out of towns, follow the power where each one stands: the lamps within about
+	// 1 km of the camera, found once per 500 m cell
+	private _cellSize = 500;
+	private _cameraCell = [floor ((_camera select 0) / _cellSize), floor ((_camera select 1) / _cellSize)];
+	for "_dx" from -2 to 2 do
+	{
+		for "_dy" from -2 to 2 do
+		{
+			private _cell = [(_cameraCell select 0) + _dx, (_cameraCell select 1) + _dy];
+			private _cellKey = str _cell;
+			if !(_cellKey in _lamps) then
+			{
+				private _cellCentre = [((_cell select 0) + 0.5) * _cellSize, ((_cell select 1) + 0.5) * _cellSize, 0];
+				_lamps set [_cellKey, (nearestObjects [_cellCentre, ["Lamps_base_F"], _cellSize * 0.71, false, true]) select {
+					(getPosWorld _x) params ["_lx", "_ly"];
+					[floor (_lx / _cellSize), floor (_ly / _cellSize)] isEqualTo _cell
+				}];
+			};
+
+			{
+				private _lampPowered = ["IsPoweredAt", [getPosASL _x, _zones]] call SAEF_CIVP_fnc_Power;
+				private _key = str (getPosWorld _x);
+				if ((_lampState getOrDefault [_key, true]) isNotEqualTo _lampPowered) then
+				{
+					_x switchLight (["OFF", "AUTO"] select _lampPowered);
+					_lampState set [_key, _lampPowered];
+				};
+			} forEach (_lamps get _cellKey);
+		};
+	};
+
 	private _wanted = createHashMap;
 	{
 		_x params ["_townId", "_area"];
@@ -184,18 +215,6 @@ if (toUpper _type == "REFRESH") exitWith
 			};
 
 			(_townState getOrDefault [_townId, [0, true]]) params ["_threat"];
-
-			// Street lamps follow the power where each one stands (found once per town)
-			if !(_townId in _lamps) then { _lamps set [_townId, nearestObjects [ASLToAGL _centre, ["Lamps_base_F"], _a max _b]] };
-			{
-				private _lampPowered = ["IsPoweredAt", [getPosASL _x, _zones]] call SAEF_CIVP_fnc_Power;
-				private _key = str (getPosWorld _x);
-				if ((_lampState getOrDefault [_key, true]) isNotEqualTo _lampPowered) then
-				{
-					_x switchLight (["OFF", "AUTO"] select _lampPowered);
-					_lampState set [_key, _lampPowered];
-				};
-			} forEach (_lamps get _townId);
 
 			if (_threat < 3) then
 			{

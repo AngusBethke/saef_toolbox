@@ -52,7 +52,8 @@ private _scriptTag = "SAEF CIVP Power";
 
 	Builds the station records from the Power Station modules, stores them and returns them: id, position
 	(ASL), radius, clusterRadius, cluster (the power objects in it; the nearest building within 25 m when it
-	has none), towns (the towns its supply area reaches, once towns exist) and powered.
+	has none), towns (the towns its supply area reaches, once towns exist) and powered (false when the
+	module's Start Off is ticked).
 */
 if (toUpper _type == "REGISTER") exitWith
 {
@@ -73,7 +74,12 @@ if (toUpper _type == "REGISTER") exitWith
 		if (_cluster isEqualTo []) then
 		{
 			_cluster = [(nearestObjects [ASLToAGL _position, ["House", "Building"], 25]) param [0, objNull]] - [objNull];
+			[_scriptTag, 1, ["[REGISTER] %1 has no power objects within %2 m, using the nearest building %3", _id, _clusterRadius,
+				_cluster apply { typeOf _x }]] call RS_fnc_LoggingHelper;
 		};
+		private _startOff = _x getVariable ["StartOff", false];
+		[_scriptTag, 0, ["[REGISTER] %1: supply radius %2 m, %3 power objects within %4 m%5", _id, _radius, count _cluster,
+			_clusterRadius, ["", ", starts off"] select _startOff]] call RS_fnc_LoggingHelper;
 
 		_stations set [_id, createHashMapFromArray [
 			["id", _id],
@@ -82,7 +88,7 @@ if (toUpper _type == "REGISTER") exitWith
 			["clusterRadius", _clusterRadius],
 			["cluster", _cluster],
 			["towns", []],
-			["powered", true]
+			["powered", !_startOff]
 		]];
 	} forEach _modules;
 
@@ -238,7 +244,7 @@ if (toUpper _type == "SETPOWERED") exitWith
 	if ((_station get "powered") isEqualTo _powered) exitWith {};
 
 	_station set ["powered", _powered];
-	[_scriptTag, 3, ["[SETPOWERED] %1 %2 (%3), towns %4", _stationId, ["off", "on"] select _powered, _reason, _station get "towns"]]
+	[_scriptTag, 0, ["[SETPOWERED] %1 %2 (%3), towns %4", _stationId, ["off", "on"] select _powered, _reason, _station get "towns"]]
 		call RS_fnc_LoggingHelper;
 
 	["PublishState"] call SAEF_CIVP_fnc_Power;

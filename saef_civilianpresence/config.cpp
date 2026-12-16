@@ -625,6 +625,14 @@ class CfgVehicles
 				defaultValue = "40";
 			};
 
+			class StartOff: Checkbox
+			{
+				property = "SAEF_ModuleCivilianPowerStation_StartOff";
+				displayName = "Start Off";
+				tooltip = "The station has no power when the mission starts; turn it on with SAEF_CIVP_fnc_Power SetPowered";
+				defaultValue = "false";
+			};
+
 			class ModuleDescription: ModuleDescription{};
 		};
 
