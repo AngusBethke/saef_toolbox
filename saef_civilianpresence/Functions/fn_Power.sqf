@@ -59,7 +59,6 @@ if (toUpper _type == "REGISTER") exitWith
 	_params params [["_modules", [], [[]]]];
 
 	private _roles = (["GetTerrain"] call SAEF_CIVP_fnc_Config) get "roles";
-	private _powerClasses = (_roles get "powerGrid") + (_roles get "powerGenerators");
 
 	private _stations = createHashMap;
 	{
@@ -70,9 +69,7 @@ if (toUpper _type == "REGISTER") exitWith
 		private _radius = (_x getVariable ["objectArea", [200, 200]]) select 0;
 		private _clusterRadius = _x getVariable ["ClusterRadius", 40];
 
-		private _cluster = (nearestObjects [ASLToAGL _position, [], _clusterRadius, false, true]) select {
-			(toLower (typeOf _x)) in _powerClasses
-		};
+		private _cluster = ["FindPower", [ASLToAGL _position, _clusterRadius, _roles]] call SAEF_CIVP_fnc_Config;
 		if (_cluster isEqualTo []) then
 		{
 			_cluster = [(nearestObjects [ASLToAGL _position, ["House", "Building"], 25]) param [0, objNull]] - [objNull];

@@ -3,7 +3,7 @@
 	@class Config
 	@method SAEF_CIVP_fnc_Config
 	@file fn_Config.sqf
-	@summary Reads CfgSAEFCivilianPresence: GetEntry, GetTerrain, GetPopulation, ClassifyBuilding
+	@summary Reads CfgSAEFCivilianPresence: GetEntry, GetTerrain, GetPopulation, ClassifyBuilding, PowerModels, PowerKind, FindPower
 
 	@param string _type The method
 	@param ?array _params The method's parameters
@@ -27,6 +27,7 @@
 		["GetPopulation", ["Mediterranean"]] call SAEF_CIVP_fnc_Config;	// unit classes
 		["GetPopulation", ["Mediterranean", "vehicles"]] call SAEF_CIVP_fnc_Config;	// household cars
 		["ClassifyBuilding", [_building, _roles]] call SAEF_CIVP_fnc_Config;	// "home", "workplace", ...
+		["FindPower", [_position, 50, _roles]] call SAEF_CIVP_fnc_Config;		// power objects near a position
 */
 
 params ["_type", ["_params", []]];
@@ -68,7 +69,7 @@ if (toUpper _type == "GETENTRY") exitWith
 	----------------
 
 	Returns this terrain's civilian settings as a HashMap: population, locationTypes, towns, maxTownRadius,
-	minTownRadius, generatorRadius, clusterRadius, roles (a HashMap of role to lower-case class-name keywords;
+	minTownRadius, generatorRadius, clusterRadius, powerSearchRadius, roles (a HashMap of role to lower-case class-name keywords;
 	powerGrid and powerGenerators hold exact class names).
 */
 if (toUpper _type == "GETTERRAIN") exitWith
@@ -103,6 +104,7 @@ if (toUpper _type == "GETTERRAIN") exitWith
 		["minTownRadius", ["minTownRadius", 75] call _read],
 		["generatorRadius", ["generatorRadius", 200] call _read],
 		["clusterRadius", ["clusterRadius", 40] call _read],
+		["powerSearchRadius", ["powerSearchRadius", 2000] call _read],
 		["roles", _roles]
 	]
 };
@@ -140,13 +142,94 @@ if (toUpper _type == "GETPOPULATION") exitWith
 };
 
 /*
+	-----------------
+	-- POWERMODELS --
+	-----------------
+
+	Returns the power classes' models (file name, lower case, with .p3d) mapped to "grid" or "generator",
+	from their config. Built once and cached in SAEF_CIVP_PowerModels.
+*/
+if (toUpper _type == "POWERMODELS") exitWith
+{
+	_params params [["_roles", createHashMap, [createHashMap]]];
+
+	private _models = missionNamespace getVariable "SAEF_CIVP_PowerModels";
+	if (!isNil "_models") exitWith { _models };
+
+	_models = createHashMap;
+	{
+		_x params ["_kind", "_classes"];
+		{
+			private _model = toLower (getText (configFile >> "CfgVehicles" >> _x >> "model"));
+			if (_model != "") then
+			{
+				_model = (_model splitString "\\/") select -1;
+				if ((_model find ".p3d") < 0) then { _model = _model + ".p3d" };
+				_models set [_model, _kind];
+			};
+		} forEach _classes;
+	} forEach [["grid", _roles getOrDefault ["powerGrid", []]], ["generator", _roles getOrDefault ["powerGenerators", []]]];
+
+	missionNamespace setVariable ["SAEF_CIVP_PowerModels", _models];
+	_models
+};
+
+/*
+	---------------
+	-- POWERKIND --
+	---------------
+
+	Returns "grid" or "generator" when the object is one of the Roles powerGrid or powerGenerators classes,
+	by class name or, for terrain objects without one, by the classes' models; otherwise "".
+*/
+if (toUpper _type == "POWERKIND") exitWith
+{
+	_params params [["_object", objNull, [objNull]], ["_roles", createHashMap, [createHashMap]]];
+
+	if (isNull _object) exitWith { "" };
+
+	private _className = toLower (typeOf _object);
+	if (_className in (_roles getOrDefault ["powerGrid", []])) exitWith { "grid" };
+	if (_className in (_roles getOrDefault ["powerGenerators", []])) exitWith { "generator" };
+
+	(["PowerModels", [_roles]] call SAEF_CIVP_fnc_Config) getOrDefault [toLower ((getModelInfo _object) select 0), ""]
+};
+
+/*
+	---------------
+	-- FINDPOWER --
+	---------------
+
+	Returns the power objects within the radius (2D) of the position: terrain objects (all of them, matched
+	by class or model, as many terrain objects have no class) and placed objects such as generators (by
+	class). Checks every terrain object in range, so keep the radius to a few kilometres.
+*/
+if (toUpper _type == "FINDPOWER") exitWith
+{
+	_params params [["_position", [0, 0, 0], [[]]], ["_radius", 50, [0]], ["_roles", createHashMap, [createHashMap]]];
+
+	private _classes = (_roles getOrDefault ["powerGrid", []]) + (_roles getOrDefault ["powerGenerators", []]);
+	private _models = ["PowerModels", [_roles]] call SAEF_CIVP_fnc_Config;
+
+	// Checked inline: a town's search area holds tens of thousands of terrain objects (trees, rocks, ...)
+	private _terrainObjects = (nearestTerrainObjects [_position, [], _radius, false, true]) select {
+		(toLower ((getModelInfo _x) select 0)) in _models || { (toLower (typeOf _x)) in _classes }
+	};
+	private _placed = (nearestObjects [_position, _classes, _radius, false, true])
+		select { (["PowerKind", [_x, _roles]] call SAEF_CIVP_fnc_Config) != "" };
+
+	private _found = _terrainObjects + _placed;
+	_found arrayIntersect _found
+};
+
+/*
 	----------------------
 	-- CLASSIFYBUILDING --
 	----------------------
 
-	Returns the building's role from its class name: "power" (a powerGrid or powerGenerators class), "garage",
-	"leisure", "workplace", "home", or "" when it matches none or matches an ignore keyword. Homes, workplaces and leisure places must have
-	building positions, so civilians can go inside.
+	Returns the building's role: "power" (PowerKind), "garage", "leisure", "workplace", "home", or "" when
+	it matches none or matches an ignore keyword. Homes, workplaces and leisure places must have building
+	positions, so civilians can go inside, unless they match outdoor.
 */
 if (toUpper _type == "CLASSIFYBUILDING") exitWith
 {
@@ -157,7 +240,7 @@ if (toUpper _type == "CLASSIFYBUILDING") exitWith
 	private _className = toLower (typeOf _building);
 	private _matches = { ((_roles getOrDefault [_this, []]) findIf { _x in _className }) >= 0 };
 
-	if (_className in ((_roles getOrDefault ["powerGrid", []]) + (_roles getOrDefault ["powerGenerators", []]))) exitWith { "power" };
+	if ((["PowerKind", [_building, _roles]] call SAEF_CIVP_fnc_Config) != "") exitWith { "power" };
 	if ("ignore" call _matches) exitWith { "" };
 
 	private _role = ["garage", "leisure", "workplace", "home"] select { _x call _matches } param [0, ""];

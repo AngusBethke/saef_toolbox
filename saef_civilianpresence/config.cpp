@@ -91,6 +91,9 @@ class CfgSAEFCivilianPresence
 			// power objects within clusterRadius of each other form one station: damage to any of them is an outage
 			generatorRadius = 200;
 			clusterRadius = 40;
+			// Eden: Generate looks for power objects this far around each town (every terrain object in range
+			// is checked, so larger is slower); grid stations further out don't count as the next station
+			powerSearchRadius = 2000;
 
 			class Roles
 			{
