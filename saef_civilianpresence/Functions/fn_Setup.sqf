@@ -366,8 +366,8 @@ if (toUpper _type == "POWERCLUSTERS") exitWith
 	-- PLACEPOWER --
 	----------------
 
-	Places a Power Station module on each power cluster (PowerClusters) whose supply area reaches one of the
-	new towns, in the Power layer. A grid station supplies half way to the nearest other grid cluster (the
+	Places a Power Station module on each power cluster (PowerClusters, so within the search radius of the
+	towns), in the Power layer. A grid station supplies half way to the nearest other grid cluster (the
 	whole map when there is none), a generator the terrain's generatorRadius; the module's area shows it.
 	Its cluster radius covers the cluster's objects. Clusters that already have a station module are skipped.
 	Returns the number of stations placed.
@@ -388,7 +388,7 @@ if (toUpper _type == "PLACEPOWER") exitWith
 	private _powerLayer = -1;
 
 	{
-		_x params ["_kind", "_centre", "", "_reach"];
+		_x params ["_kind", "_centre", "_members", "_reach"];
 
 		private _radius = _terrain get "generatorRadius";
 		if (_kind == "grid") then
@@ -398,13 +398,15 @@ if (toUpper _type == "PLACEPOWER") exitWith
 			_radius = round (_nearest / 2);
 		};
 
-		private _reachesTown = (_townModules findIf {
-			private _size = (_x get3DENAttribute "size3") param [0, [200, 200, -1]];
-			(_x distance2D _centre) <= (_radius + ((_size select 0) max (_size select 1)))
-		}) >= 0;
 		private _hasStation = (_stations findIf { (_x distance2D _centre) <= (_reach + _clusterRadius) }) >= 0;
 
-		if (_reachesTown && { !_hasStation }) then
+		private _models = [];
+		{ _models pushBackUnique ([typeOf _x, (getModelInfo _x) select 0] select ((typeOf _x) == "")) } forEach _members;
+		[_scriptTag, 0, ["[PLACEPOWER] %1 cluster at %2: %3 objects (%4), reach %5 m, supply radius %6 m%7",
+			_kind, _centre apply { round _x }, count _members, _models joinString ", ", round _reach, _radius,
+			["", ", already has a station"] select _hasStation]] call RS_fnc_LoggingHelper;
+
+		if (!_hasStation) then
 		{
 			if (_powerLayer < 0) then { _powerLayer = _rootLayer add3DENLayer _powerLayerName };
 
