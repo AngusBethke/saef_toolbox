@@ -171,13 +171,40 @@ if (toUpper _type == "LAMPS") exitWith
 		_x params ["_position", "_radius", "_powered"];
 
 		private _before = _applied findIf { (_x select 0) isEqualTo _position };
-		private _wasPowered = [true, (_applied select _before) select 2] select (_before >= 0);
+		private _wasPowered = true;
+		if (_before >= 0) then { _wasPowered = (_applied select _before) select 2 };
 
 		if (_powered isNotEqualTo _wasPowered) then
 		{
 			["SwitchLamps", [_position, _radius]] spawn SAEF_CIVP_fnc_Ambience;
 		};
 	} forEach _zones;
+};
+
+/*
+	---------------
+	-- HASLIGHTS --
+	---------------
+
+	Returns true when objects of the class have lights of their own (config Reflectors), such as street
+	lamps, wooden poles with a lamp and fuel station roofs. Cached per class.
+*/
+if (toUpper _type == "HASLIGHTS") exitWith
+{
+	_params params [["_className", "", [""]]];
+
+	private _known = missionNamespace getVariable "SAEF_CIVP_LightClasses";
+	if (isNil "_known") then
+	{
+		_known = createHashMap;
+		missionNamespace setVariable ["SAEF_CIVP_LightClasses", _known];
+	};
+
+	if (_className in _known) exitWith { _known get _className };
+
+	private _hasLights = _className != "" && { (count (configFile >> "CfgVehicles" >> _className >> "Reflectors")) > 0 };
+	_known set [_className, _hasLights];
+	_hasLights
 };
 
 /*
@@ -189,7 +216,8 @@ if (toUpper _type == "LAMPS") exitWith
 	band every half second, so an outage (or the power coming back) spreads across the grid instead of
 	happening all at once, and a map-wide station never looks up every lamp in one go. Each lamp follows
 	the power where it stands at that moment (IsPoweredAt), so an overlapping working station keeps it lit.
-	Lamps are found once per 500 m cell.
+	Lamps are street lamps and any other object with lights (HasLights: lamp poles, fuel station roofs),
+	found once per 500 m cell.
 */
 if (toUpper _type == "SWITCHLAMPS") exitWith
 {
@@ -231,9 +259,10 @@ if (toUpper _type == "SWITCHLAMPS") exitWith
 		if !(_cellKey in _lamps) then
 		{
 			private _cellCentre = [((_cell select 0) + 0.5) * _cellSize, ((_cell select 1) + 0.5) * _cellSize, 0];
-			_lamps set [_cellKey, (nearestObjects [_cellCentre, ["Lamps_base_F"], _cellSize * 0.71, true]) select {
+			_lamps set [_cellKey, (nearestObjects [_cellCentre, ["Lamps_base_F", "Static"], _cellSize * 0.71, true]) select {
 				(getPosWorld _x) params ["_lampX", "_lampY"];
 				[floor (_lampX / _cellSize), floor (_lampY / _cellSize)] isEqualTo _cell
+					&& { ["HasLights", [typeOf _x]] call SAEF_CIVP_fnc_Ambience }
 			}];
 		};
 
