@@ -330,6 +330,8 @@ if (toUpper _type == "POWERCLUSTERS") exitWith
 	private _grid = _roles get "powerGrid";
 	private _objects = (nearestObjects [[worldSize / 2, worldSize / 2, 0], _grid + (_roles get "powerGenerators"), worldSize, false, true])
 		select { (toLower (typeOf _x)) in (_grid + (_roles get "powerGenerators")) };
+	[_scriptTag, 0, ["[POWERCLUSTERS] %1 power objects of %2 power classes on the map", count _objects,
+		count (_grid + (_roles get "powerGenerators"))]] call RS_fnc_LoggingHelper;
 
 	private _clusters = [];		// [kind, members]
 	{
@@ -364,15 +366,19 @@ if (toUpper _type == "POWERCLUSTERS") exitWith
 	new towns, in the Power layer. A grid station supplies half way to the nearest other grid cluster (the
 	whole map when there is none), a generator the terrain's generatorRadius; the module's area shows it.
 	Its cluster radius covers the cluster's objects. Clusters that already have a station module are skipped.
+	Returns the number of stations placed.
 */
 if (toUpper _type == "PLACEPOWER") exitWith
 {
 	_params params ["_rootLayer", "_townModules", "_terrain"];
 
-	if (_townModules isEqualTo []) exitWith {};
+	if (_townModules isEqualTo []) exitWith { 0 };
 
 	private _clusterRadius = _terrain get "clusterRadius";
 	private _clusters = ["PowerClusters", [_terrain get "roles", _clusterRadius]] call SAEF_CIVP_fnc_Setup;
+	[_scriptTag, 0, ["[PLACEPOWER] %1 power clusters on the map (%2 grid), checking %3 towns",
+		count _clusters, { (_x select 0) == "grid" } count _clusters, count _townModules]] call RS_fnc_LoggingHelper;
+	private _placed = 0;
 	private _gridCentres = (_clusters select { (_x select 0) == "grid" }) apply { _x select 1 };
 	private _stations = (all3DENEntities select 3) select { (typeOf _x) == "SAEF_ModuleCivilianPowerStation" };
 	private _powerLayer = -1;
@@ -403,8 +409,11 @@ if (toUpper _type == "PLACEPOWER") exitWith
 			_station set3DENAttribute ["SAEF_ModuleCivilianPowerStation_ClusterRadius", ceil (_reach + 10)];
 			_station set3DENLayer _powerLayer;
 			_stations pushBack _station;
+			_placed = _placed + 1;
 		};
 	} forEach _clusters;
+
+	_placed
 };
 
 /*
@@ -434,7 +443,8 @@ if (toUpper _type == "ROOTLAYER") exitWith
 	--------------
 
 	Fills every Civilian Setup module's radius. Towns that already have a Town module of the same name are
-	skipped.
+	skipped. Power stations are placed for every town, old and new, so generating again also adds the
+	stations that are missing.
 */
 if (toUpper _type == "GENERATE") exitWith
 {
@@ -471,14 +481,10 @@ if (toUpper _type == "GENERATE") exitWith
 		} forEach (["Towns", [_centre, _radius, _limitToAO, _terrain]] call SAEF_CIVP_fnc_Setup);
 	} forEach _setups;
 
-	if (_towns isEqualTo []) exitWith
-	{
-		["No new towns in range of the Civilian Setup modules", 0] call BIS_fnc_3DENNotification;
-	};
-
 	private _assigned = ["AssignBuildings", [_towns, _terrain]] call SAEF_CIVP_fnc_Setup;
 	private _homeCount = 0;
 	private _townModules = [];
+	private _stationCount = 0;
 
 	collect3DENHistory
 	{
@@ -498,11 +504,14 @@ if (toUpper _type == "GENERATE") exitWith
 			};
 		} forEach _towns;
 
-		["PlacePower", [_rootLayer, _townModules, _terrain]] call SAEF_CIVP_fnc_Setup;
+		private _allTowns = (all3DENEntities select 3) select { (typeOf _x) == "SAEF_ModuleCivilianTown" };
+		_stationCount = ["PlacePower", [_rootLayer, _allTowns, _terrain]] call SAEF_CIVP_fnc_Setup;
 	};
 
-	[_scriptTag, 0, ["[GENERATE] Placed %1 towns with %2 homes", count _townModules, _homeCount]] call RS_fnc_LoggingHelper;
-	[format ["Civilian setup: %1 towns, %2 homes", count _townModules, _homeCount], 0] call BIS_fnc_3DENNotification;
+	[_scriptTag, 0, ["[GENERATE] Placed %1 new towns with %2 homes, and %3 power stations", count _townModules, _homeCount, _stationCount]]
+		call RS_fnc_LoggingHelper;
+	[format ["Civilian setup: %1 new towns, %2 homes, %3 power stations", count _townModules, _homeCount, _stationCount], 0]
+		call BIS_fnc_3DENNotification;
 };
 
 /*
