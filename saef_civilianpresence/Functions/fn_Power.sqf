@@ -215,7 +215,9 @@ if (toUpper _type == "CHECK") exitWith
 		private _damaged = (_y get "cluster") findIf { !(alive _x) || { (damage _x) >= 0.5 } };
 		if ((_y get "powered") && { _damaged >= 0 }) then
 		{
-			["SetPowered", [_x, false, format ["%1 damaged", typeOf ((_y get "cluster") select _damaged)]]] call SAEF_CIVP_fnc_Power;
+			private _object = (_y get "cluster") select _damaged;
+			private _name = [typeOf _object, (getModelInfo _object) select 0] select ((typeOf _object) == "");
+			["SetPowered", [_x, false, format ["%1 damaged", _name]]] call SAEF_CIVP_fnc_Power;
 		};
 	} forEach (["GetStations"] call SAEF_CIVP_fnc_Power);
 };
