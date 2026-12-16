@@ -216,7 +216,7 @@ if (toUpper _type == "FINDPOWER") exitWith
 	private _terrainObjects = (nearestTerrainObjects [_position, [], _radius, false, true]) select {
 		(toLower ((getModelInfo _x) select 0)) in _models || { (toLower (typeOf _x)) in _classes }
 	};
-	private _placed = (nearestObjects [_position, _classes, _radius, false, true])
+	private _placed = (nearestObjects [_position, _classes, _radius, true])
 		select { (["PowerKind", [_x, _roles]] call SAEF_CIVP_fnc_Config) != "" };
 
 	private _found = _terrainObjects + _placed;

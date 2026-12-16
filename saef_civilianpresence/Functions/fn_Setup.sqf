@@ -174,7 +174,7 @@ if (toUpper _type == "ASSIGNBUILDINGS") exitWith
 			private _distance = _x distance2D _position;
 			private _current = _nearestTown getOrDefault [_key, [objNull, -1, 1e10]];
 			if (_distance < (_current select 2)) then { _nearestTown set [_key, [_x, _townIndex, _distance]] };
-		} forEach (nearestObjects [_position + [0], ["House", "Building"], _maxRadius, false, true]);
+		} forEach (nearestObjects [_position + [0], ["House", "Building"], _maxRadius, true]);
 	} forEach _towns;
 
 	private _result = _towns apply {
@@ -567,7 +567,7 @@ if (toUpper _type == "SURVEY") exitWith
 					private _role = ["ClassifyBuilding", [_x, _roles]] call SAEF_CIVP_fnc_Config;
 					_counts set [_className, [_role, 1, (_x buildingPos -1) isNotEqualTo []]];
 				};
-			} forEach (nearestObjects [_position + [0], ["House", "Building"], _maxRadius, false, true]);
+			} forEach (nearestObjects [_position + [0], ["House", "Building"], _maxRadius, true]);
 		} forEach (["Towns", [_centre, _radius, _limitToAO, _terrain]] call SAEF_CIVP_fnc_Setup);
 	} forEach (["SetupModules"] call SAEF_CIVP_fnc_Setup);
 
