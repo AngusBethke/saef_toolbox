@@ -24,7 +24,8 @@
 			TVs				a flickering blue light in the evening until bedtime, in some households
 			radios			music or chatter during the day within 40 m, in some households
 			street lamps	belong to the power stations: when a station's power changes, the lamps in its
-							supply area follow the power where each one stands (Lamps)
+							supply area follow the power where each one stands, spreading outwards from
+							the station (Lamps, SwitchLamps)
 
 		A house or lamp without power (SAEF_CIVP_fnc_Power IsPoweredAt) has none of these, so a station
 		going down darkens its whole supply area at once, apart from what a working generator still
@@ -156,18 +157,15 @@ if (toUpper _type == "START") exitWith
 	-----------
 
 	Client. Street lamps are run by the power stations, not the towns: when the published zones change,
-	the lamps in the supply area of every station whose power changed are switched to follow the power
-	where each one stands (IsPoweredAt, so an overlapping working station keeps them lit). Lamps are found
-	once per station; at mission start only stations that start off are visited.
+	the lamps in the supply area of every station whose power changed are switched (SwitchLamps). At
+	mission start only stations that start off are visited.
 */
 if (toUpper _type == "LAMPS") exitWith
 {
 	private _zones = ["GetZones"] call SAEF_CIVP_fnc_Power;
 	private _applied = missionNamespace getVariable ["SAEF_CIVP_LampZones", []];
 	if (_zones isEqualTo _applied) exitWith {};
-
-	private _lamps = missionNamespace getVariable ["SAEF_CIVP_Lamps", createHashMap];
-	private _lampState = missionNamespace getVariable ["SAEF_CIVP_LampState", createHashMap];
+	missionNamespace setVariable ["SAEF_CIVP_LampZones", +_zones];
 
 	{
 		_x params ["_position", "_radius", "_powered"];
@@ -177,22 +175,79 @@ if (toUpper _type == "LAMPS") exitWith
 
 		if (_powered isNotEqualTo _wasPowered) then
 		{
-			private _key = str [_position, _radius];
-			if !(_key in _lamps) then { _lamps set [_key, nearestObjects [ASLToAGL _position, ["Lamps_base_F"], _radius, true]] };
-
-			{
-				private _lampPowered = ["IsPoweredAt", [getPosASL _x, _zones]] call SAEF_CIVP_fnc_Power;
-				private _lampKey = str (getPosWorld _x);
-				if ((_lampState getOrDefault [_lampKey, true]) isNotEqualTo _lampPowered) then
-				{
-					_x switchLight (["OFF", "AUTO"] select _lampPowered);
-					_lampState set [_lampKey, _lampPowered];
-				};
-			} forEach (_lamps get _key);
+			["SwitchLamps", [_position, _radius]] spawn SAEF_CIVP_fnc_Ambience;
 		};
 	} forEach _zones;
+};
 
-	missionNamespace setVariable ["SAEF_CIVP_LampZones", +_zones];
+/*
+	-----------------
+	-- SWITCHLAMPS --
+	-----------------
+
+	Client, spawned. Switches the lamps of a station's supply area outwards from the station, one 500 m
+	band every half second, so an outage (or the power coming back) spreads across the grid instead of
+	happening all at once, and a map-wide station never looks up every lamp in one go. Each lamp follows
+	the power where it stands at that moment (IsPoweredAt), so an overlapping working station keeps it lit.
+	Lamps are found once per 500 m cell.
+*/
+if (toUpper _type == "SWITCHLAMPS") exitWith
+{
+	_params params [["_position", [0, 0, 0], [[]]], ["_radius", 0, [0]]];
+
+	private _cellSize = 500;
+	private _lamps = missionNamespace getVariable ["SAEF_CIVP_Lamps", createHashMap];
+	private _lampState = missionNamespace getVariable ["SAEF_CIVP_LampState", createHashMap];
+
+	_position params ["_px", "_py"];
+	private _firstX = floor (((_px - _radius) max 0) / _cellSize);
+	private _lastX = floor (((_px + _radius) min (worldSize - 1)) / _cellSize);
+	private _firstY = floor (((_py - _radius) max 0) / _cellSize);
+	private _lastY = floor (((_py + _radius) min (worldSize - 1)) / _cellSize);
+
+	// [distance from the station, cell] for every cell that reaches into the supply area, nearest first
+	private _cells = [];
+	for "_cellX" from _firstX to _lastX do
+	{
+		for "_cellY" from _firstY to _lastY do
+		{
+			private _distance = [(_cellX + 0.5) * _cellSize, (_cellY + 0.5) * _cellSize] distance2D _position;
+			if (_distance <= (_radius + (_cellSize * 0.71))) then { _cells pushBack [_distance, [_cellX, _cellY]] };
+		};
+	};
+	_cells sort true;
+
+	private _band = 0;
+	{
+		_x params ["_distance", "_cell"];
+
+		if (floor (_distance / _cellSize) > _band) then
+		{
+			_band = floor (_distance / _cellSize);
+			sleep 0.5;
+		};
+
+		private _cellKey = str _cell;
+		if !(_cellKey in _lamps) then
+		{
+			private _cellCentre = [((_cell select 0) + 0.5) * _cellSize, ((_cell select 1) + 0.5) * _cellSize, 0];
+			_lamps set [_cellKey, (nearestObjects [_cellCentre, ["Lamps_base_F"], _cellSize * 0.71, true]) select {
+				(getPosWorld _x) params ["_lampX", "_lampY"];
+				[floor (_lampX / _cellSize), floor (_lampY / _cellSize)] isEqualTo _cell
+			}];
+		};
+
+		private _zones = ["GetZones"] call SAEF_CIVP_fnc_Power;
+		{
+			private _lampPowered = ["IsPoweredAt", [getPosASL _x, _zones]] call SAEF_CIVP_fnc_Power;
+			private _lampKey = str (getPosWorld _x);
+			if ((_lampState getOrDefault [_lampKey, true]) isNotEqualTo _lampPowered) then
+			{
+				_x switchLight (["OFF", "AUTO"] select _lampPowered);
+				_lampState set [_lampKey, _lampPowered];
+			};
+		} forEach (_lamps get _cellKey);
+	} forEach _cells;
 };
 
 /*

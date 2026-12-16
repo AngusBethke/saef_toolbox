@@ -78,7 +78,8 @@ gets, on the clipboard.
   lights, TVs and radios go off at once. Where areas overlap, any working station is enough, so a generator
   keeps its surroundings lit when the grid is down. Places no station covers always have power. Tick a
   station's **Start Off** to begin the mission without its power. Street lamps belong to the stations, not the
-  towns: when a station's power changes, every lamp in its supply area follows it, in towns or not.
+  towns: when a station's power changes, every lamp in its supply area follows it, in towns or not,
+  spreading outwards from the station by 500 m every half second.
 - **Ambience** (local to each player). House lights while a household is up after dark, going out one
   household at a time as each goes to bed; flickering TVs in the evening; radios by day; dogs in some yards.
 - **Ruins.** When a furnished building becomes a ruin, the server removes its interior objects.
