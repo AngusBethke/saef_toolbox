@@ -100,7 +100,12 @@ if (toUpper _type == "SPAWN") exitWith
 		_aircraft setPosASL [_posX, _posY, _height];
 	};
 
+	// A plane left standing in the air falls hundreds of metres before it flies
 	private _spawnSpeed = ["Profile", [_className, "spawnSpeed"]] call SAEF_ABN_fnc_Aircraft;
+	if ((_spawnSpeed == 0) && {_aircraft isKindOf "Plane"}) then
+	{
+		_spawnSpeed = 2 * (getNumber (configOf _aircraft >> "stallSpeed")) / 3.6;	// km/h in the config
+	};
 	if (_spawnSpeed > 0) then
 	{
 		_aircraft setVelocityModelSpace [0, _spawnSpeed, 0];

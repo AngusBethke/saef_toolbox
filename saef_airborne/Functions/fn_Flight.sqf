@@ -72,7 +72,7 @@ if (toUpper _type == "CREATE") exitWith
 		["closeDistance", 900],		// boarding closes this far from the drop zone (metres)
 		["redDistance", 800],		// red light: unlock, static-line jumpers stand up
 		["greenDistance", 400],		// green light: jump, drop the cargo or the empty chutes
-		["jumpInterval", 5],		// seconds between jumpers (at least 5 for static-line jumpers)
+		["jumpInterval", 1],		// seconds between jumpers (at least 5 for static-line jumpers)
 		["jumpStyle", ""],			// EJECT or STATICLINE; "" takes the aircraft profile's
 		["screenText", ""],			// text on the black screen while boarding
 		["hideHud", false],			// hide the HUD from boarding to landing
@@ -361,7 +361,7 @@ if (toUpper _type == "REQUEST") exitWith
 			createHashMapFromArray
 			[
 				["closeDistance", 1500], ["redDistance", 600], ["greenDistance", 200],
-				["jumpInterval", 1], ["jumpStyle", "EJECT"]
+				["jumpStyle", "EJECT"]
 			]
 		]] call SAEF_ABN_fnc_Flight;
 
