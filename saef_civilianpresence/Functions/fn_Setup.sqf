@@ -3,7 +3,7 @@
 	@class Setup
 	@method SAEF_CIVP_fnc_Setup
 	@file fn_Setup.sqf
-	@summary Eden: generates the civilian setup modules (Generate, Furnish, Clear, Survey, Towns, AssignBuildings, IsExcluded, ExclusionAreas, Spread, PlaceTown, PowerClusters, PlacePower)
+	@summary Eden: generates the civilian setup modules (Generate, Furnish, Clear, Survey, Towns, AssignBuildings, IsExcluded, ExclusionAreas, AreaSize, Spread, PlaceTown, PowerClusters, PlacePower)
 
 	@param string _type The method
 	@param ?array _params The method's parameters
@@ -138,7 +138,7 @@ if (toUpper _type == "ISEXCLUDED") exitWith
 if (toUpper _type == "EXCLUSIONAREAS") exitWith
 {
 	((all3DENEntities select 3) select { (typeOf _x) == "SAEF_ModuleCivilianExclusion" }) apply {
-		((_x get3DENAttribute "size3") param [0, [15, 15, -1]]) params ["_a", "_b"];
+		(["AreaSize", [_x, [15, 15]]] call SAEF_CIVP_fnc_Setup) params ["_a", "_b"];
 		[
 			(_x get3DENAttribute "position") param [0, [0, 0, 0]],
 			_a, _b,
@@ -146,6 +146,25 @@ if (toUpper _type == "EXCLUSIONAREAS") exitWith
 			(_x get3DENAttribute "isRectangle") param [0, false]
 		]
 	}
+};
+
+/*
+	--------------
+	-- AREASIZE --
+	--------------
+
+	Eden. Returns a module's area as [a, b], or the default when it can't be read. The modules' areas have no
+	height, so Eden keeps them in "size2"; setting "size3" on them returns true but changes nothing
+	(https://feedback.bistudio.com/T188361).
+*/
+if (toUpper _type == "AREASIZE") exitWith
+{
+	_params params ["_module", "_default"];
+
+	private _size = (_module get3DENAttribute "size2") param [0, []];
+	if ((count _size) < 2) then { _size = (_module get3DENAttribute "size3") param [0, _default] };
+
+	_size select [0, 2]
 };
 
 /*
@@ -264,7 +283,7 @@ if (toUpper _type == "PLACETOWN") exitWith
 	private _radius = ((_buildings get "radius") + 25) max (_terrain get "minTownRadius");
 
 	private _townModule = create3DENEntity ["Logic", "SAEF_ModuleCivilianTown", _position + [0]];
-	_townModule set3DENAttribute ["size3", [_radius, _radius, -1]];
+	_townModule set3DENAttribute ["size2", [_radius, _radius]];	// not size3, see AreaSize
 	_townModule set3DENAttribute ["SAEF_ModuleCivilianTown_TownName", _name];
 	_townModule set3DENLayer _layer;
 
@@ -330,7 +349,7 @@ if (toUpper _type == "POWERCLUSTERS") exitWith
 
 	private _objects = [];
 	{
-		private _size = (_x get3DENAttribute "size3") param [0, [200, 200, -1]];
+		private _size = ["AreaSize", [_x, [200, 200]]] call SAEF_CIVP_fnc_Setup;
 		_objects append (["FindPower", [getPosATL _x, _searchRadius + ((_size select 0) max (_size select 1)), _roles]] call SAEF_CIVP_fnc_Config);
 	} forEach _townModules;
 	_objects = _objects arrayIntersect _objects;
@@ -425,7 +444,7 @@ if (toUpper _type == "PLACEPOWER") exitWith
 			if (_powerLayer < 0) then { _powerLayer = _rootLayer add3DENLayer _powerLayerName };
 
 			private _station = create3DENEntity ["Logic", "SAEF_ModuleCivilianPowerStation", _centre + [0]];
-			_station set3DENAttribute ["size3", [_radius, _radius, -1]];
+			_station set3DENAttribute ["size2", [_radius, _radius]];	// not size3, see AreaSize
 			_station set3DENAttribute ["SAEF_ModuleCivilianPowerStation_ClusterRadius", ceil (_reach + 10)];
 			_station set3DENLayer _powerLayer;
 			_stations pushBack _station;
