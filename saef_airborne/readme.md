@@ -59,6 +59,24 @@ value, two hours by default; `0` never stops). Stop them sooner with
 `missionNamespace setVariable ["SAEF_ABN_Invasion_Stop", true, true];`. Swap the C-47 for a modern transport (and
 drop the IFA3 guns) for a modern mass drop.
 
+##### Flares and missiles
+
+For a modern invasion, add one more value to the end of the config. The aircraft then drop flares every 15 to 45
+seconds, and missile teams on the ground sometimes fire at them:
+
+```sqf
+	[true, true, true],
+	[
+		"MissileTeam_Spawn_",					// a team stands on every marker with this prefix
+		["rhs_vdv_aa", "rhs_Igla_AA_pod_vdv"],	// soldiers or crewed launchers
+		0.3,									// chance that a drop of flares draws a missile
+		"M_Titan_AA"							// the missile's ammo class
+	]
+```
+
+It is a show: the missiles burst at the flares and hit nobody, and the teams never fire at the players' own aircraft.
+Killing a team stops its missiles. `SAEF_ABN_Invasion_Stop` stops all of it with the rest of the ambience.
+
 Beacon paradrops always use ACE parachutes, whatever the aircraft's profile says.
 
 #### Beacon paradrops and cargo drops
