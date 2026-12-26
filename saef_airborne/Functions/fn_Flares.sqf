@@ -3,7 +3,7 @@
 	@class Flares
 	@method SAEF_ABN_fnc_Flares
 	@file fn_Flares.sqf
-	@summary Flares and missiles over a modern invasion: LaunchSites, Run, Show, Release, Chase
+	@summary Flares and missiles over a modern invasion: LaunchSites, Run, Release, Chase
 
 	@param string _type The method to run
 	@param ?array _params The method's parameters
@@ -17,13 +17,13 @@
 	Description:
 		The invasion's aircraft drop flares now and then, and now and then a missile team on the ground fires at them.
 
-		It is a show and harms nobody: each player's machine makes its own flares and missiles, and a missile bursts
-		at the flare it chases. The server only decides when an aircraft drops flares and which team fires. The teams
-		are real, so killing them stops their missiles, but they never open fire by themselves.
+		The server decides when an aircraft drops flares and which team fires. The machine that owns the aircraft makes
+		the flares, and the machine that owns the team makes and flies the missile, once for everyone. A missile bursts
+		at the flare it chases, without its warhead. Killing a team stops its missiles; it never opens fire by itself.
 
 	How to Call:
 		[
-			_type,		// The method: LaunchSites, Run, Show, Release, Chase
+			_type,		// The method: LaunchSites, Run, Release, Chase
 			_params		// (Optional) The method's parameters
 		] call SAEF_ABN_fnc_Flares;
 */
@@ -111,39 +111,19 @@ if (toUpper _type == "RUN") exitWith
 			if !(_inRange isEqualTo []) then { _team = selectRandom _inRange; };
 		};
 
-		["Show", [_aircraft, _team, _missileAmmo]] remoteExec ["SAEF_ABN_fnc_Flares", [0, -2] select isDedicated];
+		["Release", [_aircraft, _team, _missileAmmo]] remoteExec ["SAEF_ABN_fnc_Flares", _aircraft];
 		sleep (15 + random 30);
 	};
 };
 
 /*
-	-- SHOW --
-	Player's machine: shows the flares, and the missile if a team fires, when they are near enough to see. Must be
-	spawned (remoteExec does).
-*/
-if (toUpper _type == "SHOW") exitWith
-{
-	_params params [["_aircraft", objNull, [objNull]], ["_team", objNull, [objNull]], ["_missileAmmo", "", [""]]];
-
-	private _visibleRange = 5000;
-	if (!hasInterface || {(positionCameraToWorld [0, 0, 0]) distance2D _aircraft > _visibleRange}) exitWith {};
-
-	private _flares = ["Release", [_aircraft]] call SAEF_ABN_fnc_Flares;
-
-	if (!(isNull _team) && {!(_flares isEqualTo [])}) then
-	{
-		["Chase", [getPosASL _team, _flares select ((count _flares) - 1), _missileAmmo]] call SAEF_ABN_fnc_Flares;
-	};
-};
-
-/*
 	-- RELEASE --
-	Drops eight flares from under the aircraft's tail, to the left and right in turn. They exist only on this
-	machine. Returns them. Call it from scheduled code.
+	The aircraft's machine: drops eight flares from under the tail, to the left and right in turn, and has the team
+	(if one is given) fire a missile at the last one. Returns the flares. Call it from scheduled code.
 */
 if (toUpper _type == "RELEASE") exitWith
 {
-	_params params [["_aircraft", objNull, [objNull]]];
+	_params params [["_aircraft", objNull, [objNull]], ["_team", objNull, [objNull]], ["_missileAmmo", "", [""]]];
 
 	private _flares = [];
 
@@ -154,7 +134,7 @@ if (toUpper _type == "RELEASE") exitWith
 		private _sideways = [-1, 1] select ((_i mod 2) == 0);
 		private _position = _aircraft modelToWorldWorld [_sideways * 2, -10, -4];
 
-		private _flare = "CMflareAmmo" createVehicleLocal (ASLToAGL _position);
+		private _flare = createVehicle ["CMflareAmmo", ASLToAGL _position, [], 0, "CAN_COLLIDE"];
 		_flare setPosASL _position;
 		_flare setVelocity (
 			((velocity _aircraft) vectorMultiply 0.8) vectorAdd (_aircraft vectorModelToWorld [_sideways * 20, 0, -10])
@@ -164,30 +144,45 @@ if (toUpper _type == "RELEASE") exitWith
 		sleep 0.15;
 	};
 
+	if (!(isNull _team) && {!(_flares isEqualTo [])}) then
+	{
+		private _flare = _flares select ((count _flares) - 1);
+		["Chase", [_team, _flare, getPosASL _flare, _missileAmmo]] remoteExecCall ["SAEF_ABN_fnc_Flares", _team];
+	};
+
 	_flares
 };
 
 /*
 	-- CHASE --
-	Fires a missile from the position (ASL) at the flare, and bursts it there. It exists only on this machine, and
-	is removed before its warhead goes off. Returns the missile.
+	The team's machine: fires a missile from the team at the flare, and bursts it there, removing it before its
+	warhead goes off. The flare's position (ASL) is the target if the flare isn't known here. Returns the missile.
 */
 if (toUpper _type == "CHASE") exitWith
 {
-	_params params [["_from", [0, 0, 0], [[]], 3], ["_flare", objNull, [objNull]], ["_missileAmmo", "", [""]]];
+	_params params
+	[
+		["_team", objNull, [objNull]],
+		["_flare", objNull, [objNull]],
+		["_flarePosition", [0, 0, 0], [[]], 3],
+		["_missileAmmo", "", [""]]
+	];
 
-	private _launchPosition = _from vectorAdd [0, 0, 2];
-	private _direction = _launchPosition vectorFromTo (getPosASL _flare);
+	if (!alive _team) exitWith { objNull };
 
-	private _missile = _missileAmmo createVehicleLocal (ASLToAGL _launchPosition);
+	private _launchPosition = (getPosASL _team) vectorAdd [0, 0, 2];
+	private _target = [_flare, _flarePosition] select (isNull _flare);
+	private _direction = _launchPosition vectorFromTo _flarePosition;
+
+	private _missile = createVehicle [_missileAmmo, ASLToAGL _launchPosition, [], 0, "CAN_COLLIDE"];
 	_missile setPosASL _launchPosition;
 	_missile setVectorDirAndUp [_direction, ["Up", [_direction]] call SAEF_EW_fnc_Guidance];
 
-	["Steer", [_missile, _flare, 350, {
+	["Steer", [_missile, _target, 350, {
 		params ["_missile"];
 		private _burst = getPosASL _missile;
 		deleteVehicle _missile;
-		"SmallSecondary" createVehicleLocal (ASLToAGL _burst);
+		createVehicle ["SmallSecondary", ASLToAGL _burst, [], 0, "CAN_COLLIDE"];
 	}, 15, [], 0.1]] call SAEF_EW_fnc_Guidance;
 
 	_missile
