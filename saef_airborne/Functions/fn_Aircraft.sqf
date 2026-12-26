@@ -90,8 +90,9 @@ if (toUpper _type == "SPAWN") exitWith
 	private _height = ["Profile", [_className, "height"]] call SAEF_ABN_fnc_Aircraft;
 	_position params ["_posX", "_posY"];
 
-	([[_posX, _posY, _height], _direction, _className, _side] call BIS_fnc_spawnVehicle)
-		params ["_aircraft", "_crew", "_group"];
+	private _aircraft = createVehicle [_className, [_posX, _posY, _height], [], 0, "FLY"];
+	private _group = _side createVehicleCrew _aircraft;
+	_aircraft setDir _direction;
 
 	// Hold the height over land and over water alike
 	_aircraft setPosATL [_posX, _posY, _height];
@@ -100,7 +101,7 @@ if (toUpper _type == "SPAWN") exitWith
 		_aircraft setPosASL [_posX, _posY, _height];
 	};
 
-	// A plane left standing in the air falls hundreds of metres before it flies
+	// Turned and moved into place, a plane may have lost the speed it was created with, and without speed it falls
 	private _spawnSpeed = ["Profile", [_className, "spawnSpeed"]] call SAEF_ABN_fnc_Aircraft;
 	if ((_spawnSpeed == 0) && {_aircraft isKindOf "Plane"}) then
 	{
