@@ -74,8 +74,9 @@ seconds, and missile teams on the ground sometimes fire at them:
 	]
 ```
 
-It is a show: the missiles burst at the flares and hit nobody, and the teams never fire at the players' own aircraft.
-Killing a team stops its missiles. `SAEF_ABN_Invasion_Stop` stops all of it with the rest of the ambience.
+The machine that owns the aircraft makes the flares, and the machine that owns the team flies the missile. A missile
+bursts at its flare without its warhead, but one that hits something on the way there does go off. The teams never fire
+at the players' own aircraft, and killing a team stops its missiles. `SAEF_ABN_Invasion_Stop` stops all of it with the rest of the ambience.
 
 Beacon paradrops always use ACE parachutes, whatever the aircraft's profile says.
 
