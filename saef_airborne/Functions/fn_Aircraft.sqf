@@ -299,12 +299,16 @@ if (toUpper _type == "WATCHDOG") exitWith
 	private _maxRecoveries = 5;
 	private _recoveries = 0;
 
-	while { (alive _aircraft) && {_recoveries <= _maxRecoveries} } do
+	// Remove runs on another machine than the crew's when they live on a headless client
+	private _isFlying = { (alive _aircraft) && {!(_aircraft getVariable ["SAEF_ABN_Removing", false])} };
+
+	while { (call _isFlying) && {_recoveries <= _maxRecoveries} } do
 	{
-		if (((getPosATL _aircraft) select 2) < 30) then
+		private _currentPosition = getPosATL _aircraft;
+		if (((_currentPosition select 2) < 30) && _isFlying) then
 		{
 			_recoveries = _recoveries + 1;
-			[_scriptTag, 2, ["Aircraft [%1] is too low, recovery %2 of %3", _aircraft, _recoveries, _maxRecoveries]]
+			[_scriptTag, 2, ["Aircraft [%1] is too low at %4, recovery %2 of %3", _aircraft, _recoveries, _maxRecoveries, _currentPosition]]
 				call RS_fnc_LoggingHelper;
 
 			_position params ["_posX", "_posY"];
@@ -317,7 +321,7 @@ if (toUpper _type == "WATCHDOG") exitWith
 		sleep 1;
 	};
 
-	if (alive _aircraft && {_recoveries > _maxRecoveries}) then
+	if ((call _isFlying) && {_recoveries > _maxRecoveries}) then
 	{
 		[_scriptTag, 1, ["Aircraft [%1] could not be recovered, removing it", _aircraft]] call RS_fnc_LoggingHelper;
 		["Remove", [_aircraft]] call SAEF_ABN_fnc_Aircraft;
@@ -363,6 +367,7 @@ if (toUpper _type == "REMOVE") exitWith
 	};
 
 	[_scriptTag, 3, ["Deleting aircraft [%1] and its crew", _aircraft]] call RS_fnc_LoggingHelper;
+	_aircraft setVariable ["SAEF_ABN_Removing", true, true];	// stops its watchdog
 
 	{
 		if (!isPlayer _x) then
