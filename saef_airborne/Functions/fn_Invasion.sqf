@@ -3,7 +3,7 @@
 	@class Invasion
 	@method SAEF_ABN_fnc_Invasion
 	@file fn_Invasion.sqf
-	@summary Invasion methods: Start, JoinLate, AddBoardAction, AAGuns, AAFire, AmbientWave
+	@summary Invasion methods: Start, JoinLate, AddBoardAction, AAGuns, AAGun, AAFire, AmbientWave
 
 	@param string _type The method to run
 	@param ?array _params The method's parameters
@@ -43,7 +43,7 @@
 		], true];
 
 		Flares and missiles: the aircraft drop flares, and missile teams on the ground sometimes fire at them. It is a
-		show and hits nobody (see fn_Flares.sqf). Leave it out for wars without guided missiles.
+		show, aimed at the flares (see fn_Flares.sqf). Leave it out for wars without guided missiles.
 			[
 				"MissileTeam_Spawn_",							// marker prefix of the missile teams
 				["rhs_vdv_aa"],									// their classes: soldiers or crewed launchers
@@ -53,12 +53,14 @@
 
 		Framework missions get a "Start Invasion" admin action. Elsewhere, start it on the server (a server-only
 		trigger): ["Start"] spawn SAEF_ABN_fnc_Invasion;
+		With headless clients connected, all of its AI (planes, crews, AI jumpers, guns and missile teams) lives on
+		them, each on the one with the fewest AI at that moment.
 		The AA fire and ambient planes run for the whole mission by default, up to the ambient timeout. Stop them
 		earlier with: missionNamespace setVariable ["SAEF_ABN_Invasion_Stop", true, true];
 
 	How to Call:
 		[
-			_type,		// The method: Start, JoinLate, AddBoardAction, AAGuns, AAFire, AmbientWave
+			_type,		// The method: Start, JoinLate, AddBoardAction, AAGuns, AAGun, AAFire, AmbientWave
 			_params		// (Optional) The method's parameters
 		] call SAEF_ABN_fnc_Invasion;
 */
@@ -134,28 +136,27 @@ if (toUpper _type == "CREATEFLIGHT") exitWith
 			["fillers", _fillers],
 			["flak", _flak],
 			["misdrop", _misdrop],
-			["hideHud", _hideHud]
+			["hideHud", _hideHud],
+			["flares", ["FlareOptions"] call SAEF_ABN_fnc_Invasion]
 		]
 	]] call SAEF_ABN_fnc_Flight;
 
-	private _aircraft = ["Start", [_id]] call SAEF_ABN_fnc_Flight;
-	["DropFlares", [_aircraft]] call SAEF_ABN_fnc_Invasion;
+	["Start", [_id]] call SAEF_ABN_fnc_Flight;
 	_id
 };
 
 /*
-	-- DROPFLARES --
-	Internal: has an invasion or ambient aircraft drop flares along its route, if the config asks for them.
+	-- FLAREOPTIONS --
+	Internal: the flares option of an invasion or ambient flight, from the config: [missile chance, missile ammo], or []
+	for none.
 */
-if (toUpper _type == "DROPFLARES") exitWith
+if (toUpper _type == "FLAREOPTIONS") exitWith
 {
-	_params params [["_aircraft", objNull, [objNull]]];
-
 	private _flares = (["Config"] call SAEF_ABN_fnc_Invasion) select 12;
-	if (_flares isEqualTo []) exitWith {};
+	if (_flares isEqualTo []) exitWith { [] };
 
 	_flares params ["", "", ["_missileChance", 0.3, [0]], ["_missileAmmo", "M_Titan_AA", [""]]];
-	["Run", [_aircraft, _missileChance, _missileAmmo]] spawn SAEF_ABN_fnc_Flares;
+	[_missileChance, _missileAmmo]
 };
 
 /*
@@ -197,17 +198,12 @@ if (toUpper _type == "START") exitWith
 		};
 	};
 
-	// The AA guns can live on a headless client
-	if !(_antiAir isEqualTo []) then
-	{
-		[["AAGuns", [_antiAir, _antiAirSide]], "SAEF_ABN_fnc_Invasion"] call RS_fnc_ExecScriptHandler;
-	};
+	["AAGuns", [_antiAir, _antiAirSide]] spawn SAEF_ABN_fnc_Invasion;
 
-	// The missile teams stay on the server, which picks who fires
 	if !(_flares isEqualTo []) then
 	{
 		_flares params ["_prefix", "_classes"];
-		["LaunchSites", [_prefix, _classes, _antiAirSide]] call SAEF_ABN_fnc_Flares;
+		["LaunchSites", [_prefix, _classes, _antiAirSide]] spawn SAEF_ABN_fnc_Flares;
 	};
 
 	for "_wave" from 0 to (_waves - 1) do
@@ -248,8 +244,9 @@ if (toUpper _type == "START") exitWith
 			};
 		};
 
-		sleep 1;
-	};};
+		sleep 2;	// lets the plane count for the headless client that gets it
+	};
+};
 
 /*
 	-- JOINLATE --
@@ -313,8 +310,8 @@ if (toUpper _type == "ADDBOARDACTION") exitWith
 
 /*
 	-- AAGUNS --
-	Spawns an AA gun or searchlight on every marker with each prefix and sets it firing (or watching) into the
-	sky until SAEF_ABN_Invasion_Stop. Must be spawned.
+	Puts an AA gun or searchlight on every marker with each prefix, spread over the headless clients. Server only.
+	Must be spawned.
 */
 if (toUpper _type == "AAGUNS") exitWith
 {
@@ -324,19 +321,31 @@ if (toUpper _type == "AAGUNS") exitWith
 		_x params [["_prefix", "", [""]], ["_classes", [], [[]]], ["_doFire", true, [true]]];
 
 		{
-			private _marker = _x;
-			([markerPos _marker, markerDir _marker, selectRandom _classes, _side] call BIS_fnc_spawnVehicle)
-				params ["_gun", "_crew", "_group"];
-
-			_gun setVariable ["acex_headless_blacklist", true];
-			{
-				_x setSkill 1;
-				_x setVariable ["acex_headless_blacklist", true];
-			} forEach (units _group);
-
-			["AAFire", [_crew select 0, _doFire]] spawn SAEF_ABN_fnc_Invasion;
+			[["AAGun", [_x, selectRandom _classes, _side, _doFire]], "SAEF_ABN_fnc_Invasion"] call RS_fnc_ExecScriptHandler;
+			sleep 2;	// lets the gun count for the headless client that gets it
 		} forEach (allMapMarkers select { (_x find _prefix) == 0 });
 	} forEach _antiAir;
+};
+
+/*
+	-- AAGUN --
+	Internal, on the machine that will own the gun: spawns it on the marker and sets it firing (or watching) into the
+	sky until SAEF_ABN_Invasion_Stop.
+*/
+if (toUpper _type == "AAGUN") exitWith
+{
+	_params params [["_marker", "", [""]], ["_className", "", [""]], ["_side", west, [west]], ["_doFire", true, [true]]];
+
+	([markerPos _marker, markerDir _marker, _className, _side] call BIS_fnc_spawnVehicle)
+		params ["_gun", "_crew", "_group"];
+
+	_gun setVariable ["acex_headless_blacklist", true, true];
+	{
+		_x setSkill 1;
+		_x setVariable ["acex_headless_blacklist", true, true];
+	} forEach (units _group);
+
+	["AAFire", [_crew select 0, _doFire]] spawn SAEF_ABN_fnc_Invasion;
 };
 
 /*
@@ -387,7 +396,7 @@ if (toUpper _type == "AMBIENTWAVE") exitWith
 
 	while { !(missionNamespace getVariable ["SAEF_ABN_Invasion_Stop", false]) } do
 	{
-		private _aircraft = [];
+		private _flights = [];
 
 		for "_i" from 1 to _planeCount do
 		{
@@ -405,19 +414,20 @@ if (toUpper _type == "AMBIENTWAVE") exitWith
 				createHashMapFromArray
 				[
 					["closeDistance", _dropDistance], ["redDistance", _dropDistance],
-					["greenDistance", _dropDistance], ["dummies", true]
+					["greenDistance", _dropDistance], ["dummies", true],
+					["flares", ["FlareOptions"] call SAEF_ABN_fnc_Invasion]
 				]
 			]] call SAEF_ABN_fnc_Flight;
 
-			private _plane = ["Start", [_id]] call SAEF_ABN_fnc_Flight;
-			["DropFlares", [_plane]] call SAEF_ABN_fnc_Invasion;
-			_aircraft pushBack _plane;
+			["Start", [_id]] call SAEF_ABN_fnc_Flight;
+			_flights pushBack _id;
 			sleep 2;
 		};
 
 		waitUntil {
 			sleep 10;
-			(_aircraft findIf { alive _x }) < 0
+			private _registry = ["Registry"] call SAEF_ABN_fnc_Flight;
+			(_flights findIf { _x in _registry }) < 0
 		};
 	};
 };

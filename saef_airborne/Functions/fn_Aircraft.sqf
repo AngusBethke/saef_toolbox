@@ -15,8 +15,8 @@
 	fn_Aircraft.sqf
 
 	Description:
-		Spawning, routing and cleaning up the aircraft behind every airborne insertion. Server side, except
-		Profile, which any machine can read.
+		Spawning, routing and cleaning up the aircraft behind every airborne insertion. Spawn runs on the machine
+		that will own the aircraft; Route, Lights and Watchdog run where it lives. Any machine can read Profile.
 
 	How to Call:
 		[
@@ -90,8 +90,9 @@ if (toUpper _type == "SPAWN") exitWith
 	private _height = ["Profile", [_className, "height"]] call SAEF_ABN_fnc_Aircraft;
 	_position params ["_posX", "_posY"];
 
-	([[_posX, _posY, _height], _direction, _className, _side] call BIS_fnc_spawnVehicle)
-		params ["_aircraft", "_crew", "_group"];
+	private _aircraft = createVehicle [_className, [_posX, _posY, _height], [], 0, "FLY"];
+	private _group = _side createVehicleCrew _aircraft;
+	_aircraft setDir _direction;
 
 	// Hold the height over land and over water alike
 	_aircraft setPosATL [_posX, _posY, _height];
@@ -100,7 +101,12 @@ if (toUpper _type == "SPAWN") exitWith
 		_aircraft setPosASL [_posX, _posY, _height];
 	};
 
+	// Turned and moved into place, a plane may have lost the speed it was created with, and without speed it falls
 	private _spawnSpeed = ["Profile", [_className, "spawnSpeed"]] call SAEF_ABN_fnc_Aircraft;
+	if ((_spawnSpeed == 0) && {_aircraft isKindOf "Plane"}) then
+	{
+		_spawnSpeed = 2 * (getNumber (configOf _aircraft >> "stallSpeed")) / 3.6;	// km/h in the config
+	};
 	if (_spawnSpeed > 0) then
 	{
 		_aircraft setVelocityModelSpace [0, _spawnSpeed, 0];
@@ -114,13 +120,13 @@ if (toUpper _type == "SPAWN") exitWith
 	{
 		_x allowDamage false;
 		_x allowFleeing 0;
-		_x setVariable ["acex_headless_blacklist", true];
+		_x setVariable ["acex_headless_blacklist", true, true];
 	} forEach (units _group);
 
 	_group setBehaviour "CARELESS";
 	_aircraft flyInHeight _height;
 	_aircraft allowDamage false;
-	_aircraft setVariable ["acex_headless_blacklist", true];
+	_aircraft setVariable ["acex_headless_blacklist", true, true];
 	_aircraft setVehicleLock "LOCKED";
 
 	clearWeaponCargoGlobal _aircraft;
