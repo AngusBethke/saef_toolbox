@@ -3,7 +3,7 @@
 	@class Flares
 	@method SAEF_ABN_fnc_Flares
 	@file fn_Flares.sqf
-	@summary Flares and missiles over a modern invasion: LaunchSites, LaunchSite, AddSite, Run, Release, Chase
+	@summary Flares and missiles over a modern invasion: LaunchSites, LaunchSite, HoldFire, AddSite, Run, Release, Chase
 
 	@param string _type The method to run
 	@param ?array _params The method's parameters
@@ -23,7 +23,7 @@
 
 	How to Call:
 		[
-			_type,		// The method: LaunchSites, LaunchSite, AddSite, Run, Release, Chase
+			_type,		// The method: LaunchSites, LaunchSite, HoldFire, AddSite, Run, Release, Chase
 			_params		// (Optional) The method's parameters
 		] call SAEF_ABN_fnc_Flares;
 */
@@ -81,12 +81,34 @@ if (toUpper _type == "LAUNCHSITE") exitWith
 	{
 		_x setVariable ["acex_headless_blacklist", true, true];
 		_x disableAI "PATH";
+		_x disableAI "TARGET";
+		_x disableAI "AUTOTARGET";
 	} forEach (units _group);
+	_group setVariable ["Vcm_Disable", true, true];
 
-	// Their own missiles would go for the players' aircraft
-	_group setCombatMode "BLUE";
+	["HoldFire", [_team, _group]] spawn SAEF_ABN_fnc_Flares;
 
 	["AddSite", [_team]] remoteExecCall ["SAEF_ABN_fnc_Flares", 2];
+};
+
+/*
+	-- HOLDFIRE --
+	Internal, on the machine that owns the team: keeps it from firing by itself for as long as it lives, because its own
+	missiles would go for the players' aircraft. AI mods can change a group's combat mode (Vcom sets new groups to YELLOW
+	before it checks Vcm_Disable). Must be spawned.
+*/
+if (toUpper _type == "HOLDFIRE") exitWith
+{
+	_params params [["_team", objNull, [objNull]], ["_group", grpNull, [grpNull]]];
+
+	while { alive _team } do
+	{
+		if ((combatMode _group) != "BLUE") then
+		{
+			_group setCombatMode "BLUE";
+		};
+		sleep 2;
+	};
 };
 
 /*
