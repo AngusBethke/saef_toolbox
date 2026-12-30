@@ -3,7 +3,7 @@
 	@class Flight
 	@method SAEF_ABN_fnc_Flight
 	@file fn_Flight.sqf
-	@summary Flight methods: Create, Get, Set, Start, Board, Leave, Find, Request, Phase, End
+	@summary Flight methods: Create, Get, Set, Start, Launch, Launched, Board, Seat, Leave, Find, Request, Phase, End
 
 	@param string _type The method to run
 	@param ?array _params The method's parameters
@@ -17,14 +17,15 @@
 	Description:
 		A flight is one aircraft on one route with a drop zone: the invasion's planes, a beacon paradrop or
 		cargo drop, an ambient fly-over. Flights live on the server in the SAEF_ABN_Flights registry (a hashmap
-		of flight id to state), read and written only through Get and Set. Clients see a flight through its
+		of flight id to state), read and written only through Get and Set. The aircraft, its crew and the AI aboard
+		live on a headless client when there is one (Start, Launch, Launched). Clients see a flight through its
 		aircraft: SAEF_ABN_JumpStyle and SAEF_ABN_FlightId are set on it for every machine.
 
 		Phases: BOARDING > CLOSED (no more boarding) > RED (stand up) > GREEN (jump or drop) > EGRESS > DONE
 
 	How to Call:
 		[
-			_type,		// The method: Create, Get, Set, Start, Board, Leave, Find, Request, Phase, End
+			_type,		// The method: Create, Get, Set, Start, Launch, Launched, Board, Seat, Leave, Find, Request, Phase, End
 			_params		// (Optional) The method's parameters
 		] call SAEF_ABN_fnc_Flight;
 */
@@ -51,7 +52,7 @@ if (toUpper _type == "REGISTRY") exitWith
 	-- CREATE --
 	Registers a flight without spawning it, and returns its id.
 	_route: [start, drop, ...waypoints after the drop]; the last position is where the aircraft is deleted.
-	_seats: player seats; -1 takes every free cargo seat once the aircraft exists.
+	_seats: player seats; -1 takes every free cargo seat (and books without a limit until the aircraft exists).
 	_options: a hashmap overriding any of the defaults below.
 */
 if (toUpper _type == "CREATE") exitWith
@@ -142,57 +143,121 @@ if (toUpper _type == "SET") exitWith
 
 /*
 	-- START --
-	Spawns the flight's aircraft, fills spare seats with AI if asked, and starts its phases. Returns the aircraft.
+	Opens the flight for boarding and has a headless client launch its aircraft (the server, if none is connected).
+	The aircraft follows a moment later (Launched); seats can be booked right away. Server only.
 */
 if (toUpper _type == "START") exitWith
 {
 	_params params [["_id", "", [""]]];
 
 	private _className = ["Get", [_id, "className"]] call SAEF_ABN_fnc_Flight;
-	private _route = ["Get", [_id, "route"]] call SAEF_ABN_fnc_Flight;
+	if ((["Get", [_id, "jumpStyle", ""]] call SAEF_ABN_fnc_Flight) == "") then
+	{
+		["Set", [_id, "jumpStyle", ["Profile", [_className, "jumpStyle"]] call SAEF_ABN_fnc_Aircraft]] call SAEF_ABN_fnc_Flight;
+	};
+
+	private _launch = [_id, _className] + (["side", "route", "jumpStyle", "seats", "fillers"] apply {
+		["Get", [_id, _x]] call SAEF_ABN_fnc_Flight
+	});
+
+	["Set", [_id, "phase", "BOARDING"]] call SAEF_ABN_fnc_Flight;
+	[["Launch", _launch], "SAEF_ABN_fnc_Flight"] call RS_fnc_ExecScriptHandler;
+
+	// The headless client may drop out before it launches the aircraft
+	[_id, _scriptTag] spawn
+	{
+		params ["_id", "_scriptTag"];
+		sleep 30;
+
+		if !(_id in (["Registry"] call SAEF_ABN_fnc_Flight)) exitWith {};
+		if !(isNull (["Get", [_id, "aircraft"]] call SAEF_ABN_fnc_Flight)) exitWith {};
+
+		[_scriptTag, 1, ["Flight [%1] never got its aircraft", _id]] call RS_fnc_LoggingHelper;
+		{
+			["Notify", ["The aircraft didn't make it. Please try again."]] remoteExecCall ["SAEF_ABN_fnc_Passenger", _x];
+		} forEach (["Get", [_id, "passengers", []]] call SAEF_ABN_fnc_Flight);
+		["End", [_id]] call SAEF_ABN_fnc_Flight;
+	};
+};
+
+/*
+	-- LAUNCH --
+	Internal, on the machine that will own the aircraft: spawns it with its crew, sends it on its route, fills spare
+	seats with AI if asked, and hands it to the server's flight.
+*/
+if (toUpper _type == "LAUNCH") exitWith
+{
+	_params params
+	[
+		["_id", "", [""]],
+		["_className", "", [""]],
+		["_side", civilian, [civilian]],
+		["_route", [], [[]]],
+		["_jumpStyle", "", [""]],
+		["_seats", -1, [0]],
+		["_fillers", [], [[]]]
+	];
 	_route params ["_start", "_drop"];
 
 	private _direction = _start getDir _drop;
-	private _side = ["Get", [_id, "side"]] call SAEF_ABN_fnc_Flight;
 	private _aircraft = ["Spawn", [_className, _side, _start, _direction]] call SAEF_ABN_fnc_Aircraft;
-
 	["Route", [_aircraft, _route select [1]]] call SAEF_ABN_fnc_Aircraft;
 
 	_aircraft setVariable ["SAEF_ABN_FlightId", _id, true];
-	private _jumpStyle = ["Get", [_id, "jumpStyle", ""]] call SAEF_ABN_fnc_Flight;
-	if (_jumpStyle == "") then
-	{
-		_jumpStyle = ["Profile", [_className, "jumpStyle"]] call SAEF_ABN_fnc_Aircraft;
-	};
 	_aircraft setVariable ["SAEF_ABN_JumpStyle", _jumpStyle, true];
-	["Set", [_id, "aircraft", _aircraft]] call SAEF_ABN_fnc_Flight;
 
 	private _freeSeats = _aircraft emptyPositions "Cargo";
-	private _seats = ["Get", [_id, "seats"]] call SAEF_ABN_fnc_Flight;
 	if ((_seats < 0) || {_seats > _freeSeats}) then
 	{
 		_seats = _freeSeats;
-		["Set", [_id, "seats", _seats]] call SAEF_ABN_fnc_Flight;
 	};
 
 	// AI first, so players take the seats nearest the door
-	private _fillers = ["Get", [_id, "fillers"]] call SAEF_ABN_fnc_Flight;
 	if (!(_fillers isEqualTo []) && {_freeSeats > _seats}) then
 	{
 		private _group = createGroup [_side, true];
 		for "_i" from 1 to (_freeSeats - _seats) do
 		{
 			private _unit = _group createUnit [selectRandom _fillers, [0,0,0], [], 0, "CAN_COLLIDE"];
-			_unit setVariable ["acex_headless_blacklist", true];
+			_unit setVariable ["acex_headless_blacklist", true, true];
 			_unit moveInCargo _aircraft;
 		};
 	};
 
-	["Set", [_id, "phase", "BOARDING"]] call SAEF_ABN_fnc_Flight;
 	["Watchdog", [_aircraft, _start, _direction]] spawn SAEF_ABN_fnc_Aircraft;
-	["Phase", [_id]] spawn SAEF_ABN_fnc_Flight;
+	["Launched", [_id, _aircraft, _seats]] remoteExecCall ["SAEF_ABN_fnc_Flight", 2];
+};
 
-	_aircraft
+/*
+	-- LAUNCHED --
+	Internal, on the server: the flight's aircraft is in the air. Moves everyone aboard who booked before it existed,
+	and starts the flight's phases.
+*/
+if (toUpper _type == "LAUNCHED") exitWith
+{
+	_params params [["_id", "", [""]], ["_aircraft", objNull, [objNull]], ["_seats", 0, [0]]];
+
+	if !(_id in (["Registry"] call SAEF_ABN_fnc_Flight)) exitWith
+	{
+		[_scriptTag, 2, ["Flight [%1] ended before its aircraft came, removing it", _id]] call RS_fnc_LoggingHelper;
+		["Remove", [_aircraft]] spawn SAEF_ABN_fnc_Aircraft;
+	};
+
+	["Set", [_id, "aircraft", _aircraft]] call SAEF_ABN_fnc_Flight;
+	["Set", [_id, "seats", _seats]] call SAEF_ABN_fnc_Flight;
+
+	private _passengers = ["Get", [_id, "passengers", []]] call SAEF_ABN_fnc_Flight;
+	while { (count _passengers) > _seats } do
+	{
+		private _unit = _passengers deleteAt ((count _passengers) - 1);
+		["Notify", ["The aircraft is full. Please try again in a moment."]] remoteExecCall ["SAEF_ABN_fnc_Passenger", _unit];
+	};
+
+	{
+		["Seat", [_id, _x]] call SAEF_ABN_fnc_Flight;
+	} forEach _passengers;
+
+	["Phase", [_id]] spawn SAEF_ABN_fnc_Flight;
 };
 
 /*
@@ -208,26 +273,41 @@ if (toUpper _type == "BOARD") exitWith
 	private _seats = ["Get", [_id, "seats", 0]] call SAEF_ABN_fnc_Flight;
 
 	if ((["Get", [_id, "phase", ""]] call SAEF_ABN_fnc_Flight) != "BOARDING") exitWith { false };
-	if ((count _passengers) >= _seats) exitWith { false };
+	if ((_seats >= 0) && {(count _passengers) >= _seats}) exitWith { false };
 	if (_unit in _passengers) exitWith { false };
 
 	_passengers pushBack _unit;
 
-	if ((count _passengers) >= _seats) then
+	if ((_seats >= 0) && {(count _passengers) >= _seats}) then
 	{
 		["Set", [_id, "phase", "CLOSED"]] call SAEF_ABN_fnc_Flight;
 	};
+
+	[_scriptTag, 3, ["[%1] boarded flight [%2] (%3 of %4 seats)", _unit, _id, count _passengers, _seats]]
+		call RS_fnc_LoggingHelper;
+
+	// Without an aircraft yet, Launched moves them aboard
+	if !(isNull (["Get", [_id, "aircraft"]] call SAEF_ABN_fnc_Flight)) then
+	{
+		["Seat", [_id, _unit]] call SAEF_ABN_fnc_Flight;
+	};
+
+	true
+};
+
+/*
+	-- SEAT --
+	Internal: moves a booked unit aboard the flight's aircraft.
+*/
+if (toUpper _type == "SEAT") exitWith
+{
+	_params params [["_id", "", [""]], ["_unit", objNull, [objNull]]];
 
 	private _boardOptions = ["screenText", "hideHud", "flak", "misdrop"] apply {
 		["Get", [_id, _x]] call SAEF_ABN_fnc_Flight
 	};
 	private _aircraft = ["Get", [_id, "aircraft"]] call SAEF_ABN_fnc_Flight;
-
-	[_scriptTag, 3, ["[%1] boarded flight [%2] (%3 of %4 seats)", _unit, _id, count _passengers, _seats]]
-		call RS_fnc_LoggingHelper;
 	["Board", [_aircraft, _boardOptions]] remoteExec ["SAEF_ABN_fnc_Passenger", _unit];
-
-	true
 };
 
 /*
@@ -257,7 +337,7 @@ if (toUpper _type == "FIND") exitWith
 			&& {(_y get "kind") == toUpper _kind}
 			&& {(_y get "location") isEqualTo _location}
 			&& {(_y get "phase") == "BOARDING"}
-			&& {(count (_y get "passengers")) < (_y get "seats")}) then
+			&& {((_y get "seats") < 0) || {(count (_y get "passengers")) < (_y get "seats")}}) then
 		{
 			_found = _x;
 		};
@@ -407,12 +487,12 @@ if (toUpper _type == "PHASE") exitWith
 	if ([["Get", [_id, "redDistance"]] call SAEF_ABN_fnc_Flight] call _reached) then
 	{
 		["Set", [_id, "phase", "RED"]] call SAEF_ABN_fnc_Flight;
-		_aircraft setVehicleLock "UNLOCKED";
+		[_aircraft, "UNLOCKED"] remoteExecCall ["setVehicleLock", _aircraft];
 
 		private _jumpers = call _players;
 		if !(_jumpers isEqualTo []) then
 		{
-			["Lights", [_aircraft, "RED"]] call SAEF_ABN_fnc_Aircraft;
+			["Lights", [_aircraft, "RED"]] remoteExecCall ["SAEF_ABN_fnc_Aircraft", _aircraft];
 		};
 
 		{
@@ -439,7 +519,7 @@ if (toUpper _type == "PHASE") exitWith
 		private _jumpers = call _players;
 		if !(_jumpers isEqualTo []) then
 		{
-			["Lights", [_aircraft, "GREEN"]] call SAEF_ABN_fnc_Aircraft;
+			["Lights", [_aircraft, "GREEN"]] remoteExecCall ["SAEF_ABN_fnc_Aircraft", _aircraft];
 			sleep 2;
 		};
 
