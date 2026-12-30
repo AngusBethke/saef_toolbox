@@ -3,7 +3,7 @@
 	@class Flares
 	@method SAEF_ABN_fnc_Flares
 	@file fn_Flares.sqf
-	@summary Flares and missiles over a modern invasion: LaunchSites, Run, Release, Chase
+	@summary Flares and missiles over a modern invasion: LaunchSites, LaunchSite, AddSite, Run, Release, Chase
 
 	@param string _type The method to run
 	@param ?array _params The method's parameters
@@ -23,7 +23,7 @@
 
 	How to Call:
 		[
-			_type,		// The method: LaunchSites, Run, Release, Chase
+			_type,		// The method: LaunchSites, LaunchSite, AddSite, Run, Release, Chase
 			_params		// (Optional) The method's parameters
 		] call SAEF_ABN_fnc_Flares;
 */
@@ -34,8 +34,9 @@ private _scriptTag = "SAEF ABN Flares";
 
 /*
 	-- LAUNCHSITES --
-	Server: puts a missile team on every marker with the prefix. A class is a soldier with a launcher or a crewed
-	launcher. Returns the teams.
+	Server: puts a missile team on every marker with the prefix, spread over the headless clients. A class is a soldier
+	with a launcher or a crewed launcher. The teams join SAEF_ABN_LaunchSites (on the server) as they are created. Must
+	be spawned.
 */
 if (toUpper _type == "LAUNCHSITES") exitWith
 {
@@ -46,41 +47,61 @@ if (toUpper _type == "LAUNCHSITES") exitWith
 	{
 		[_scriptTag, 2, ["No missile teams: prefix [%1], classes %2, %3 markers", _prefix, _classes, count _markers]]
 			call RS_fnc_LoggingHelper;
-		[]
 	};
 
-	private _teams = _markers apply
 	{
-		private _className = selectRandom _classes;
-		private _group = createGroup [_side, true];
-		private _team = objNull;
+		[["LaunchSite", [_x, selectRandom _classes, _side]], "SAEF_ABN_fnc_Flares"] call RS_fnc_ExecScriptHandler;
+		sleep 2;	// lets the team count for the headless client that gets it
+	} forEach _markers;
+};
 
-		if (_className isKindOf "CAManBase") then
-		{
-			_team = _group createUnit [_className, markerPos _x, [], 0, "NONE"];
-			_team setUnitPos "UP";
-		}
-		else
-		{
-			_team = ([markerPos _x, markerDir _x, _className, _group] call BIS_fnc_spawnVehicle) select 0;
-		};
+/*
+	-- LAUNCHSITE --
+	Internal, on the machine that will own the team: puts a missile team on the marker and reports it to the server.
+*/
+if (toUpper _type == "LAUNCHSITE") exitWith
+{
+	_params params [["_marker", "", [""]], ["_className", "", [""]], ["_side", east, [east]]];
 
-		_team setDir (markerDir _x);
-		_team setVariable ["acex_headless_blacklist", true];
-		{
-			_x setVariable ["acex_headless_blacklist", true];
-			_x disableAI "PATH";
-		} forEach (units _group);
+	private _group = createGroup [_side, true];
+	private _team = objNull;
 
-		// Their own missiles would go for the players' aircraft
-		_group setCombatMode "BLUE";
-		_team
+	if (_className isKindOf "CAManBase") then
+	{
+		_team = _group createUnit [_className, markerPos _marker, [], 0, "NONE"];
+		_team setUnitPos "UP";
+	}
+	else
+	{
+		_team = ([markerPos _marker, markerDir _marker, _className, _group] call BIS_fnc_spawnVehicle) select 0;
 	};
 
-	missionNamespace setVariable ["SAEF_ABN_LaunchSites", _teams];
-	[_scriptTag, 3, ["Placed %1 missile teams", count _teams]] call RS_fnc_LoggingHelper;
+	_team setDir (markerDir _marker);
+	_team setVariable ["acex_headless_blacklist", true, true];
+	{
+		_x setVariable ["acex_headless_blacklist", true, true];
+		_x disableAI "PATH";
+	} forEach (units _group);
 
-	_teams
+	// Their own missiles would go for the players' aircraft
+	_group setCombatMode "BLUE";
+
+	["AddSite", [_team]] remoteExecCall ["SAEF_ABN_fnc_Flares", 2];
+};
+
+/*
+	-- ADDSITE --
+	Internal, on the server: adds a new missile team to the ones that can fire.
+*/
+if (toUpper _type == "ADDSITE") exitWith
+{
+	_params params [["_team", objNull, [objNull]]];
+
+	private _teams = missionNamespace getVariable ["SAEF_ABN_LaunchSites", []];
+	_teams pushBack _team;
+	missionNamespace setVariable ["SAEF_ABN_LaunchSites", _teams];
+
+	[_scriptTag, 3, ["Missile team [%1] ready on machine %2", _team, owner _team]] call RS_fnc_LoggingHelper;
 };
 
 /*
@@ -184,6 +205,8 @@ if (toUpper _type == "CHASE") exitWith
 		deleteVehicle _missile;
 		createVehicle ["SmallSecondary", ASLToAGL _burst, [], 0, "CAN_COLLIDE"];
 	}, 15, [], 0.1]] call SAEF_EW_fnc_Guidance;
+
+	[_scriptTag, 3, ["Missile team [%1] fired [%2]", _team, _missile]] call RS_fnc_LoggingHelper;
 
 	_missile
 };

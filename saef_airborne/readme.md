@@ -4,7 +4,8 @@ Everything that puts players (or cargo) on the ground from the air: the invasion
 start), paradrops and cargo drops over deployment beacons, ambient fly-overs, and helicopter insertions.
 
 A **flight** is one aircraft on one route with a drop zone. The server keeps every flight in a registry
-(`SAEF_ABN_fnc_Flight`) and walks it through its phases as the aircraft closes on the drop zone:
+(`SAEF_ABN_fnc_Flight`) and walks it through its phases as the aircraft closes on the drop zone. The aircraft, its crew
+and any AI aboard are created on the headless client with the fewest AI, or on the server if none is connected:
 
 | Phase | When | What happens |
 |---|---|---|
@@ -56,7 +57,8 @@ In a framework mission an admin starts it with the "Start Invasion" admin action
 anywhere else, run `["Start"] spawn SAEF_ABN_fnc_Invasion;` on the server (a server-only trigger). The AA fire and
 ambient planes keep the sky busy for the whole mission, and stop after the ambient timeout (the third ambient
 value, two hours by default; `0` never stops). Stop them sooner with
-`missionNamespace setVariable ["SAEF_ABN_Invasion_Stop", true, true];`. Swap the C-47 for a modern transport (and
+`missionNamespace setVariable ["SAEF_ABN_Invasion_Stop", true, true];`. The guns and missile teams are spread over
+the headless clients, one at a time, like the aircraft. Swap the C-47 for a modern transport (and
 drop the IFA3 guns) for a modern mass drop.
 
 ##### Flares and missiles

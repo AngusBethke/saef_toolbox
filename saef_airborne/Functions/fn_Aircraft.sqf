@@ -15,8 +15,8 @@
 	fn_Aircraft.sqf
 
 	Description:
-		Spawning, routing and cleaning up the aircraft behind every airborne insertion. Server side, except
-		Profile, which any machine can read.
+		Spawning, routing and cleaning up the aircraft behind every airborne insertion. Spawn runs on the machine
+		that will own the aircraft; Route, Lights and Watchdog run where it lives. Any machine can read Profile.
 
 	How to Call:
 		[
@@ -120,13 +120,13 @@ if (toUpper _type == "SPAWN") exitWith
 	{
 		_x allowDamage false;
 		_x allowFleeing 0;
-		_x setVariable ["acex_headless_blacklist", true];
+		_x setVariable ["acex_headless_blacklist", true, true];
 	} forEach (units _group);
 
 	_group setBehaviour "CARELESS";
 	_aircraft flyInHeight _height;
 	_aircraft allowDamage false;
-	_aircraft setVariable ["acex_headless_blacklist", true];
+	_aircraft setVariable ["acex_headless_blacklist", true, true];
 	_aircraft setVehicleLock "LOCKED";
 
 	clearWeaponCargoGlobal _aircraft;
