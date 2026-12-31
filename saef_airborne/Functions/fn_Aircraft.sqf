@@ -161,7 +161,7 @@ if (toUpper _type == "ROUTE") exitWith
 	private _group = group (driver _aircraft);
 	private _speed = ["Profile", [typeOf _aircraft, "speed"]] call SAEF_ABN_fnc_Aircraft;
 
-	_aircraft setVariable ["SAEF_ABN_Route", _positions];	// for the watchdog
+	_aircraft setVariable ["SAEF_ABN_Route", +_positions];	// what is left to fly, kept up to date by the watchdog
 	for "_i" from ((count (waypoints _group)) - 1) to 0 step -1 do
 	{
 		deleteWaypoint [_group, _i];
@@ -297,8 +297,11 @@ if (toUpper _type == "LIGHTS") exitWith
 
 /*
 	-- WATCHDOG --
-	Puts the aircraft back at the start of its route if it drops below 30 m. After five tries it sends the players aboard
-	back to their respawn and deletes the aircraft and its crew, which ends the flight. Must be spawned.
+	Keeps the aircraft on its route: a plane that runs out of waypoints before the end, or flies away from its next
+	position for ten seconds, gets the rest of its route again. Left alone it would go and land at the nearest airfield.
+
+	Also puts the aircraft back at the start of its route if it drops below 30 m. After five tries it sends the players
+	aboard back to their respawn and deletes the aircraft and its crew, which ends the flight. Must be spawned.
 */
 if (toUpper _type == "WATCHDOG") exitWith
 {
@@ -312,6 +315,7 @@ if (toUpper _type == "WATCHDOG") exitWith
 	private _height = ["Profile", [typeOf _aircraft, "height"]] call SAEF_ABN_fnc_Aircraft;
 	private _maxRecoveries = 5;
 	private _recoveries = 0;
+	private _secondsOffCourse = 0;
 
 	// Remove runs on another machine than the crew's when they live on a headless client
 	private _isFlying = { (alive _aircraft) && {!(_aircraft getVariable ["SAEF_ABN_Removing", false])} };
@@ -332,6 +336,33 @@ if (toUpper _type == "WATCHDOG") exitWith
 			_aircraft setVelocityModelSpace [0, 30, 0];
 			_aircraft engineOn true;
 			["Route", [_aircraft, _aircraft getVariable ["SAEF_ABN_Route", []]]] call SAEF_ABN_fnc_Aircraft;
+		};
+
+		private _route = _aircraft getVariable ["SAEF_ABN_Route", []];
+		if (((count _route) > 1) && {(_aircraft distance2D (_route select 0)) < 500}) then
+		{
+			_route deleteAt 0;
+			_secondsOffCourse = 0;
+		};
+
+		// Close to the end Cleanup takes over, and the last waypoint may already be done
+		if (!(_route isEqualTo []) && {(_aircraft distance2D (_route select 0)) > 1000}) then
+		{
+			private _group = group (driver _aircraft);
+			private _hasWaypoint = (currentWaypoint _group) < (count (waypoints _group));
+			private _bearing = _aircraft getRelDir (_route select 0);
+			private _isOffCourse = (_bearing > 60) && {_bearing < 300};
+			_secondsOffCourse = [0, _secondsOffCourse + 1] select _isOffCourse;
+
+			if (!_hasWaypoint || {_secondsOffCourse >= 10}) then
+			{
+				[_scriptTag, 2, ["Aircraft [%1] lost its route at %2, renewing it (waypoint %3 of %4, bearing to its next position %5)",
+					_aircraft, getPosATL _aircraft, currentWaypoint _group, count (waypoints _group), round _bearing]]
+					call RS_fnc_LoggingHelper;
+				["Route", [_aircraft, _route]] call SAEF_ABN_fnc_Aircraft;
+				_aircraft flyInHeight _height;
+				_secondsOffCourse = 0;
+			};
 		};
 
 		sleep 1;
