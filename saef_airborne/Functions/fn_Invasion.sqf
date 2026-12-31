@@ -3,7 +3,7 @@
 	@class Invasion
 	@method SAEF_ABN_fnc_Invasion
 	@file fn_Invasion.sqf
-	@summary Invasion methods: Start, JoinLate, AddBoardAction, AAGuns, AAGun, AAFire, AmbientWave
+	@summary Invasion methods: Start, End, BeaconsOpen, BoardingOpen, JoinLate, AddBoardAction, AAGuns, AAGun, AAFire, AmbientWave, AddToZeus
 
 	@param string _type The method to run
 	@param ?array _params The method's parameters
@@ -36,7 +36,7 @@
 			],
 			WEST,												// AA side
 			[2, 8, 7200],										// ambient streams (30 s apart), planes per wave,
-																// seconds until the AA and ambience stop (0: never)
+																// seconds until the invasion ends by itself (0: never)
 			["invasion_airdrop_radio_1"],						// objects with a "Board Aircraft" action for late joiners
 			[true, true, true],									// flak, misdrop, hide the HUD until landing
 			[]													// flares and missiles, for modern invasions (below)
@@ -55,12 +55,17 @@
 		trigger): ["Start"] spawn SAEF_ABN_fnc_Invasion;
 		With headless clients connected, all of its AI (planes, crews, AI jumpers, guns and missile teams) lives on
 		them, each on the one with the fewest AI at that moment.
-		The AA fire and ambient planes run for the whole mission by default, up to the ambient timeout. Stop them
-		earlier with: missionNamespace setVariable ["SAEF_ABN_Invasion_Stop", true, true];
+		The AA fire and ambient planes run for the whole mission by default, up to the ambient timeout. End the invasion
+		earlier (on the server, for example when the first objective is taken) with: ["End"] call SAEF_ABN_fnc_Invasion;
+
+		The planes of a deployment beacon fly at the same height as the invasion's, so beacons stay closed until the
+		invasion has ended. Give a mission with beacons a board object too: late joiners and respawned players use it
+		until then.
 
 	How to Call:
 		[
-			_type,		// The method: Start, JoinLate, AddBoardAction, AAGuns, AAGun, AAFire, AmbientWave
+			_type,		// The method: Start, End, BeaconsOpen, BoardingOpen, JoinLate, AddBoardAction, AAGuns, AAGun, AAFire,
+						// AmbientWave, AddToZeus
 			_params		// (Optional) The method's parameters
 		] call SAEF_ABN_fnc_Invasion;
 */
@@ -162,8 +167,8 @@ if (toUpper _type == "FLAREOPTIONS") exitWith
 /*
 	-- START --
 	Starts the invasion once: AA guns, ambient waves, and a plane in a lane for every few players, each player
-	booked on one. Stops the AA and ambient planes after the ambient timeout. Server only; re-spawns itself
-	when called unscheduled.
+	booked on one (except those already in the air). Ends it after the ambient timeout. Server only; re-spawns
+	itself when called unscheduled.
 */
 if (toUpper _type == "START") exitWith
 {
@@ -178,7 +183,8 @@ if (toUpper _type == "START") exitWith
 	};
 
 	if (missionNamespace getVariable ["SAEF_ABN_Invasion_Started", false]) exitWith {};
-	missionNamespace setVariable ["SAEF_ABN_Invasion_Started", true];
+	if (missionNamespace getVariable ["SAEF_ABN_Invasion_Stop", false]) exitWith {};
+	missionNamespace setVariable ["SAEF_ABN_Invasion_Started", true, true];	// hides the admin action
 
 	(["Config"] call SAEF_ABN_fnc_Invasion) params
 	[
@@ -194,7 +200,7 @@ if (toUpper _type == "START") exitWith
 		{
 			params ["_timeout"];
 			sleep _timeout;
-			missionNamespace setVariable ["SAEF_ABN_Invasion_Stop", true, true];
+			["End"] call SAEF_ABN_fnc_Invasion;
 		};
 	};
 
@@ -226,7 +232,11 @@ if (toUpper _type == "START") exitWith
 
 	sleep 5;
 
-	private _players = ["GetTrue", []] call RS_PLYR_fnc_Players;
+	// Anyone under a parachute or in an aircraft has jumped already, and can't be moved into another one
+	private _players = (["GetTrue", []] call RS_PLYR_fnc_Players) select {
+		private _vehicle = objectParent _x;
+		(isNull _vehicle) || {!(_vehicle isKindOf "Air")} || {isTouchingGround _vehicle}
+	};
 	private _planeCount = ceil ((count _players) / (_seats max 1));
 
 	[_scriptTag, 3, ["Starting the invasion: %1 players in %2 planes", count _players, _planeCount]]
@@ -249,6 +259,59 @@ if (toUpper _type == "START") exitWith
 };
 
 /*
+	-- END --
+	Ends the invasion: the AA fire, flares and ambient waves stop, and once the planes in the air have left, the
+	deployment beacons open (SAEF_ABN_Invasion_Ended). Server only.
+*/
+if (toUpper _type == "END") exitWith
+{
+	if (!isServer) exitWith
+	{
+		[_scriptTag, 1, "End must run on the server"] call RS_fnc_LoggingHelper;
+	};
+
+	if (missionNamespace getVariable ["SAEF_ABN_Invasion_Ended", false]) exitWith {};
+	missionNamespace setVariable ["SAEF_ABN_Invasion_Stop", true, true];
+
+	[_scriptTag] spawn
+	{
+		params ["_scriptTag"];
+
+		private _timeout = time + 600;
+		waitUntil {
+			sleep 5;
+			(((values (["Registry"] call SAEF_ABN_fnc_Flight)) findIf { (_x get "kind") in ["INVASION", "AMBIENT"] }) < 0)
+				|| {time > _timeout}
+		};
+
+		missionNamespace setVariable ["SAEF_ABN_Invasion_Ended", true, true];
+		[_scriptTag, 3, "The invasion has ended, deployment beacons are open"] call RS_fnc_LoggingHelper;
+	};
+};
+
+/*
+	-- BEACONSOPEN --
+	Returns whether deployment beacons can be used: not before or during an invasion, because their planes would cross
+	its lanes. Any machine.
+*/
+if (toUpper _type == "BEACONSOPEN") exitWith
+{
+	((missionNamespace getVariable ["SAEF_ABN_Invasion", []]) isEqualTo [])
+		|| {missionNamespace getVariable ["SAEF_ABN_Invasion_Ended", false]}
+};
+
+/*
+	-- BOARDINGOPEN --
+	Returns whether late joiners can still board an invasion plane: until the invasion ends, or for the whole mission
+	when it has no deployment beacon to use instead. Any machine.
+*/
+if (toUpper _type == "BOARDINGOPEN") exitWith
+{
+	!(missionNamespace getVariable ["SAEF_ABN_Invasion_Stop", false])
+		|| {(missionNamespace getVariable ["SAEF_ASA_DeploymentMovementObjects", []]) isEqualTo []}
+};
+
+/*
 	-- JOINLATE --
 	Boards a late joiner on an invasion plane that still has a seat, or sends a new one. Server only.
 	["JoinLate", [player]] remoteExecCall ["SAEF_ABN_fnc_Invasion", 2];
@@ -262,11 +325,19 @@ if (toUpper _type == "JOINLATE") exitWith
 		[_scriptTag, 1, "JoinLate must run on the server"] call RS_fnc_LoggingHelper;
 	};
 
+	if !(["BoardingOpen"] call SAEF_ABN_fnc_Invasion) exitWith
+	{
+		["Notify", ["The invasion is over. Please use the deployment beacon."]]
+			remoteExecCall ["SAEF_ABN_fnc_Passenger", _unit];
+	};
+
 	private _id = ["Find", ["INVASION", []]] call SAEF_ABN_fnc_Flight;
 	if (_id == "") then
 	{
 		(["Config"] call SAEF_ABN_fnc_Invasion) params ["", "", "", "", "_lanes"];
-		_id = ["CreateFlight", [floor random (_lanes select 0)]] call SAEF_ABN_fnc_Invasion;
+		// The next lane each time, so planes sent together don't share one
+		private _flightCount = missionNamespace getVariable ["SAEF_ABN_FlightCounter", 0];
+		_id = ["CreateFlight", [_flightCount mod (_lanes select 0)]] call SAEF_ABN_fnc_Invasion;
 	};
 
 	if !(["Board", [_id, _unit]] call SAEF_ABN_fnc_Flight) then
@@ -298,7 +369,7 @@ if (toUpper _type == "ADDBOARDACTION") exitWith
 		{
 			["JoinLate", [player]] remoteExecCall ["SAEF_ABN_fnc_Invasion", 2];
 		},
-		{ true },
+		{ ["BoardingOpen"] call SAEF_ABN_fnc_Invasion },
 		{},
 		[],
 		_actionPosition,
@@ -346,6 +417,22 @@ if (toUpper _type == "AAGUN") exitWith
 	} forEach (units _group);
 
 	["AAFire", [_crew select 0, _doFire]] spawn SAEF_ABN_fnc_Invasion;
+	["AddToZeus", [_group]] spawn SAEF_ABN_fnc_Invasion;
+};
+
+/*
+	-- ADDTOZEUS --
+	Internal, on the machine that created the group: gives it and its vehicles to every Zeus, if the mission adds
+	spawned units to Zeus ("Add Units to Zeus" in the DynaSpawn settings). Must be spawned.
+*/
+if (toUpper _type == "ADDTOZEUS") exitWith
+{
+	_params params [["_group", grpNull, [grpNull]]];
+
+	if !(missionNamespace getVariable ["SAEF_DynaSpawn_AddToZeus", false]) exitWith {};
+
+	sleep 2;	// the server needs to know the units, and who sits in what, before it can add them
+	[_group] remoteExec ["RS_DS_fnc_AddGroupToZeus", 2];
 };
 
 /*

@@ -55,11 +55,20 @@ missionNamespace setVariable ["SAEF_ABN_Invasion", [
 
 In a framework mission an admin starts it with the "Start Invasion" admin action once everyone is ready;
 anywhere else, run `["Start"] spawn SAEF_ABN_fnc_Invasion;` on the server (a server-only trigger). The AA fire and
-ambient planes keep the sky busy for the whole mission, and stop after the ambient timeout (the third ambient
-value, two hours by default; `0` never stops). Stop them sooner with
-`missionNamespace setVariable ["SAEF_ABN_Invasion_Stop", true, true];`. The guns and missile teams are spread over
+ambient planes keep the sky busy for the whole mission, and the invasion ends after the ambient timeout (the third
+ambient value, two hours by default; `0` never ends it). End it sooner with `["End"] call SAEF_ABN_fnc_Invasion;` on the
+server, for example when the first objective is taken. It runs once: the admin action goes away when it starts. The guns and missile teams are spread over
 the headless clients, one at a time, like the aircraft. Swap the C-47 for a modern transport (and
-drop the IFA3 guns) for a modern mass drop.
+drop the IFA3 guns) for a modern mass drop. With "Add Units to Zeus" on (the DynaSpawn setting), the guns and missile
+teams are added to Zeus like any spawned unit.
+
+##### Invasions and deployment beacons
+
+A beacon's planes fly at the same height as the invasion's, and can cross its lanes. So in a mission with
+`SAEF_ABN_Invasion`, "Deploy to Beacon" and the beacon's supply drops stay closed until the invasion has ended and its last
+plane has left. Until then, late joiners and respawned players use the "Board Aircraft" action on the board objects (it
+can be the same object as in `SAEF_ASA_DeploymentMovementObjects`), which puts them on an invasion plane. That action goes
+away when the invasion ends, unless the mission has no beacon to use instead.
 
 ##### Flares and missiles
 
@@ -78,7 +87,7 @@ seconds, and missile teams on the ground sometimes fire at them:
 
 The machine that owns the aircraft makes the flares, and the machine that owns the team flies the missile. A missile
 bursts at its flare without its warhead, but one that hits something on the way there does go off. The teams never fire
-at the players' own aircraft, and killing a team stops its missiles. `SAEF_ABN_Invasion_Stop` stops all of it with the rest of the ambience.
+at the players' own aircraft, and killing a team stops its missiles. Ending the invasion stops all of it with the rest of the ambience.
 
 Beacon paradrops always use ACE parachutes, whatever the aircraft's profile says.
 

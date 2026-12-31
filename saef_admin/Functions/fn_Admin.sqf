@@ -70,6 +70,7 @@ if (toUpper _type == "3DENHELPER") exitWith
 /*
 	-- ADDMISSIONACTION --
 	Generic function that gives ability to add additional mission functions to our Admin Utilities Ace Interaction Menu
+	The action only shows while the optional condition returns true
 	Was RS_fnc_Admin_AddMissionAction.
 */
 if (toUpper _type == "ADDMISSIONACTION") exitWith
@@ -81,7 +82,8 @@ if (toUpper _type == "ADDMISSIONACTION") exitWith
 			"_parameters",
 			"_script",
 			"_desc",
-			"_server"
+			"_server",
+			["_condition", {true}, [{}]]
 		];
 
 		private
@@ -129,7 +131,7 @@ if (toUpper _type == "ADDMISSIONACTION") exitWith
 
 				hint format ["Running Script %1 with these parameters %2", (_params select 1), (_params select 0)];
 			}, 
-			{true}, {}, [_parameters, _script, _server]
+			_condition, {}, [_parameters, _script, _server]
 		] call ace_interact_menu_fnc_createAction;
 
 		// Add the action to the Player

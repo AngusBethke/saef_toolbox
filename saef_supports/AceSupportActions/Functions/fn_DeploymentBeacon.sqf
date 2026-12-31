@@ -151,7 +151,11 @@ if (toUpper(_type) == "MOVEACTION") then
 
 			_params call SAEF_ASA_fnc_DeploymentBeacon;
 		},
-		{true}, {}, ["Move", _beaconObj], [0,0,0], 100
+		{
+			// Condition: closed until the mission's invasion has ended, if it has one
+			["BeaconsOpen"] call SAEF_ABN_fnc_Invasion
+		},
+		{}, ["Move", _beaconObj], [0,0,0], 100
 	] call ace_interact_menu_fnc_createAction;			
 
 	[_moveBeaconObj, 0, ["ACE_MainActions"], _action] call ace_interact_menu_fnc_addActionToObject;

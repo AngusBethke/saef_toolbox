@@ -72,6 +72,9 @@ if (toUpper _type == "BOARD") exitWith
 		player addBackpack (["Profile", [typeOf _aircraft, "parachute"]] call SAEF_ABN_fnc_Aircraft);
 	};
 
+	// A player in a vehicle can't be moved into another
+	moveOut player;
+
 	private _tries = 0;
 	while { ((vehicle player) != _aircraft) && {_tries < 10} && {alive _aircraft} } do
 	{
@@ -84,6 +87,17 @@ if (toUpper _type == "BOARD") exitWith
 	{
 		[_scriptTag, 1, ["Could not move [%1] into [%2]", player, _aircraft]] call RS_fnc_LoggingHelper;
 		["Leave", [_aircraft getVariable ["SAEF_ABN_FlightId", ""], player]] remoteExecCall ["SAEF_ABN_fnc_Flight", 2];
+
+		// Take the parachute back, and put their own backpack back on
+		if ((_aircraft getVariable ["SAEF_ABN_JumpStyle", "EJECT"]) == "EJECT") then
+		{
+			removeBackpack player;
+			if (!isNil "zade_boc_fnc_actionOnBack") then
+			{
+				[player] call zade_boc_fnc_actionOnBack;
+			};
+		};
+
 		titleCut ["", "BLACK IN", 2];
 		hint "Unable to board the aircraft, please try again.";
 	};

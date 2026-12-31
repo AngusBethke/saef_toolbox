@@ -220,6 +220,7 @@ if (toUpper _type == "LAUNCH") exitWith
 		for "_i" from 1 to (_freeSeats - _seats) do
 		{
 			private _unit = _group createUnit [selectRandom _fillers, [0,0,0], [], 0, "CAN_COLLIDE"];
+			[_unit] joinSilent _group;	// a new unit keeps its class's side until it joins
 			_unit setVariable ["acex_headless_blacklist", true, true];
 			_unit moveInCargo _aircraft;
 		};
@@ -356,7 +357,8 @@ if (toUpper _type == "FIND") exitWith
 /*
 	-- REQUEST --
 	A player asks for a paradrop ("PARA") or a cargo drop ("CARGO") over a deployment beacon. Joins an open
-	flight to the same beacon or starts a new one; tells the player when it can't.
+	flight to the same beacon or starts a new one; tells the player when it can't. Refused until the mission's
+	invasion has ended, if it has one.
 	["Request", ["PARA", _beacon, player]] remoteExecCall ["SAEF_ABN_fnc_Flight", 2];
 	["Request", ["CARGO", _beacon, player, [_className, _additionalScripts]]] remoteExecCall ["SAEF_ABN_fnc_Flight", 2];
 */
@@ -380,6 +382,11 @@ if (toUpper _type == "REQUEST") exitWith
 		["Notify", [_text]] remoteExecCall ["SAEF_ABN_fnc_Passenger", _requester];
 	};
 
+	if !(["BeaconsOpen"] call SAEF_ABN_fnc_Invasion) exitWith
+	{
+		["The invasion's aircraft have the sky. The beacon opens once it is over."] call _notify;
+	};
+
 	private _isCargo = (toUpper _kind == "CARGO");
 	private _aircraftVariable = ["SAEF_ABN_ParadropAircraft", "SAEF_ABN_CargoAircraft"] select _isCargo;
 	private _aircraftClasses = missionNamespace getVariable [_aircraftVariable, []];
@@ -395,13 +402,12 @@ if (toUpper _type == "REQUEST") exitWith
 	};
 
 	private _side = missionNamespace getVariable ["SAEF_ABN_ParadropSide", civilian];
-	// In from the south over the beacon, a turn to the north, and back out to the south
+	// Straight over the beacon in the direction it faces: a plane that turned back would meet the next one
 	private _route =
 	[
 		_location getRelPos [3000, 180],
 		getPosATL _location,
-		_location getRelPos [1000, 0],
-		_location getRelPos [3000, 180]
+		_location getRelPos [3000, 0]
 	];
 
 	if (_isCargo) exitWith
