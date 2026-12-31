@@ -38,13 +38,23 @@
 			[2, 8, 7200],										// ambient streams (30 s apart), planes per wave,
 																// seconds until the AA and ambience stop (0: never)
 			["invasion_airdrop_radio_1"],						// objects with a "Board Aircraft" action for late joiners
-			[true, true, true]									// flak, misdrop, hide the HUD until landing
+			[true, true, true],									// flak, misdrop, hide the HUD until landing
+			[]													// flares and missiles, for modern invasions (below)
 		], true];
+
+		Flares and missiles: the aircraft drop flares, and missile teams on the ground sometimes fire at them. It is a
+		show, aimed at the flares (see fn_Flares.sqf). Leave it out for wars without guided missiles.
+			[
+				"MissileTeam_Spawn_",							// marker prefix of the missile teams
+				["rhs_vdv_aa"],									// their classes: soldiers or crewed launchers
+				0.3,											// chance that a drop of flares draws a missile
+				"M_Titan_AA"									// the missile's ammo class
+			]
 
 		Framework missions get a "Start Invasion" admin action. Elsewhere, start it on the server (a server-only
 		trigger): ["Start"] spawn SAEF_ABN_fnc_Invasion;
-		With headless clients connected, all of its AI (planes, crews, AI jumpers and guns) lives on them, each on the
-		one with the fewest AI at that moment.
+		With headless clients connected, all of its AI (planes, crews, AI jumpers, guns and missile teams) lives on
+		them, each on the one with the fewest AI at that moment.
 		The AA fire and ambient planes run for the whole mission by default, up to the ambient timeout. Stop them
 		earlier with: missionNamespace setVariable ["SAEF_ABN_Invasion_Stop", true, true];
 
@@ -78,12 +88,13 @@ if (toUpper _type == "CONFIG") exitWith
 		["_antiAirSide", west, [west]],
 		["_ambient", [0, 8, 7200], [[]], [2, 3]],
 		["_boardObjects", [], [[]]],
-		["_effects", [false, false, false], [[]], 3]
+		["_effects", [false, false, false], [[]], 3],
+		["_flares", [], [[]], [0, 2, 3, 4]]
 	];
 
 	[
 		_className, _side, _markers, _seats, _lanes, _screenText,
-		_fillers, _antiAir, _antiAirSide, _ambient, _boardObjects, _effects
+		_fillers, _antiAir, _antiAirSide, _ambient, _boardObjects, _effects, _flares
 	]
 };
 
@@ -125,12 +136,27 @@ if (toUpper _type == "CREATEFLIGHT") exitWith
 			["fillers", _fillers],
 			["flak", _flak],
 			["misdrop", _misdrop],
-			["hideHud", _hideHud]
+			["hideHud", _hideHud],
+			["flares", ["FlareOptions"] call SAEF_ABN_fnc_Invasion]
 		]
 	]] call SAEF_ABN_fnc_Flight;
 
 	["Start", [_id]] call SAEF_ABN_fnc_Flight;
 	_id
+};
+
+/*
+	-- FLAREOPTIONS --
+	Internal: the flares option of an invasion or ambient flight, from the config: [missile chance, missile ammo], or []
+	for none.
+*/
+if (toUpper _type == "FLAREOPTIONS") exitWith
+{
+	private _flares = (["Config"] call SAEF_ABN_fnc_Invasion) select 12;
+	if (_flares isEqualTo []) exitWith { [] };
+
+	_flares params ["", "", ["_missileChance", 0.3, [0]], ["_missileAmmo", "M_Titan_AA", [""]]];
+	[_missileChance, _missileAmmo]
 };
 
 /*
@@ -156,7 +182,7 @@ if (toUpper _type == "START") exitWith
 
 	(["Config"] call SAEF_ABN_fnc_Invasion) params
 	[
-		"", "", "", "_seats", "_lanes", "", "", "_antiAir", "_antiAirSide", "_ambient", "_boardObjects"
+		"", "", "", "_seats", "_lanes", "", "", "_antiAir", "_antiAirSide", "_ambient", "_boardObjects", "", "_flares"
 	];
 	_lanes params ["_laneCount"];
 	_ambient params ["_waves", "_planesPerWave", ["_timeout", 7200]];
@@ -173,6 +199,12 @@ if (toUpper _type == "START") exitWith
 	};
 
 	["AAGuns", [_antiAir, _antiAirSide]] spawn SAEF_ABN_fnc_Invasion;
+
+	if !(_flares isEqualTo []) then
+	{
+		_flares params ["_prefix", "_classes"];
+		["LaunchSites", [_prefix, _classes, _antiAirSide]] spawn SAEF_ABN_fnc_Flares;
+	};
 
 	for "_wave" from 0 to (_waves - 1) do
 	{
@@ -382,7 +414,8 @@ if (toUpper _type == "AMBIENTWAVE") exitWith
 				createHashMapFromArray
 				[
 					["closeDistance", _dropDistance], ["redDistance", _dropDistance],
-					["greenDistance", _dropDistance], ["dummies", true]
+					["greenDistance", _dropDistance], ["dummies", true],
+					["flares", ["FlareOptions"] call SAEF_ABN_fnc_Invasion]
 				]
 			]] call SAEF_ABN_fnc_Flight;
 

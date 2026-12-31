@@ -81,7 +81,8 @@ if (toUpper _type == "CREATE") exitWith
 		["misdrop", false],			// jumpers may lose their map, compass or rifle
 		["fillers", []],			// AI classes that fill the seats players don't take
 		["cargo", []],				// [className, [[params, script], ...]] dropped at the green light
-		["dummies", false]			// drop empty parachutes at the green light
+		["dummies", false],			// drop empty parachutes at the green light
+		["flares", []]				// [missile chance, missile ammo]: drop flares along the route
 	];
 	_state merge [_options, true];
 
@@ -256,6 +257,12 @@ if (toUpper _type == "LAUNCHED") exitWith
 	{
 		["Seat", [_id, _x]] call SAEF_ABN_fnc_Flight;
 	} forEach _passengers;
+
+	private _flares = ["Get", [_id, "flares"]] call SAEF_ABN_fnc_Flight;
+	if !(_flares isEqualTo []) then
+	{
+		["Run", [_aircraft] + _flares] spawn SAEF_ABN_fnc_Flares;
+	};
 
 	["Phase", [_id]] spawn SAEF_ABN_fnc_Flight;
 };

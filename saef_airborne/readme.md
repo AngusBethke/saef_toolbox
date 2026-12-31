@@ -57,9 +57,28 @@ In a framework mission an admin starts it with the "Start Invasion" admin action
 anywhere else, run `["Start"] spawn SAEF_ABN_fnc_Invasion;` on the server (a server-only trigger). The AA fire and
 ambient planes keep the sky busy for the whole mission, and stop after the ambient timeout (the third ambient
 value, two hours by default; `0` never stops). Stop them sooner with
-`missionNamespace setVariable ["SAEF_ABN_Invasion_Stop", true, true];`. The guns are spread over the headless clients,
-one at a time, like the aircraft. Swap the C-47 for a modern transport (and
+`missionNamespace setVariable ["SAEF_ABN_Invasion_Stop", true, true];`. The guns and missile teams are spread over
+the headless clients, one at a time, like the aircraft. Swap the C-47 for a modern transport (and
 drop the IFA3 guns) for a modern mass drop.
+
+##### Flares and missiles
+
+For a modern invasion, add one more value to the end of the config. The aircraft then drop flares every 15 to 45
+seconds, and missile teams on the ground sometimes fire at them:
+
+```sqf
+	[true, true, true],
+	[
+		"MissileTeam_Spawn_",					// a team stands on every marker with this prefix
+		["rhs_vdv_aa", "rhs_Igla_AA_pod_vdv"],	// soldiers or crewed launchers
+		0.3,									// chance that a drop of flares draws a missile
+		"M_Titan_AA"							// the missile's ammo class
+	]
+```
+
+The machine that owns the aircraft makes the flares, and the machine that owns the team flies the missile. A missile
+bursts at its flare without its warhead, but one that hits something on the way there does go off. The teams never fire
+at the players' own aircraft, and killing a team stops its missiles. `SAEF_ABN_Invasion_Stop` stops all of it with the rest of the ambience.
 
 Beacon paradrops always use ACE parachutes, whatever the aircraft's profile says.
 

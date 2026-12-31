@@ -10,7 +10,8 @@ class CfgPatches
 		requiredAddons[]=
 		{
 			"A3_Data_F",
-			"SAEF_TOOLBOX_VEHICLE"
+			"SAEF_TOOLBOX_VEHICLE",
+			"SAEF_TOOLBOX_ELECTRONICWARFARE"
 		};
 	};
 };
@@ -29,6 +30,7 @@ class CfgFunctions
 			file = "saef_airborne\Functions";
 			class Aircraft {};		// ["Method", _params] class
 			class Cargo {};			// ["Method", _params] class
+			class Flares {};		// ["Method", _params] class
 			class Flight {};		// ["Method", _params] class
 			class Helicopter {};	// ["Method", _params] class
 			class Init {};
