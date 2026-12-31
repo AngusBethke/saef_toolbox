@@ -389,9 +389,9 @@ else
 			};
 		};
 			
-		// Exit from vehicle
-		unassignVehicle _x;  
+		// Exit from vehicle, then unassign: the other way round is an order to get out, and the pilot goes to land for it
 		moveOut _x;
+		unassignVehicle _x;
 		
 		// Wait for next unit
 		sleep 0.5;
