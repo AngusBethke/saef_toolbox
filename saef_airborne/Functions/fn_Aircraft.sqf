@@ -114,7 +114,8 @@ if (toUpper _type == "SPAWN") exitWith
 	_aircraft engineOn true;
 
 	{
-		_group createUnit [_x, [0,0,0], [], 0, "CARGO"];
+		private _unit = _group createUnit [_x, [0,0,0], [], 0, "CARGO"];
+		[_unit] joinSilent _group;	// a new unit keeps its class's side until it joins
 	} forEach (["Profile", [_className, "extraCrew"]] call SAEF_ABN_fnc_Aircraft);
 
 	{

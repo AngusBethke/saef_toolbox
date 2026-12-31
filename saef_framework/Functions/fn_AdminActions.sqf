@@ -24,8 +24,13 @@
 ["AddMissionAction", [[], "\saef_admin\Scripts\EndMission.sqf", "End Mission", true]] call RS_fnc_Admin;
 ["AddMissionAction", [[], "\saef_admin\Scripts\LogStatTrack.sqf", "Log StatTrack", true]] call RS_fnc_Admin;
 
-// Missions with an airborne invasion start it from here once everyone is ready
+// Missions with an airborne invasion start it from here once everyone is ready. It runs once, so the action goes then.
 if !((missionNamespace getVariable ["SAEF_ABN_Invasion", []]) isEqualTo []) then
 {
-	["AddMissionAction", [[], "\saef_airborne\Scripts\StartInvasion.sqf", "Start Invasion", true]] call RS_fnc_Admin;
+	private _notStarted =
+	{
+		!(missionNamespace getVariable ["SAEF_ABN_Invasion_Started", false])
+			&& {!(missionNamespace getVariable ["SAEF_ABN_Invasion_Stop", false])}
+	};
+	["AddMissionAction", [[], "\saef_airborne\Scripts\StartInvasion.sqf", "Start Invasion", true, _notStarted]] call RS_fnc_Admin;
 };

@@ -69,6 +69,7 @@ if (toUpper _type == "LAUNCHSITE") exitWith
 	if (_className isKindOf "CAManBase") then
 	{
 		_team = _group createUnit [_className, markerPos _marker, [], 0, "NONE"];
+		[_team] joinSilent _group;	// a new unit keeps its class's side until it joins
 		_team setUnitPos "UP";
 	}
 	else
@@ -89,6 +90,7 @@ if (toUpper _type == "LAUNCHSITE") exitWith
 	["HoldFire", [_team, _group]] spawn SAEF_ABN_fnc_Flares;
 
 	["AddSite", [_team]] remoteExecCall ["SAEF_ABN_fnc_Flares", 2];
+	["AddToZeus", [_group]] spawn SAEF_ABN_fnc_Invasion;
 };
 
 /*
