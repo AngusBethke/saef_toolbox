@@ -15,8 +15,8 @@
 	fn_Aircraft.sqf
 
 	Description:
-		Spawning, routing and cleaning up the aircraft behind every airborne insertion. Server side, except
-		Profile, which any machine can read.
+		Spawning, routing and cleaning up the aircraft behind every airborne insertion. Spawn runs on the machine
+		that will own the aircraft; Route, Lights and Watchdog run where it lives. Any machine can read Profile.
 
 	How to Call:
 		[
@@ -90,8 +90,9 @@ if (toUpper _type == "SPAWN") exitWith
 	private _height = ["Profile", [_className, "height"]] call SAEF_ABN_fnc_Aircraft;
 	_position params ["_posX", "_posY"];
 
-	([[_posX, _posY, _height], _direction, _className, _side] call BIS_fnc_spawnVehicle)
-		params ["_aircraft", "_crew", "_group"];
+	private _aircraft = createVehicle [_className, [_posX, _posY, _height], [], 0, "FLY"];
+	private _group = _side createVehicleCrew _aircraft;
+	_aircraft setDir _direction;
 
 	// Hold the height over land and over water alike
 	_aircraft setPosATL [_posX, _posY, _height];
@@ -100,7 +101,12 @@ if (toUpper _type == "SPAWN") exitWith
 		_aircraft setPosASL [_posX, _posY, _height];
 	};
 
+	// Turned and moved into place, a plane may have lost the speed it was created with, and without speed it falls
 	private _spawnSpeed = ["Profile", [_className, "spawnSpeed"]] call SAEF_ABN_fnc_Aircraft;
+	if ((_spawnSpeed == 0) && {_aircraft isKindOf "Plane"}) then
+	{
+		_spawnSpeed = 2 * (getNumber (configOf _aircraft >> "stallSpeed")) / 3.6;	// km/h in the config
+	};
 	if (_spawnSpeed > 0) then
 	{
 		_aircraft setVelocityModelSpace [0, _spawnSpeed, 0];
@@ -114,13 +120,13 @@ if (toUpper _type == "SPAWN") exitWith
 	{
 		_x allowDamage false;
 		_x allowFleeing 0;
-		_x setVariable ["acex_headless_blacklist", true];
+		_x setVariable ["acex_headless_blacklist", true, true];
 	} forEach (units _group);
 
 	_group setBehaviour "CARELESS";
 	_aircraft flyInHeight _height;
 	_aircraft allowDamage false;
-	_aircraft setVariable ["acex_headless_blacklist", true];
+	_aircraft setVariable ["acex_headless_blacklist", true, true];
 	_aircraft setVehicleLock "LOCKED";
 
 	clearWeaponCargoGlobal _aircraft;
@@ -293,12 +299,16 @@ if (toUpper _type == "WATCHDOG") exitWith
 	private _maxRecoveries = 5;
 	private _recoveries = 0;
 
-	while { (alive _aircraft) && {_recoveries <= _maxRecoveries} } do
+	// Remove runs on another machine than the crew's when they live on a headless client
+	private _isFlying = { (alive _aircraft) && {!(_aircraft getVariable ["SAEF_ABN_Removing", false])} };
+
+	while { (call _isFlying) && {_recoveries <= _maxRecoveries} } do
 	{
-		if (((getPosATL _aircraft) select 2) < 30) then
+		private _currentPosition = getPosATL _aircraft;
+		if (((_currentPosition select 2) < 30) && _isFlying) then
 		{
 			_recoveries = _recoveries + 1;
-			[_scriptTag, 2, ["Aircraft [%1] is too low, recovery %2 of %3", _aircraft, _recoveries, _maxRecoveries]]
+			[_scriptTag, 2, ["Aircraft [%1] is too low at %4, recovery %2 of %3", _aircraft, _recoveries, _maxRecoveries, _currentPosition]]
 				call RS_fnc_LoggingHelper;
 
 			_position params ["_posX", "_posY"];
@@ -311,7 +321,7 @@ if (toUpper _type == "WATCHDOG") exitWith
 		sleep 1;
 	};
 
-	if (alive _aircraft && {_recoveries > _maxRecoveries}) then
+	if ((call _isFlying) && {_recoveries > _maxRecoveries}) then
 	{
 		[_scriptTag, 1, ["Aircraft [%1] could not be recovered, removing it", _aircraft]] call RS_fnc_LoggingHelper;
 		["Remove", [_aircraft]] call SAEF_ABN_fnc_Aircraft;
@@ -357,6 +367,7 @@ if (toUpper _type == "REMOVE") exitWith
 	};
 
 	[_scriptTag, 3, ["Deleting aircraft [%1] and its crew", _aircraft]] call RS_fnc_LoggingHelper;
+	_aircraft setVariable ["SAEF_ABN_Removing", true, true];	// stops its watchdog
 
 	{
 		if (!isPlayer _x) then

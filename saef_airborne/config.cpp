@@ -48,7 +48,7 @@ class CfgFunctions
 	parachute		Backpack given to EJECT jumpers
 	height			Cruise height above the terrain, in metres
 	speed			Waypoint speed: LIMITED, NORMAL or FULL
-	spawnSpeed		Forward speed given at spawn, in m/s (0: leave it to the engine)
+	spawnSpeed		Forward speed given at spawn, in m/s (0: twice a plane's stall speed, none for a helicopter)
 	doorAnimation	Animation opened on spawn (e.g. a cargo door), "" for none
 	extraCrew[]		Unit classes added to the crew (aircraft whose crew the engine leaves short)
 	cargoChute		Parachute used for cargo drops
