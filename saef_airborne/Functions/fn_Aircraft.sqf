@@ -124,6 +124,9 @@ if (toUpper _type == "SPAWN") exitWith
 		_x setVariable ["acex_headless_blacklist", true, true];
 	} forEach (units _group);
 
+	// Vcom gives groups waypoints of its own, and a plane without its route heads for the nearest airfield to land
+	_group setVariable ["Vcm_Disable", true, true];
+
 	_group setBehaviour "CARELESS";
 	_aircraft flyInHeight _height;
 	_aircraft allowDamage false;
@@ -149,7 +152,7 @@ if (toUpper _type == "SPAWN") exitWith
 
 /*
 	-- ROUTE --
-	Gives the aircraft's crew a MOVE waypoint for each position, at its profile's speed.
+	Gives the aircraft's crew a MOVE waypoint for each position, at its profile's speed, in place of any they had.
 */
 if (toUpper _type == "ROUTE") exitWith
 {
@@ -158,11 +161,21 @@ if (toUpper _type == "ROUTE") exitWith
 	private _group = group (driver _aircraft);
 	private _speed = ["Profile", [typeOf _aircraft, "speed"]] call SAEF_ABN_fnc_Aircraft;
 
+	_aircraft setVariable ["SAEF_ABN_Route", _positions];	// for the watchdog
+	for "_i" from ((count (waypoints _group)) - 1) to 0 step -1 do
+	{
+		deleteWaypoint [_group, _i];
+	};
+
 	{
 		private _waypoint = _group addWaypoint [_x, 0];
 		_waypoint setWaypointType "MOVE";
 		_waypoint setWaypointSpeed _speed;
 		_waypoint setWaypointBehaviour "CARELESS";
+		if (_forEachIndex == 0) then
+		{
+			_group setCurrentWaypoint _waypoint;
+		};
 	} forEach _positions;
 };
 
@@ -284,7 +297,7 @@ if (toUpper _type == "LIGHTS") exitWith
 
 /*
 	-- WATCHDOG --
-	Puts the aircraft back on its route if it drops below 30 m. After five tries it sends the players aboard
+	Puts the aircraft back at the start of its route if it drops below 30 m. After five tries it sends the players aboard
 	back to their respawn and deletes the aircraft and its crew, which ends the flight. Must be spawned.
 */
 if (toUpper _type == "WATCHDOG") exitWith
@@ -309,14 +322,16 @@ if (toUpper _type == "WATCHDOG") exitWith
 		if (((_currentPosition select 2) < 30) && _isFlying) then
 		{
 			_recoveries = _recoveries + 1;
-			[_scriptTag, 2, ["Aircraft [%1] is too low at %4, recovery %2 of %3", _aircraft, _recoveries, _maxRecoveries, _currentPosition]]
-				call RS_fnc_LoggingHelper;
+			private _group = group (driver _aircraft);
+			[_scriptTag, 2, ["Aircraft [%1] is too low at %4, recovery %2 of %3 (waypoint %5 of %6)", _aircraft, _recoveries,
+				_maxRecoveries, _currentPosition, currentWaypoint _group, count (waypoints _group)]] call RS_fnc_LoggingHelper;
 
 			_position params ["_posX", "_posY"];
 			_aircraft setPosATL [_posX, _posY, _height];
 			_aircraft setDir _direction;
 			_aircraft setVelocityModelSpace [0, 30, 0];
 			_aircraft engineOn true;
+			["Route", [_aircraft, _aircraft getVariable ["SAEF_ABN_Route", []]]] call SAEF_ABN_fnc_Aircraft;
 		};
 
 		sleep 1;
@@ -331,16 +346,27 @@ if (toUpper _type == "WATCHDOG") exitWith
 
 /*
 	-- CLEANUP --
-	Waits until the aircraft is near the end of its route, then removes it. Returns once it is gone. Must be
-	spawned.
+	Waits until the aircraft is near the end of its route, or has turned away from it, then removes it. Returns once
+	it is gone. Must be spawned.
 */
 if (toUpper _type == "CLEANUP") exitWith
 {
 	_params params [["_aircraft", objNull, [objNull]], ["_endPosition", [0,0,0], [[]], [2, 3]]];
 
+	private _nearest = _aircraft distance2D _endPosition;
+	private _strayed = false;
 	waitUntil {
 		sleep 3;
-		(!alive _aircraft) || {(_aircraft distance2D _endPosition) <= 300}
+		private _distance = _aircraft distance2D _endPosition;
+		_nearest = _nearest min _distance;
+		_strayed = _distance > (_nearest + 500);
+		(!alive _aircraft) || {_distance <= 300} || _strayed
+	};
+
+	if (_strayed && {alive _aircraft}) then
+	{
+		[_scriptTag, 2, ["Aircraft [%1] left its route at %2, removing it", _aircraft, getPosATL _aircraft]]
+			call RS_fnc_LoggingHelper;
 	};
 
 	["Remove", [_aircraft]] call SAEF_ABN_fnc_Aircraft;
