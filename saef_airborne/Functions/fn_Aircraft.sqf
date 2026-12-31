@@ -365,8 +365,9 @@ if (toUpper _type == "CLEANUP") exitWith
 
 	if (_strayed && {alive _aircraft}) then
 	{
-		[_scriptTag, 2, ["Aircraft [%1] left its route at %2, removing it", _aircraft, getPosATL _aircraft]]
-			call RS_fnc_LoggingHelper;
+		private _group = group (driver _aircraft);
+		[_scriptTag, 2, ["Aircraft [%1] left its route at %2, removing it (waypoint %3 of %4)", _aircraft, getPosATL _aircraft,
+			currentWaypoint _group, count (waypoints _group)]] call RS_fnc_LoggingHelper;
 	};
 
 	["Remove", [_aircraft]] call SAEF_ABN_fnc_Aircraft;

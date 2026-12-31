@@ -196,7 +196,6 @@ if (toUpper _type == "JUMP") exitWith
 	}
 	else
 	{
-		unassignVehicle player;
 		player action ["EJECT", _aircraft];
 
 		private _timeout = time + 5;
@@ -210,6 +209,9 @@ if (toUpper _type == "JUMP") exitWith
 		{
 			moveOut player;
 		};
+
+		// Only once out: with the player still aboard this orders them to get out, and the pilot goes to land for it
+		unassignVehicle player;
 
 		sleep 2;
 		player action ["OpenParachute", player];
