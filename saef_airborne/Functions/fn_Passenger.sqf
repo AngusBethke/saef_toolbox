@@ -325,7 +325,8 @@ if (toUpper _type == "RESET") exitWith
 	private _marker = (allMapMarkers select { toLower _x == toLower _sideMarker }) param [0, "respawn"];
 
 	moveOut player;
-	player setPosATL (markerPos [_marker, true]);
+	// Height above sea level: over water, setPosATL would count from the seabed and drown a player sent back to a ship
+	player setPosASL (AGLToASL (markerPos [_marker, true]));
 	player allowDamage true;
 
 	if (((player getVariable ["SAEF_ABN_Flight", [false]]) param [0, false]) isEqualTo true) then
