@@ -89,6 +89,9 @@ if (_unitType == "INF") then
 		}
 		else
 		{
+			// A new unit keeps its class's side until it joins, so an independent class in an EAST group would be shot by it
+			[_unit] joinSilent _group;
+
 			_unit setSkill (selectRandom [0.1, 0.15, 0.2, 0.25, 0.3, 0.35]);
 
 			// Ensure the AI aren't killed as they load in
