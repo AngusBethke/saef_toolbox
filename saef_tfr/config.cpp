@@ -28,4 +28,20 @@ class CfgFunctions
 			class JamTfrRadios {};
 		};
 	};
+
+	/*
+		Backpack On Chest (zade_boc 1.2) hands a radio backpack's settings to TFAR in the form TFAR 0.9 took, which is a
+		script error in TFAR 1.0 and loses the settings. This replaces that one function; the mod isn't needed for it.
+	*/
+	class zade_boc
+	{
+		tag = "zade_boc";
+		class utility
+		{
+			class pasteRadioSettings
+			{
+				file = "saef_tfr\Functions\fn_PasteRadioSettings.sqf";
+			};
+		};
+	};
 };
