@@ -8,11 +8,11 @@
 		Optional steps are off by default (call with a default of 0); a mission turns one on, e.g.
 			SAEF_FMW_Player_HudToggle = 1;
 
-		Steps:	Server_BodyCleanup, Server_SupportActions, Server_Insertion, Server_RainTextures, Server_Weather, Server_Tasks
+		Steps:	Server_RespawnLogic, Server_BodyCleanup, Server_SupportActions, Server_Insertion, Server_RainTextures, Server_Weather, Server_Tasks
 				Player_SetupWait, Player_Loadout, Player_Toolbox, Player_SupportActions, Player_RainTextures, Player_Briefing,
 				Player_RespawnPoints, Player_ZeusGroup
 				HeadlessClient_BodyCleanup, HeadlessClient_RainTextures
-				Respawn_Loadout, Respawn_Respawn
+				Respawn_Loadout, Respawn_Logic, Respawn_Respawn
 		Optional (default 0):
 				Player_HudToggle		ACE self-action under Tools to hide and restore the HUD
 				Rift					The Rift (SAEF_RIFT_fnc_Rift): started on the server and every player

@@ -11,6 +11,12 @@
 			[] call SAEF_FMW_fnc_InitServer;
 */
 
+// Respawn markers with a game logic named <marker>_logic move to it; the mission setup can still move them afterwards
+if (["Server_RespawnLogic"] call SAEF_FMW_fnc_Enabled) then
+{
+	["MoveMarkers"] call RS_fnc_RespawnLogic;
+};
+
 private _scriptHandle = [] execVM "initMissionSetup.sqf";
 waitUntil {
 	sleep 0.1;
