@@ -31,6 +31,7 @@ class CfgFunctions
 			file = "saef_respawn\Functions";
 			class RespawnHandler {};		// ["Method", _params] class, see MIGRATION.md
 			class RespawnPlayer {};		// ["Method", _params] class, see MIGRATION.md
+			class RespawnLogic {};			// ["Method", _params] class: respawn markers placed by a game logic
 			class RespawnCustomLocations {};
 			class RespawnPoints {};
 			class ForceRespawnSelf {};
